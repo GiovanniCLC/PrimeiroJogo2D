@@ -31,9 +31,20 @@
     "remote": {
       "enabledByDefault": true,
       "baseUrl": "https://play.pokemonshowdown.com/sprites/",
-      "sets": { "front": "gen3", "back": "gen3-back" },
+      "sets": {
+        "front": "gen3",
+        "back": "gen3-back"
+      },
       "pinned": false,
-      "note": "O CDN do Showdown não tem versionamento por commit; por isso o remoto é só um extra opcional. Para fixar de verdade, os sprites precisam ser copiados para localDir (pendente: DEBT-003)."
+      "note": "Extra opcional: só é usado para ids que não estão no manifest local. O CDN não tem versão por commit."
+    },
+    "local": {
+      "source": "cópia local do repositório smogon/sprites (src/sprites/gen3), arquivos não-shiny, preferência de jogo Ruby/Sapphire > Emerald > FireRed/LeafGreen",
+      "importer": "tools/assets/import-local-sprites.mjs",
+      "count": {
+        "gen3": 419,
+        "gen3-back": 419
+      }
     }
   },
   "formats": {

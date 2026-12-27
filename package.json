@@ -23,7 +23,8 @@
     "test:e2e": "node tests/e2e/e2e.mjs",
     "check:data": "node tools/data/validate.mjs",
     "check:lock": "node --test tests/regression/showdown-lock.test.js",
-    "data:extract": "node tools/data/extract-showdown.mjs"
+    "data:extract": "node tools/data/extract-showdown.mjs",
+    "assets:sprites": "node tools/assets/import-local-sprites.mjs"
   },
   "dependencies": {
     "@pkmn/sim": "0.11.3",

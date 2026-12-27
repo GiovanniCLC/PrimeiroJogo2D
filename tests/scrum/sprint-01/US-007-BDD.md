@@ -40,3 +40,19 @@
 - **Entrada:** manifest.json
 - **Esperado:** válido
 - **Automação:** tests/unit/battle-stage.test.js
+
+### TC-S01-074 — Nome de sprite do repositório local
+- **Dado** um arquivo do repositório de sprites do Showdown (ex.: `scastform-orainy-b-grfe.png`)
+- **Quando** o importador lê o nome
+- **Então** sai o id do Showdown, se é costas/shiny e a preferência de jogo (R/S > E > FR/LG)
+- **Entrada:** `spikachu-grfe.png`, `scastform-orainy-b-grfe.png`, `smr_mime-gf-s.png`
+- **Esperado:** `pikachu` frente; `castform-rainy` costas; `mrmime` shiny (ignorado)
+- **Automação:** tests/unit/local-sprites.test.js
+
+### TC-S01-075 — Sprites locais cobrem todas as espécies do jogo
+- **Dado** `apps/web/public/assets/sprites/manifest.json` gerado por `npm run assets:sprites`
+- **Quando** comparo com as espécies dos dados do jogo
+- **Então** toda espécie tem sprite de frente e de costas, e o arquivo existe
+- **Entrada:** manifest + SPECIES
+- **Esperado:** nenhuma espécie faltando; `spriteSources` devolve primeiro a URL local
+- **Automação:** tests/unit/local-sprites.test.js

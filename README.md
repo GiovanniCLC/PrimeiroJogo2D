@@ -60,4 +60,4 @@ Dívidas técnicas registradas em `DEBT.md`.
 ## Créditos e aviso
 Simulador: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) e [@pkmn/sim](https://github.com/pkmn/ps) (MIT).
 Arte e música do jogo são originais/procedurais. Nomes e sprites de Pokémon pertencem à Nintendo/Game Freak/Creatures;
-os sprites de batalha vêm de `apps/web/public/assets/sprites/` quando existirem lá e, senão, de play.pokemonshowdown.com em tempo de execução (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.
+os sprites de batalha ficam em `apps/web/public/assets/sprites/` (importados de uma cópia local do repositório de sprites do Showdown com `npm run assets:sprites`); o que faltar vem de play.pokemonshowdown.com (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.
