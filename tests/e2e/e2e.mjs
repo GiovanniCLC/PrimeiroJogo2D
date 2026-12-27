@@ -233,6 +233,23 @@ async function verticalSlice() {
   await until(() => ev(() => window.__engine?.debug?.requests > 0), 20000);
   await sleep(4500);
   await shot('3-batalha');
+  // TC-S03-010: palco 3D ativo com GIF animado; perda de contexto cai no 2D e volta
+  const b3d = await ev(() => {
+    const v = window.__battle?.view3d; const c = document.createElement('canvas');
+    return { gl: !!c.getContext('webgl'), on: !!v?.active, anim: !!v?.stage.mons.p2?.animated, p1: !!v?.stage.mons.p1, frames: v?.stage.stats.frames || 0 };
+  });
+  if (!b3d.gl) warn(`[${label}] navegador sem WebGL: batalha 3D não testada (fallback 2D)`);
+  else log(b3d.on && b3d.anim && b3d.p1 && b3d.frames > 30, `[${label}] BATALHA 3D ativa com Pokémon animado (${JSON.stringify(b3d)})`);
+  if (b3d.on) {
+    const lost = await ev(async () => {
+      const v = window.__battle.view3d; const ext = v.stage.gl.getExtension('WEBGL_lose_context');
+      ext.loseContext(); await new Promise((r) => setTimeout(r, 300));
+      const during = { on: v.active, sprite2d: v.proxies.p2?.willRender(window.__battle.cameras.main) === true };
+      ext.restoreContext(); await new Promise((r) => setTimeout(r, 600));
+      return { during, after: v.active };
+    });
+    log(!lost.during.on && lost.during.sprite2d && lost.after, `[${label}] contexto WebGL perdido → sprites 2D; recuperado → 3D (${JSON.stringify(lost)})`);
+  }
   await tapBtn(page, 'down'); await sleep(200); await tapBtn(page, 'right'); await sleep(200); await tapBtn(page, 'a');
   for (let i = 0; i < 30 && !(await active('Overworld') && !(await active('Battle'))); i++) { await sleep(300); if (i % 3 === 2) await tapBtn(page, 'a'); }
   const after = await ev(() => ({ lock: window.__lock?.holder ?? null, last: __state.battleLogs().at(-1)?.result, ow: game.scene.isActive('Overworld') }));

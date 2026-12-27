@@ -98,9 +98,9 @@ function parseCondition(cond) {
   return { hp, max, status: st && st !== 'fnt' ? st : null, fainted: st === 'fnt' || hp === 0 };
 }
 
-// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..6 (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003)
+// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..6 (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009)
 export const RENDER_SCALES = ['auto', 1, 2, 3, 4, 5, 6];
-const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true };
+const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true };
 const settingsListeners = new Set();
 const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes(Number(v)) ? Number(v) : 'auto');
 
@@ -338,6 +338,7 @@ export const state = {
           textSpeed: clamp(Math.round(s.textSpeed ?? 1), 0, 2),
           renderScale: normScale(s.renderScale ?? 'auto'),
           remoteSprites: s.remoteSprites !== false,
+          battle3d: s.battle3d !== false,
         };
       }
     } catch { /* usa padrão */ }
@@ -352,6 +353,7 @@ export const state = {
     state.settings.textSpeed = clamp(Math.round(state.settings.textSpeed), 0, 2);
     state.settings.renderScale = normScale(state.settings.renderScale);
     state.settings.remoteSprites = !!state.settings.remoteSprites;
+    state.settings.battle3d = !!state.settings.battle3d;
     state.applySettings();
     rawSet(SETTINGS_KEY, JSON.stringify(state.settings));
     settingsListeners.forEach((fn) => { try { fn(key, state.settings[key], state.settings); } catch (e) { console.error(e); } });

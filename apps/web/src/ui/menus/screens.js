@@ -250,15 +250,16 @@ export class PlayerScreen extends Screen {
 // ---------------- OPÇÕES ----------------
 // Configurações globais (JSON em localStorage 'gba-base-settings-v1') + FORMATO, que vale SÓ para o save atual.
 const SPEEDS = ['LENTA', 'MÉDIA', 'RÁPIDA'];
-const ROWS = ['VOLUME', 'MUDO', 'VELOC. TEXTO', 'RESOLUÇÃO', 'SPRITES ONLINE', 'FORMATO', 'VOLTAR'];
-const R = { VOL: 0, MUTE: 1, SPEED: 2, RES: 3, SPRITES: 4, FORMAT: 5, BACK: 6 };
-const ROW_H = 14;
+const ROWS = ['VOLUME', 'MUDO', 'VELOC. TEXTO', 'RESOLUÇÃO', 'SPRITES ONLINE', 'BATALHA 3D', 'FORMATO', 'VOLTAR'];
+const R = { VOL: 0, MUTE: 1, SPEED: 2, RES: 3, SPRITES: 4, B3D: 5, FORMAT: 6, BACK: 7 };
+const ROW_H = 12;
 const HINTS = [
   'Volume da música e dos efeitos.',
   'Silencia todo o som.',
   'Velocidade em que o texto aparece.',
   'Resolução de render. AUTO usa o tamanho da tela; 1x é o GBA original.',
   'Baixa sprites do Showdown pela internet. Desligado: só sprites locais (offline).',
+  'Palco 3D com Pokémon animados. Desligado (ou sem WebGL): batalha 2D clássica.',
   'Regras SÓ deste save. A: aplicar (faz backup e audita a equipe e o PC).',
   'Volta ao menu.',
 ];
@@ -286,12 +287,13 @@ export class OptionsScreen extends Screen {
     const s = state.settings; const g = this.g; g.clear();
     drawTriangle(g, 16, 26 + this.cursor * ROW_H, 'right', 3);
     const vol = Math.round(s.volume * 10);
-    for (let i = 0; i < 10; i++) g.fillStyle(i < vol ? 0x2848a0 : 0xc0c8d8).fillRect(118 + i * 7, 23, 5, 8);
+    for (let i = 0; i < 10; i++) g.fillStyle(i < vol ? 0x2848a0 : 0xc0c8d8).fillRect(118 + i * 7, 23, 5, 7);
     this.vals[R.VOL].setText(`${vol * 10}%`);
     this.vals[R.MUTE].setText(s.muted ? '< SIM >' : '< NÃO >');
     this.vals[R.SPEED].setText(`< ${SPEEDS[s.textSpeed]} >`);
     this.vals[R.RES].setText(this.scaleLabel());
     this.vals[R.SPRITES].setText(s.remoteSprites ? '< SIM >' : '< NÃO >');
+    this.vals[R.B3D].setText(s.battle3d ? '< SIM >' : '< NÃO >');
     const f = getFormat(this.pendingFormat);
     this.vals[R.FORMAT].setText(this.inGame ? `< ${f?.short || this.pendingFormat} >${this.pendingFormat !== state.format ? '*' : ''}` : '(no jogo)');
     this.vals[R.FORMAT].setColor(this.inGame ? COL.ink : COL.soft);
@@ -365,12 +367,14 @@ export class OptionsScreen extends Screen {
         const i = RENDER_SCALES.indexOf(s.renderScale);
         state.setSetting('renderScale', RENDER_SCALES[(i + d + RENDER_SCALES.length) % RENDER_SCALES.length]); sfx('select');
       } else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); }
+      else if (this.cursor === R.B3D) { state.setSetting('battle3d', !s.battle3d); sfx('select'); }
       else if (this.cursor === R.FORMAT && this.inGame) { this.cycleFormat(d); sfx('select'); }
       this.redraw();
     }
     if (input.justPressed('a')) {
       if (this.cursor === R.MUTE) { state.setSetting('muted', !s.muted); this.redraw(); }
       else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); this.redraw(); }
+      else if (this.cursor === R.B3D) { state.setSetting('battle3d', !s.battle3d); sfx('select'); this.redraw(); }
       else if (this.cursor === R.FORMAT && this.inGame) {
         if (this.pendingFormat !== state.format) this.applyFormat();
         else if (state.undoableFormatChange()) this.undoFormat();

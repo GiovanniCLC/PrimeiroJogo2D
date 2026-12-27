@@ -34,6 +34,7 @@ No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 ## Opções novas (menu Start → OPÇÕES)
 - **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
 - **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
+- **BATALHA 3D**: palco 3D com câmera viva e Pokémon animados (GIFs locais do Showdown, `npm run assets:models`). Desligado — ou sem WebGL — volta à batalha 2D clássica.
 - **FORMATO** (só com jogo em andamento): formato de batalha **deste save**. Padrão: Anything Goes (tudo liberado,
   inclusive Mega Rayquaza). Ao trocar, o jogo faz backup e marca cada Pokémon como LEGAL / RESTRITO / AJUSTAR — nada é apagado. Sem troca pendente, A desfaz a última troca.
 
@@ -46,14 +47,14 @@ npm run check:lock    # confere vendor/showdown.lock.json com o que está instal
 npm run test:e2e      # joga o jogo no navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
 npm run replay -- log.json  # reexecuta logs de batalha e confere se batem
 ```
-Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-01/`.
+Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-XX/`.
 
 ## Estrutura
 ```
 apps/web/               página, cenas Boot/Title/Menu, input, áudio, touch, menus
 packages/core/          motor sem Phaser: engine (Showdown), formato, save, RNG, dados
 packages/overworld-2d/  mundo 2D, diálogos, câmera lógica e escala de render
-packages/battle-3d/     BattleStage (3D com fallback) e a batalha 2D atual
+packages/battle-3d/     batalha: palco 3D WebGL (webgl/), cena Phaser (2d/) e fallback 2D
 packages/data-json/     dados em JSON + schemas (base-showdown → vanilla)
 mods/                   mods locais (manifest.json + override.json)
 server/                 server.js (estático + WS /ws), session.js, test-battle.js
@@ -65,4 +66,4 @@ Dívidas técnicas registradas em `DEBT.md`.
 ## Créditos e aviso
 Simulador: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) e [@pkmn/sim](https://github.com/pkmn/ps) (MIT).
 Arte e música do jogo são originais/procedurais. Nomes e sprites de Pokémon pertencem à Nintendo/Game Freak/Creatures;
-os sprites de batalha ficam em `apps/web/public/assets/sprites/` (importados de uma cópia local do repositório de sprites do Showdown com `npm run assets:sprites`); o que faltar vem de play.pokemonshowdown.com (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.
+os sprites de batalha ficam em `apps/web/public/assets/sprites/` (importados de uma cópia local do repositório de sprites do Showdown com `npm run assets:sprites`; os animados da batalha 3D com `npm run assets:models`); o que faltar vem de play.pokemonshowdown.com (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.

@@ -1,5 +1,5 @@
 {
-  "title": "Manifesto de modelos 3D",
+  "title": "Manifesto de modelos 3D e animados",
   "type": "object",
   "required": [
     "models"
@@ -36,6 +36,29 @@
         }
       },
       "additionalProperties": false
+    },
+    "animated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "front": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "back": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
     }
   }
 }

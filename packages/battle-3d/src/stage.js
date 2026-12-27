@@ -1,11 +1,13 @@
 // BattleStage: decide COMO cada Pokémon aparece na batalha e cuida do ciclo de vida do palco 3D.
 //   - modelo .glb listado no manifesto (assets/models/manifest.json) + arquivo presente + WebGL + renderer 3D
 //       => { kind: 'glb' }
+//   - senão, GIF animado listado em manifest.animated (front/back) + WebGL + renderer 3D
+//       => { kind: 'animated', url }   (Sprint 3, ADR-0009)
 //   - qualquer coisa faltando => { kind: 'sprite2d', reason } (fallback AUTOMÁTICO, nunca erro)
 //   - dispose(): solta listeners/recursos (chamado no shutdown da cena)
 //   - perda de contexto WebGL: marca `contextLost`, impede o 3D até o 'webglcontextrestored'
 //     e avisa quem estiver ouvindo (a cena recarrega os sprites).
-// Sprint 1: ainda não há renderer 3D (Three.js entra na Sprint 2, DEBT-001), então tudo cai no 2D.
+// Sprint 3: o renderer 3D é WebGL próprio (webgl/stage3d.js), ligado pela cena quando "BATALHA 3D" está ativa.
 // Headless o suficiente para testes Node: canvas/fetch são injetados.
 
 export const FALLBACK_REASONS = Object.freeze({
@@ -39,7 +41,7 @@ export class BattleStage {
     this.canvas = null;
     this.listeners = new Set();
     this.existsCache = new Map();
-    this.stats = { glb: 0, sprite2d: 0, contextLost: 0, contextRestored: 0 };
+    this.stats = { glb: 0, animated: 0, sprite2d: 0, contextLost: 0, contextRestored: 0 };
     this._onLost = (e) => { e?.preventDefault?.(); this.contextLost = true; this.stats.contextLost++; this.emit('contextlost'); };
     this._onRestored = () => { this.contextLost = false; this.stats.contextRestored++; this.renderer3d?.restore?.(); this.emit('contextrestored'); };
   }
@@ -70,7 +72,15 @@ export class BattleStage {
     const fallback = (reason) => { this.stats.sprite2d++; return { kind: 'sprite2d', species, side, reason }; };
     if (this.disposed) return fallback(FALLBACK_REASONS.DISPOSED);
     const entry = this.manifest.models?.[id];
-    if (!entry?.glb) return fallback(FALLBACK_REASONS.NOT_IN_MANIFEST);
+    if (!entry?.glb) {
+      const dir = side === 'p1' ? 'back' : 'front';
+      if (!this.manifest.animated?.[dir]?.includes(id)) return fallback(FALLBACK_REASONS.NOT_IN_MANIFEST);
+      if (!this.webgl) return fallback(FALLBACK_REASONS.NO_WEBGL);
+      if (this.contextLost) return fallback(FALLBACK_REASONS.CONTEXT_LOST);
+      if (!this.renderer3d) return fallback(FALLBACK_REASONS.NO_RENDERER);
+      this.stats.animated = (this.stats.animated || 0) + 1;
+      return { kind: 'animated', species, side, url: `${this.basePath}ani/${dir}/${id}.gif` };
+    }
     const url = this.basePath + entry.glb;
     let ok = this.existsCache.get(url);
     if (ok === undefined) {

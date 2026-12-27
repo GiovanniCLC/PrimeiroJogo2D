@@ -17,6 +17,7 @@ import { wipeIn, wipeOut } from './transition.js';
 import { ensureMonTexture, ensureBallTexture } from './sprites.js';
 import { moveTypePt } from './moves.js';
 import { BattleStage, detectWebGL } from '../stage.js';
+import { Battle3DView, can3D } from './view3d.js';
 
 export const MODEL_MANIFEST_KEY = 'model_manifest';
 
@@ -68,6 +69,7 @@ export default class Battle extends Phaser.Scene {
   create() {
     window.__battle = this;
     this.cameras.main.setBackgroundColor('#000000');
+    this.view3d = this.make3D();
     this.buildBackground();
     ensureBallTexture(this);
     this.boxes = {
@@ -80,6 +82,7 @@ export default class Battle extends Phaser.Scene {
     this.stage = new BattleStage({
       manifest: this.cache.json.get(MODEL_MANIFEST_KEY) || null,
       webgl: this.game.renderer?.type === Phaser.WEBGL && detectWebGL(),
+      renderer3d: this.view3d, // null => tudo 2D (BATALHA 3D desligada, sem WebGL ou erro)
     }).attachCanvas(this.game.canvas);
     this.offStage = this.stage.on((type) => { if (type === 'contextrestored') this.refreshSprites(); });
     this.visuals = { p1: null, p2: null };
@@ -88,11 +91,24 @@ export default class Battle extends Phaser.Scene {
     this.run().catch((e) => { console.error(e); this.fatal(String(e?.message || e)); });
   }
 
+  /** palco 3D (ADR-0009): só com a opção ligada + renderer WebGL; qualquer erro => 2D */
+  make3D() {
+    if (state.settings.battle3d === false || this.game.renderer?.type !== Phaser.WEBGL || !can3D()) return null;
+    try {
+      const quality = Math.max(1, Math.min(4, Math.ceil(this.cameras.main.zoom || 1)));
+      return new Battle3DView(this, { pos: POS, depth: 3, quality, onFallback: (on) => this.platforms2d?.setVisible(on) });
+    } catch (e) {
+      console.warn('[Battle] 3D indisponível, usando 2D', e);
+      return null;
+    }
+  }
+
   cleanup() {
     this.off?.();
     this.offStage?.();
     this.stage?.dispose();
     this.stage = null;
+    this.view3d = null; // o BattleStage já chamou view3d.dispose()
     if (!this.closing) { engine.finishLog('aborted'); transitionLock.release(); } // cena destruída sem close(): não deixa a trava presa
     this.menu?.destroy();
     this.party?.destroy();
@@ -100,6 +116,7 @@ export default class Battle extends Phaser.Scene {
   }
 
   update(time, dt) {
+    this.view3d?.update(time);
     this.box?.update(dt);
     if (this.closing) return;
     if (this.party) this.party.update();
@@ -114,11 +131,14 @@ export default class Battle extends Phaser.Scene {
     g.fillStyle(0x68b060).fillEllipse(30, 74, 120, 36).fillEllipse(200, 70, 150, 30);
     g.fillStyle(0x80c868).fillRect(0, 70, W, 42);
     for (let y = 72; y < 112; y += 6) g.fillStyle(y % 12 === 0 ? 0x78c060 : 0x88d070).fillRect(0, y, W, 3);
-    // plataformas
-    g.fillStyle(0x508838).fillEllipse(POS.p2.x, POS.p2.y + 1, 100, 20);
-    g.fillStyle(0xa8d878).fillEllipse(POS.p2.x, POS.p2.y - 1, 96, 17);
-    g.fillStyle(0x508838).fillEllipse(POS.p1.x, POS.p1.y - 1, 136, 26);
-    g.fillStyle(0xa8d878).fillEllipse(POS.p1.x, POS.p1.y - 3, 130, 22);
+    // plataformas 2D: escondidas enquanto o palco 3D (que tem as suas) estiver ativo
+    const p = this.add.graphics();
+    p.fillStyle(0x508838).fillEllipse(POS.p2.x, POS.p2.y + 1, 100, 20);
+    p.fillStyle(0xa8d878).fillEllipse(POS.p2.x, POS.p2.y - 1, 96, 17);
+    p.fillStyle(0x508838).fillEllipse(POS.p1.x, POS.p1.y - 1, 136, 26);
+    p.fillStyle(0xa8d878).fillEllipse(POS.p1.x, POS.p1.y - 3, 130, 22);
+    p.setVisible(!this.view3d);
+    this.platforms2d = p;
   }
 
   // ------------------------------------------------------------ utilidades
@@ -203,6 +223,7 @@ export default class Battle extends Phaser.Scene {
     const playerHp = state.party.map((m) => (m.hp == null && !m.status ? null : { hp: m.hp ?? undefined, status: m.status || undefined }));
 
     const cover = this.covers.pop();
+    this.view3d?.intro(); // câmera gira até a posição de batalha enquanto a cortina abre
     const wiping = (async () => { cover.destroy(); await wipeIn(this); })();
 
     try {
@@ -308,6 +329,7 @@ export default class Battle extends Phaser.Scene {
     this.sprites[side]?.destroy();
     const s = this.add.image(POS[side].x, POS[side].y, key).setOrigin(0.5, 1).setDepth(4);
     this.sprites[side] = s;
+    this.view3d?.attach(side, s, visual); // vira proxy do palco 3D (os tweens abaixo continuam valendo)
     if (mode === 'slide') {
       s.x += side === 'p2' ? 130 : -130;
       await this.tw({ targets: s, x: POS[side].x, duration: 480, ease: 'Cubic.easeOut' });
@@ -355,6 +377,7 @@ export default class Battle extends Phaser.Scene {
     const s = this.sprites[side];
     if (!s) return;
     const x0 = POS[side].x;
+    this.view3d?.shake();
     this.tweens.add({ targets: s, x: x0 + 3, yoyo: true, repeat: 5, duration: 40 });
     await this.tw({ targets: s, alpha: 0.1, yoyo: true, repeat: 4, duration: 55 });
     s.setAlpha(1).setX(x0);
@@ -363,6 +386,7 @@ export default class Battle extends Phaser.Scene {
   async lunge(side) {
     const s = this.sprites[side];
     if (!s) return;
+    this.view3d?.focus(side);
     const dx = side === 'p1' ? 14 : -14;
     const dy = side === 'p1' ? -6 : 6;
     await this.tw({ targets: s, x: POS[side].x + dx, y: POS[side].y + dy, yoyo: true, duration: 110, ease: 'Quad.easeOut' });

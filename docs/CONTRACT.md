@@ -25,6 +25,9 @@ APIs que mudaram na Sprint 1:
   `state.restoreBackup(key)` / `undoableFormatChange()` / `backupSlot(slot)` / `latestSlot()` / `hasAnySave()`;
   `policy.suggestAdjustment(format, mon, candidatos)`; `replayLog(log, sim)` e `logToTurns(log)` em `core/battle/`.
   O log de batalha tem `playerHp` e `choices` com `{action:'heal'|'pass'}`.
+- Sprint 3: `state.settings.battle3d`; `BattleStage.resolveVisual` pode devolver `{kind:'animated', url}`; manifesto de
+  modelos ganhou `animated: {front:[ids], back:[ids]}`. Na cena de batalha, `this.view3d` (ou null) e os sprites
+  de `this.sprites` são proxies: animar o sprite anima o 3D. `decodeGif`, `parseGlb`, `Stage3D` em `battle-3d/webgl/`.
 - Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
 
 

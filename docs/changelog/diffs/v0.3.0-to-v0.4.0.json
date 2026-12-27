@@ -1,0 +1,43 @@
+{
+  "from": "v0.3.0",
+  "to": "v0.4.0",
+  "base_commit": "2a447b3",
+  "generated": "2026-12-27",
+  "moved": [],
+  "added": [
+    "docs/changelog/decisions/ADR-0009.md",
+    "docs/changelog/diffs/v0.3.0-to-v0.4.0.json",
+    "docs/changelog/releases/v0.4.0.md",
+    "docs/sprints/sprint-03.md",
+    "packages/battle-3d/src/2d/view3d.js",
+    "packages/battle-3d/src/webgl/gif.js",
+    "packages/battle-3d/src/webgl/glb.js",
+    "packages/battle-3d/src/webgl/math.js",
+    "packages/battle-3d/src/webgl/stage3d.js",
+    "tests/fixtures/models/bola.glb",
+    "tests/fixtures/models/torchic.gif",
+    "tests/scrum/sprint-03/US-016-BDD.md",
+    "tests/unit/battle3d.test.js",
+    "tools/assets/import-local-models.mjs",
+    "tools/assets/make-test-glb.mjs"
+  ],
+  "added_assets": {
+    "apps/web/public/assets/models/ani/{front,back}/*.gif": 66
+  },
+  "removed": [],
+  "modified": [
+    "EBT.md",
+    "README.md",
+    "apps/web/public/assets/models/manifest.json",
+    "apps/web/src/ui/menus/screens.js",
+    "docs/CONTRACT.md",
+    "docs/changelog/VERSION.json",
+    "package.json",
+    "packages/battle-3d/src/2d/BattleScene.js",
+    "packages/battle-3d/src/stage.js",
+    "packages/core/src/state/index.js",
+    "packages/data-json/schemas/model-manifest.schema.json",
+    "tests/e2e/e2e.mjs",
+    "vendor/showdown.lock.json"
+  ]
+}

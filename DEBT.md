@@ -5,7 +5,7 @@ e o teste `tests/regression/architecture.test.js` (TC-S01-104) falha se aparecer
 
 | ID | Área | Descrição | Impacto | Sprint sugerida |
 |---|---|---|---|---|
-| DEBT-001 | [DEV-3D] | Não há renderer 3D: Three.js não está instalado e `packages/battle-3d` sempre cai no sprite 2D (o contrato `BattleStage`, o `dispose()` e a recuperação de contexto WebGL já existem e têm teste). | Batalha continua 2D | 2 |
+| DEBT-001 | [DEV-3D] | ~~Não há renderer 3D~~ **Resolvido na Sprint 3 (ADR-0009):** palco WebGL próprio, sem Three.js, com Pokémon animados (GIFs locais do Showdown). Falta: modelos `.glb` reais (o leitor existe e é testado com um modelo gerado). | Baixo | resolvido |
 | DEBT-002 | [DEV-2D] | ~~Título só usava `save-1`~~ **Resolvido na Sprint 2:** CONTINUAR/NOVO JOGO com 3 slots (US-013). | — | resolvido |
 | DEBT-003 | [ASSET] | ~~Sprites fora do repositório~~ **Resolvido:** o dono do projeto pediu para usar a cópia local do repositório de sprites do Showdown; `npm run assets:sprites` copia 419 sprites gen3 (frente e costas) para `apps/web/public/assets/sprites/`. Falta: shiny e formas fêmea alternativas. | — | resolvido |
 | DEBT-004 | [GD] | AG agora simula com mecânicas da Gen 9 (antes `gen3customgame`). Movesets/learnsets dos dados continuam os da Gen 3; balanceamento não foi revisado. | Dano/efeitos diferentes da Gen 3 | 2 |

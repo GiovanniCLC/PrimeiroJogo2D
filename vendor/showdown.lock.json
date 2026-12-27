@@ -45,6 +45,15 @@
         "gen3": 419,
         "gen3-back": 419
       }
+    },
+    "models": {
+      "source": "cópia local do repositório smogon/sprites (src/models/*.gif), não-shiny, sem fêmea/Gigantamax; só espécies do jogo por padrão",
+      "importer": "tools/assets/import-local-models.mjs",
+      "dir": "apps/web/public/assets/models/ani/",
+      "count": {
+        "front": 33,
+        "back": 33
+      }
     }
   },
   "formats": {
