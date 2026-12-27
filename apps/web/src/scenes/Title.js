@@ -9,6 +9,8 @@ import { OptionsScreen } from '../ui/menus/screens.js';
 import { SlotScreen } from '../ui/menus/slots.js';
 import { getFormat } from '@aventura/core/format/index.js';
 import { NameEntry } from '../ui/menus/NameEntry.js';
+import { SeedScreen, nextRunSeed } from '../ui/menus/seed.js';
+import { formatSeed } from '@aventura/core/run/seed.js';
 
 const STARTERS = [
   { species: 'Treecko', pt: 'Planta', desc: 'Ágil e calmo.\nGosta de florestas.' },
@@ -63,20 +65,24 @@ class TitleMenu {
   }
   build() {
     const { scene } = this;
+    const keep = this.list?.current?.id; // ao voltar de SEED/OPÇÕES o cursor fica onde estava
     this.list?.destroy(); this.info?.destroy();
     const has = state.hasAnySave();
     const items = [{ label: 'NOVO JOGO', id: 'new' }];
     if (has) items.push({ label: 'CONTINUAR', id: 'cont' });
+    items.push({ label: 'SEED', id: 'seed' });
     items.push({ label: 'OPÇÕES', id: 'opt' });
     const h = items.length * 13 + 8;
+    const at = items.findIndex((it) => it.id === keep);
     this.list = new ListMenu(scene, {
-      x: 80, y: 148 - h - 2 > 90 ? 148 - h - 2 : 90, w: 80, rowH: 13, items, cursor: has ? 1 : 0, depth: 20,
+      x: 80, y: 148 - h - 2 > 90 ? 148 - h - 2 : 90, w: 80, rowH: 13, items, cursor: at >= 0 ? at : has ? 1 : 0, depth: 20,
       onSelect: (i, it) => this.choose(it.id),
     });
     this.root.add(this.list.root);
     const latest = has ? state.latestSlot() : null;
     const pk = latest ? state.peekSave(latest) : null;
-    this.info = txt(scene, 120, 150, pk ? `${pk.name}  ${fmtTime(pk.playTime)}h  ${pk.count} Pokémon · ${getFormat(pk.format)?.short || pk.format}` : 'Aventura de bolso', { color: COL.white, fontSize: '7px' }).setOrigin(0.5, 0).setDepth(20);
+    const seedTag = state.settings.seedMode === 'fixed' ? `seed fixa ${formatSeed(state.settings.seed)}` : 'seed aleatória';
+    this.info = txt(scene, 120, 150, pk ? `${pk.name}  ${fmtTime(pk.playTime)}h  ${pk.count} Pokémon · ${getFormat(pk.format)?.short || pk.format} · ${seedTag}` : `Aventura de bolso · ${seedTag}`, { color: COL.white, fontSize: '7px' }).setOrigin(0.5, 0).setDepth(20);
   }
   onResume() { this.build(); }
   setVisible(v) { this.root.setVisible(v); this.info.setVisible(v); }
@@ -87,6 +93,7 @@ class TitleMenu {
       if (!state.hasAnySave()) { ctx.stack.push(new Intro(scene, ctx, 'save-1')); return; }
       ctx.stack.push(new SlotScreen(scene, ctx, { mode: 'new', onPick: (slot) => { ctx.stack.pop(); ctx.stack.push(new Intro(scene, ctx, slot)); } }));
     } else if (id === 'opt') ctx.stack.push(new OptionsScreen(scene, ctx));
+    else if (id === 'seed') ctx.stack.push(new SeedScreen(scene, ctx));
     else {
       ctx.stack.push(new SlotScreen(scene, ctx, {
         mode: 'load',
@@ -159,7 +166,7 @@ class Intro {
     }, true);
   }
   finish(sp) {
-    state.newGame(sp.species, this.name, { slot: this.slot });
+    state.newGame(sp.species, this.name, { slot: this.slot, ...nextRunSeed() }); // seed: Título > SEED (ou ?seed=N)
     state.save();
     this.ctx.start();
   }

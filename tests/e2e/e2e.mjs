@@ -2,15 +2,20 @@
 //   CHROME_PATH=/usr/bin/google-chrome node tests/e2e.mjs
 // Env: E2E_DIST (pasta já buildada; senão builda em /tmp), E2E_PORT (servidor, padrão 3010),
 //      E2E_STATIC_PORT (site estático sem servidor, padrão 5180), E2E_SHOTS (pasta dos prints, padrão /tmp)
+// Args: --only=rota (só a rota de teste, = npm run test:rota) · --only=slice · --update (regrava o golden da rota)
 import { chromium } from 'playwright-core';
 import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
+import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const ARGS = process.argv.slice(2);
+const ONLY = (ARGS.find((a) => a.startsWith('--only=')) || '').slice(7) || (process.env.E2E_SLICE_ONLY ? 'slice' : '');
+const UPDATE_GOLDEN = ARGS.includes('--update') || !!process.env.E2E_UPDATE_GOLDEN;
 // Chrome/Edge: CHROME_PATH, ou o primeiro que existir (Linux, Windows)
 const CHROME = process.env.CHROME_PATH || [
   '/usr/bin/google-chrome',
@@ -20,6 +25,12 @@ const CHROME = process.env.CHROME_PATH || [
 ].find((p) => fs.existsSync(p)) || '/usr/bin/google-chrome';
 const WS_PORT = Number(process.env.E2E_PORT || 3010);
 const STATIC_PORT = Number(process.env.E2E_STATIC_PORT || 5180);
+const PORT_3001_BUSY = await new Promise((resolve) => {
+  const c = net.connect(3001, '127.0.0.1');
+  c.once('connect', () => { c.destroy(); resolve(true); });
+  c.once('error', () => resolve(false));
+  c.setTimeout(800, () => { c.destroy(); resolve(false); });
+});
 const TMP = os.tmpdir();
 const SHOTS = process.env.E2E_SHOTS || TMP;
 const DIST = process.env.E2E_DIST || path.join(TMP, 'dist-engine-e2e');
@@ -50,7 +61,7 @@ if (!process.env.E2E_DIST) {
   if (r.status !== 0) { console.log(r.stdout?.toString(), r.stderr?.toString()); process.exit(1); }
 }
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.gif': 'image/gif', '.glb': 'model/gltf-binary' };
 const staticSrv = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -106,9 +117,10 @@ async function scenario(projectName, mode) {
 
   // se estiver na Title, tenta avançar com Enter/Z; senão força o Overworld
   if (sceneReady) {
-    for (let i = 0; i < 8 && !(await page.evaluate(() => window.game.scene.isActive('Overworld'))); i++) {
-      await tapBtn(page, i % 2 ? 'start' : 'a');
-      await sleep(400);
+    // NOVO JOGO → intro → nome (START confirma) → mundo, como no vertical slice
+    for (let i = 0; i < 120 && !(await page.evaluate(() => window.game.scene.isActive('Overworld'))); i++) {
+      await tapBtn(page, i % 6 === 5 ? 'start' : 'a');
+      await sleep(150);
     }
     if (!(await page.evaluate(() => window.game.scene.isActive('Overworld')))) {
       warn(`[${label}] Title não avançou por teclado; forçando Overworld`);
@@ -143,7 +155,9 @@ async function scenario(projectName, mode) {
   const gotReq = await page.waitForFunction(() => window.__engine?.debug?.requests > 0, null, { timeout: 20000 }).then(() => true, () => false);
   const engMode = await page.evaluate(() => window.__engine?.mode);
   log(gotReq, `[${label}] engine recebeu request (backend=${engMode})`);
-  log(engMode === mode.expect, `[${label}] backend esperado "${mode.expect}"`);
+  // modo estático: o jogo também tenta ws://<host>:3001; se já houver um servidor ali (ex.: RetroHub), usar ws é o certo
+  if (mode.expect === 'local' && mode.name === 'estatico' && engMode === 'ws' && PORT_3001_BUSY) warn(`[${label}] porta 3001 ocupada por outro servidor: o jogo usou ws (comportamento correto)`);
+  else log(engMode === mode.expect, `[${label}] backend esperado "${mode.expect}"`);
   await page.screenshot({ path: path.join(SHOTS, `e2e-${projectName}-${mode.name}-1-battle.png`) });
 
   // escolher um golpe pela UI (botão A virtual via window.__input)
@@ -192,10 +206,20 @@ async function verticalSlice() {
   await page.goto(`http://127.0.0.1:${WS_PORT}/`, { waitUntil: 'domcontentloaded' });
   log(await until(() => active('Title'), 20000), `[${label}] título abriu`);
   await sleep(600);
+  // TC-S04-030: Título > SEED pelos botões: FIXA e último dígito +1 (20261227 -> 20261228)
+  await tapBtn(page, 'down'); await sleep(200); await tapBtn(page, 'a'); await sleep(500);
+  await tapBtn(page, 'right'); await sleep(200);           // MODO: ALEATÓRIA -> FIXA
+  await tapBtn(page, 'down'); await sleep(200);            // linha SEED (cursor no último dígito)
+  await tapBtn(page, 'up'); await sleep(200);              // dígito +1
+  await tapBtn(page, 'b'); await sleep(500);
+  const seedSet = await ev(() => ({ mode: __state.settings.seedMode, seed: __state.settings.seed }));
+  log(seedSet.mode === 'fixed' && seedSet.seed === 20261228, `[${label}] Título > SEED: FIXA 20261228 pelos botões (${JSON.stringify(seedSet)})`);
+  await tapBtn(page, 'up'); await sleep(300);              // volta o cursor para NOVO JOGO
   // NOVO JOGO (sem saves vai direto para o SAVE 1): A em tudo; START confirma o nome
   for (let i = 0; i < 120 && !(await active('Overworld')); i++) { await tapBtn(page, i % 6 === 5 ? 'start' : 'a'); await sleep(150); }
   log(await active('Overworld'), `[${label}] novo jogo pelos botões → mundo`);
-  const st0 = await ev(() => ({ slot: __state.slot, party: __state.party.map((m) => m.species), format: __state.format }));
+  const st0 = await ev(() => ({ slot: __state.slot, party: __state.party.map((m) => m.species), format: __state.format, runSeed: __state.runSeed, mode: __state.runSeedMode }));
+  log(st0.runSeed === 20261228 && st0.mode === 'fixed', `[${label}] NOVO JOGO usou a seed fixa escolhida (${st0.runSeed})`);
   log(st0.slot === 'save-1' && st0.party.length === 1 && st0.format === 'gen9anythinggoes', `[${label}] save-1, 1 Pokémon, formato AG (${JSON.stringify(st0)})`);
   await sleep(1500);
   await shot('1-mundo');
@@ -264,8 +288,76 @@ async function verticalSlice() {
   log(await until(() => active('Overworld'), 8000), `[${label}] CONTINUAR → slot → mundo`);
   log(await ev(() => __state.party.length === 2 && __state.slot === 'save-1'), `[${label}] save carregado com a equipe certa`);
   await shot('4-continuar');
+  // TC-S04-002: o PRIMEIRO Start depois de carregar o save abre o menu (não é engolido)
+  await sleep(700);
+  await tapBtn(page, 'start');
+  log(await until(() => active('Menu'), 3000), `[${label}] 1º Start depois do CONTINUAR abre o menu`);
+  await tapBtn(page, 'b'); await sleep(400);
   log(errors.length === 0, `[${label}] sem erros de console` + (errors.length ? '\n    ' + errors.slice(0, 5).join('\n    ') : ''));
   await ctx.close();
+}
+
+// ---------- ROTA DE TESTE (TC-S04-020..024, docs/testing/ROTA-TESTE.md) ----------
+// Roda o roteiro padrão (apps/web/src/testroute/script.js) em navegadores limpos e compara os traces.
+const ROUTE_SEED = 20261227;
+const ROUTE_ALT_SEED = 42;
+const GOLDEN_DIR = path.join(ROOT, 'tests/e2e/golden');
+const goldenFile = (seed, engine) => path.join(GOLDEN_DIR, `rota-teste.seed-${seed}.${engine}.json`);
+
+/** primeiro caminho onde dois JSON diferem (para a mensagem de falha) */
+function firstDiff(a, b, p = '$') {
+  if (JSON.stringify(a) === JSON.stringify(b)) return null;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return `${p}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = firstDiff(a[k], b[k], `${p}.${k}`); if (d) return d; }
+  return p;
+}
+
+async function runRoute(seed, extra = '') {
+  const ctx = await browser.newContext({ ...PROJECTS.desktop, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !IGNORE.test(m.text() + ' ' + (m.location()?.url || ''))) errors.push('console: ' + m.text()); });
+  const url = `http://127.0.0.1:${WS_PORT}/?teste&seed=${seed}&engine=local${extra}`;
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__testRoute && window.game?.scene.isActive('Overworld'), null, { timeout: 30000 });
+  const res = await page.evaluate(() => window.__testRoute.run());
+  await page.screenshot({ path: path.join(SHOTS, `e2e-rota-${seed}${extra.replace(/\W/g, '')}.png`) });
+  const slots = await page.evaluate(() => ({ title: __state.hasAnySave(), settings: localStorage.getItem('gba-base-settings-v1') }));
+  await ctx.close();
+  return { url, res, errors, slots };
+}
+
+async function rotaTeste() {
+  const label = 'rota';
+  console.log(`[e2e] rota de teste: 4 runs em paralelo (seed ${ROUTE_SEED} ×3, seed ${ROUTE_ALT_SEED} ×1)`);
+  const [a1, a2, a3, b] = await Promise.all([runRoute(ROUTE_SEED), runRoute(ROUTE_SEED), runRoute(ROUTE_SEED, '&3d=0'), runRoute(ROUTE_ALT_SEED)]);
+  for (const [n, r] of Object.entries({ a1, a2, a3, b })) {
+    log(r.res.ok, `[${label}] run ${n} terminou o roteiro (${r.res.ok ? `${r.res.trace.steps} passos, ${r.res.trace.events.filter((e) => e.type === 'battle').length} batalhas, ${r.res.ms} ms` : r.res.error + ' em ' + JSON.stringify(r.res.at)})`);
+    log(r.errors.length === 0, `[${label}] run ${n} sem erros de console` + (r.errors.length ? '\n    ' + r.errors.slice(0, 3).join('\n    ') : ''));
+  }
+  if (![a1, a2, a3, b].every((r) => r.res.ok)) return;
+  const A = a1.res.trace;
+  log(A.engine === 'local' && A.final.runSeed === ROUTE_SEED, `[${label}] motor local e seed ${ROUTE_SEED} no save`);
+  log(A.events.some((e) => e.type === 'battle' && e.kind === 'trainer' && e.result === 'win'), `[${label}] venceu o treinador da rota`);
+  log(A.events.some((e) => e.type === 'battle' && e.kind === 'wild'), `[${label}] teve encontro selvagem na grama`);
+  log(A.final.flags.includes('teste_item') && A.final.bag.potion === 4, `[${label}] pegou o item (Poção: ${A.final.bag.potion})`);
+  log(!a1.slots.title, `[${label}] run de teste não aparece nos saves do título (slot isolado)`);
+  let d = firstDiff(A, a2.res.trace);
+  log(!d, `[${label}] TC-S04-021 mesma seed => trace idêntico${d ? ' — difere em ' + d : ''}`);
+  d = firstDiff(A, a3.res.trace);
+  log(!d, `[${label}] TC-S04-022 batalha 2D x 3D não muda a run${d ? ' — difere em ' + d : ''}`);
+  log(!!firstDiff(A.final.rng, b.res.trace.final.rng), `[${label}] TC-S04-023 seed diferente => run diferente`);
+  // TC-S04-024: golden
+  const gf = goldenFile(ROUTE_SEED, A.engine);
+  if (UPDATE_GOLDEN || !fs.existsSync(gf)) {
+    fs.mkdirSync(GOLDEN_DIR, { recursive: true });
+    fs.writeFileSync(gf, JSON.stringify(A, null, 2) + '\n');
+    warn(`[${label}] golden ${UPDATE_GOLDEN ? 'regravado' : 'criado'}: ${path.relative(ROOT, gf)} (confira e faça commit)`);
+  } else {
+    d = firstDiff(JSON.parse(fs.readFileSync(gf, 'utf8')), A);
+    log(!d, `[${label}] TC-S04-024 trace igual ao golden ${path.basename(gf)}${d ? ' — difere em ' + d + ' (mudança intencional? rode npm run test:rota -- --update)' : ''}`);
+  }
 }
 
 const MODES = [
@@ -275,8 +367,9 @@ const MODES = [
 ];
 
 try {
-  await verticalSlice();
-  if (!process.env.E2E_SLICE_ONLY) for (const p of Object.keys(PROJECTS)) for (const m of MODES) await scenario(p, m);
+  if (!ONLY || ONLY === 'rota') await rotaTeste();
+  if (!ONLY || ONLY === 'slice') await verticalSlice();
+  if (!ONLY) for (const p of Object.keys(PROJECTS)) for (const m of MODES) await scenario(p, m);
 } catch (e) {
   log(false, 'exceção no e2e: ' + (e?.stack || e));
 } finally {

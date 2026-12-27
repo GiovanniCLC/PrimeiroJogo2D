@@ -85,6 +85,9 @@ const FROM_TEXT = { psn: 'foi ferido pelo veneno!', brn: 'sofreu com a queimadur
 
 /** ctx.label(side, name) -> "O Zigzagoon selvagem" / "Torchic". Retorna string ou null (sem texto). */
 const low = (s) => s.replace(/^O /, 'o ');
+/** "de" + rótulo com contração: "do Zigzagoon selvagem" / "de Torchic" */
+const deL = (s) => (/^O /.test(s) ? `do ${s.slice(2)}` : `de ${s}`);
+export const _deL = deL;
 
 export function textFor(ev, ctx) {
   const L = ctx.label(ev.side, ev.name);
@@ -94,7 +97,7 @@ export function textFor(ev, ctx) {
     case 'curestatus': return `${L} ${CURE_TEXT[ev.status] || 'se curou!'}`;
     case 'boost': {
       const n = ev.amount >= 3 ? ' muito' : ev.amount === 2 ? ' bastante' : '';
-      return `${STAT_PT[ev.stat] || ev.stat} de ${low(L)} ${ev.up ? 'aumentou' : 'diminuiu'}${n}!`;
+      return `${STAT_PT[ev.stat] || ev.stat} ${deL(L)} ${ev.up ? 'aumentou' : 'diminuiu'}${n}!`;
     }
     case 'cant': return `${L} ${CANT_TEXT[ev.reason] || 'não conseguiu atacar!'}`;
     case 'start': return ev.what === 'confusion' ? `${L} ficou confuso!` : null;
@@ -110,7 +113,7 @@ export function textFor(ev, ctx) {
         case 'supereffective': return 'É super efetivo!';
         case 'resisted': return 'Não é muito efetivo...';
         case 'crit': return 'Acertou um golpe crítico!';
-        case 'miss': return `O ataque de ${low(L) || 'alguém'} errou!`;
+        case 'miss': return `O ataque ${L ? deL(L) : 'de alguém'} errou!`;
         case 'immune': return `Não afeta ${low(L)}...`;
         case 'fail': return 'Mas falhou!';
         case 'notarget': return 'Mas não havia alvo!';

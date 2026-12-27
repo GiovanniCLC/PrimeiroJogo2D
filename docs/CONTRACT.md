@@ -28,6 +28,9 @@ APIs que mudaram na Sprint 1:
 - Sprint 3: `state.settings.battle3d`; `BattleStage.resolveVisual` pode devolver `{kind:'animated', url}`; manifesto de
   modelos ganhou `animated: {front:[ids], back:[ids]}`. Na cena de batalha, `this.view3d` (ou null) e os sprites
   de `this.sprites` são proxies: animar o sprite anima o 3D. `decodeGif`, `parseGlb`, `Stage3D` em `battle-3d/webgl/`.
+- Sprint 4: seed da run em `core/run/seed.js` (`parseSeed`, `deriveSeeds`, `formatSeed`); `state.newGame(..., { runSeed, runSeedMode })`,
+  `state.runSeed`/`runSeedMode` (no save), `state.settings.seedMode`/`seed`, `TEST_SLOT` ('save-9'); `engine.warmup()`.
+  Rota de teste: `?teste` → `window.__testRoute.run(script?)` (ver docs/testing/ROTA-TESTE.md).
 - Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
 
 

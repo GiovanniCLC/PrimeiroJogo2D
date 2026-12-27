@@ -240,8 +240,12 @@ const seen = new Set();
 const key = (m, x, y) => `${m}:${x},${y}`;
 if (!startMap) err('nenhum mapa com start');
 else {
-  const q = [[startMap, MAPS[startMap].start.x, MAPS[startMap].start.y]];
-  seen.add(key(startMap, q[0][1], q[0][2]));
+  // pontos de partida: o start do jogo + mapas com start próprio e SEM nenhum warp chegando
+  // (mapas de entrada isolada, ex.: rota_teste, aberta só pela URL ?teste — ADR-0010)
+  const inbound = new Set(ids.flatMap((i) => (MAPS[i].warps || []).map((w) => w.to)));
+  const entries = [startMap, ...ids.filter((i) => i !== startMap && MAPS[i].start && !inbound.has(i))];
+  const q = entries.map((i) => [i, MAPS[i].start.x, MAPS[i].start.y]);
+  for (const [i, x, y] of q) seen.add(key(i, x, y));
   while (q.length) {
     const [mid, x, y] = q.shift();
     const m = MAPS[mid], info = mapInfo[mid];

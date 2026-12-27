@@ -255,6 +255,17 @@
           "type": "integer"
         }
       }
+    },
+    "runSeed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99999999
+    },
+    "runSeedMode": {
+      "enum": [
+        "fixed",
+        "random"
+      ]
     }
   }
 }

@@ -2,6 +2,7 @@
 import { input } from '../../input.js';
 import { state, expForLevel, maxHpOf, curHpOf, RENDER_SCALES } from '@aventura/core/state/index.js';
 import { policy, ensurePolicyReady, FORMATS, getFormat } from '@aventura/core/format/index.js';
+import { formatSeed } from '@aventura/core/run/seed.js';
 import { getRenderScale as renderScaleNow } from '@aventura/overworld-2d/render-scale.js';
 import { ITEMS } from '@aventura/core/data/items.js';
 import {
@@ -230,9 +231,10 @@ export class PlayerScreen extends Screen {
       ['TEMPO DE JOGO', fmtTime(state.getPlayTime())],
       ['POKÉMON', `${state.party.length}`],
       ['LOCAL', state.mapName()],
+      ['SEED DA RUN', state.runSeed ? `${formatSeed(state.runSeed)} ${state.runSeedMode === 'fixed' ? '(FIXA)' : '(SORTEADA)'}` : '—'],
     ];
     rows.forEach(([k, v], i) => {
-      const y = 36 + i * 20;
+      const y = 30 + i * 18;
       this.add(txt(scene, 28, y, k, { color: COL.blue }));
       const vt = this.add(txt(scene, 214, y, String(v), {}).setOrigin(1, 0));
       if (i === 2) this.timeTxt = vt;

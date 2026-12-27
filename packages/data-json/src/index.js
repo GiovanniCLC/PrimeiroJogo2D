@@ -15,6 +15,7 @@ import centro_cura from '../vanilla/maps/centro_cura.json' with { type: 'json' }
 import rota1 from '../vanilla/maps/rota1.json' with { type: 'json' };
 import bosque from '../vanilla/maps/bosque.json' with { type: 'json' };
 import caverna from '../vanilla/maps/caverna.json' with { type: 'json' };
+import rota_teste from '../vanilla/maps/rota_teste.json' with { type: 'json' };
 
 import speciesSchema from '../schemas/species.schema.json' with { type: 'json' };
 import itemsSchema from '../schemas/items.schema.json' with { type: 'json' };
@@ -36,7 +37,7 @@ export const VANILLA = {
   shopStock: items.shopStock,
   encounters: encounters.encounters,
   tiles: tiles.tiles,
-  maps: Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna].map((m) => [m.id, strip(m)])),
+  maps: Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna, rota_teste].map((m) => [m.id, strip(m)])),
   mapIndex: mapIndex.maps,
 };
 
@@ -46,7 +47,7 @@ export const RAW_FILES = {
   'vanilla/items.json': items,
   'vanilla/encounters.json': encounters,
   'vanilla/tiles.json': tiles,
-  ...Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna].map((m) => [`vanilla/maps/${m.id}.json`, m])),
+  ...Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna, rota_teste].map((m) => [`vanilla/maps/${m.id}.json`, m])),
 };
 
 export const SCHEMAS = {

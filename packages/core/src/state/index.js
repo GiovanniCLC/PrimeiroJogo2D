@@ -6,6 +6,7 @@ import { ITEMS } from '../data/items.js';
 import { audio } from '../services.js';
 import { MAX_PARTY } from '../constants.js';
 import { Rng, randomSeed } from '../rng.js';
+import { deriveSeeds, parseSeed, randomRunSeed, DEFAULT_TEST_SEED } from '../run/seed.js';
 import { DEFAULT_FORMAT, isKnownFormat } from '../format/formats.js';
 import { checkSave, clampHp } from '../battle/invariants.js';
 import { rawGet, rawSet, rawDel, rawKeys } from './storage.js';
@@ -16,6 +17,8 @@ export const SAVE_PREFIX = 'aventura-save-';
 export const BACKUP_PREFIX = 'aventura-backup-';
 export const BATTLE_LOGS_KEY = 'aventura-battlelogs-v1';
 export const SLOTS = ['save-1', 'save-2', 'save-3'];
+/** slot isolado da rota de teste (?teste): nunca aparece no título nem toca nos saves do jogador */
+export const TEST_SLOT = 'save-9';
 export const saveKey = (slot) => SAVE_PREFIX + slot;
 /** compat: chave do slot padrão */
 export const SAVE_KEY = saveKey('save-1');
@@ -98,9 +101,10 @@ function parseCondition(cond) {
   return { hp, max, status: st && st !== 'fnt' ? st : null, fainted: st === 'fnt' || hp === 0 };
 }
 
+// seedMode: 'random' | 'fixed' e seed (1..99999999): como o NOVO JOGO sorteia a run (ADR-0010)
 // textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..6 (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009)
 export const RENDER_SCALES = ['auto', 1, 2, 3, 4, 5, 6];
-const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true };
+const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true, seedMode: 'random', seed: DEFAULT_TEST_SEED };
 const settingsListeners = new Set();
 const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes(Number(v)) ? Number(v) : 'auto');
 
@@ -131,6 +135,8 @@ export const state = {
   format: DEFAULT_FORMAT,       // formato DESTE save (FormatPolicyEngine)
   formatHistory: [],
   rng: { world: new Rng(randomSeed()), battle: new Rng(randomSeed()) }, // fluxos separados (ADR-0005)
+  runSeed: null,      // seed da run (ADR-0010); null em saves antigos
+  runSeedMode: null,  // 'fixed' | 'random' (como a run foi criada)
   player: { map: 'rota1', ...FALLBACK_START, facing: 'up' },
   lastHeal: { map: 'rota1', ...FALLBACK_START },
   playerName: 'JOGADOR',
@@ -140,7 +146,11 @@ export const state = {
   storageOk: true, // false se o último save só foi para a memória
 
   // ---- novo jogo / save ----
-  newGame(starterSpecies = 'Torchic', playerName, { slot = state.slot, format = DEFAULT_FORMAT, seeds } = {}) {
+  /**
+   * Novo jogo. A run inteira sai de UMA seed (runSeed): sem ela, sorteia uma (e guarda, para repetir depois).
+   * `seeds` ({world, battle}) é o modo antigo/avançado e tem prioridade.
+   */
+  newGame(starterSpecies = 'Torchic', playerName, { slot = state.slot, format = DEFAULT_FORMAT, seeds, runSeed, runSeedMode } = {}) {
     const mon = normalizeMon(makeMonData(starterSpecies, 5));
     mon.species = starterSpecies;
     mon.level = 5;
@@ -150,7 +160,11 @@ export const state = {
     state.slot = slot;
     state.format = isKnownFormat(format) ? format : DEFAULT_FORMAT;
     state.formatHistory = [];
-    state.rng = { world: new Rng(seeds?.world ?? randomSeed()), battle: new Rng(seeds?.battle ?? randomSeed()) };
+    const rs = parseSeed(runSeed) ?? randomRunSeed();
+    state.runSeed = seeds ? null : rs;
+    state.runSeedMode = seeds ? null : (runSeedMode || (runSeed != null ? 'fixed' : 'random'));
+    const derived = deriveSeeds(rs);
+    state.rng = { world: new Rng(seeds?.world ?? derived.world), battle: new Rng(seeds?.battle ?? derived.battle) };
     state.bag = { potion: 3 };
     state.money = 500;
     state.flags = {};
@@ -169,6 +183,7 @@ export const state = {
       player: state.player, lastHeal: state.lastHeal,
       playerName: state.playerName, playTime: Math.floor(state.getPlayTime()),
       rng: { world: rngState(state.rng.world), battle: rngState(state.rng.battle) },
+      ...(state.runSeed ? { runSeed: state.runSeed, runSeedMode: state.runSeedMode } : {}),
     };
   },
   /** Grava o jogo. Retorna true se foi para o localStorage, false se só em memória/erro. */
@@ -205,6 +220,8 @@ export const state = {
     state.format = isKnownFormat(d.format) ? d.format : DEFAULT_FORMAT;
     state.formatHistory = Array.isArray(d.formatHistory) ? d.formatHistory.slice(-20) : [];
     state.rng = { world: new Rng(d.rng?.world || randomSeed()), battle: new Rng(d.rng?.battle || randomSeed()) };
+    state.runSeed = parseSeed(d.runSeed);
+    state.runSeedMode = state.runSeed ? (d.runSeedMode === 'fixed' ? 'fixed' : 'random') : null;
     // party além de 6 (save editado à mão) vai para a PC Box em vez de sumir
     const all = d.party.map(normalizeMon);
     state.party = all.slice(0, MAX_PARTY);
@@ -239,7 +256,7 @@ export const state = {
   peekSave(slot = state.slot) {
     const d = state._readSave(slot);
     if (!d) return null;
-    return { slot, savedAt: d.savedAt || 0, format: d.format, name: String(d.playerName || 'JOGADOR'), playTime: Math.floor(d.playTime) || 0, map: d.player?.map, lead: d.party[0]?.species, level: d.party[0]?.level, count: d.party.length, box: d.box?.length || 0 };
+    return { slot, savedAt: d.savedAt || 0, format: d.format, name: String(d.playerName || 'JOGADOR'), playTime: Math.floor(d.playTime) || 0, map: d.player?.map, lead: d.party[0]?.species, level: d.party[0]?.level, count: d.party.length, box: d.box?.length || 0, runSeed: d.runSeed || null, runSeedMode: d.runSeedMode || null };
   },
   clear(slot = state.slot) { rawDel(saveKey(slot)); if (slot === 'save-1') rawDel(LEGACY_SAVE_KEY); },
   /** violações de invariantes do estado atual (vazia = ok) */
@@ -339,6 +356,8 @@ export const state = {
           renderScale: normScale(s.renderScale ?? 'auto'),
           remoteSprites: s.remoteSprites !== false,
           battle3d: s.battle3d !== false,
+          seedMode: s.seedMode === 'fixed' ? 'fixed' : 'random',
+          seed: parseSeed(s.seed) ?? DEFAULT_TEST_SEED,
         };
       }
     } catch { /* usa padrão */ }
@@ -354,6 +373,8 @@ export const state = {
     state.settings.renderScale = normScale(state.settings.renderScale);
     state.settings.remoteSprites = !!state.settings.remoteSprites;
     state.settings.battle3d = !!state.settings.battle3d;
+    state.settings.seedMode = state.settings.seedMode === 'fixed' ? 'fixed' : 'random';
+    state.settings.seed = parseSeed(state.settings.seed) ?? DEFAULT_TEST_SEED;
     state.applySettings();
     rawSet(SETTINGS_KEY, JSON.stringify(state.settings));
     settingsListeners.forEach((fn) => { try { fn(key, state.settings[key], state.settings); } catch (e) { console.error(e); } });

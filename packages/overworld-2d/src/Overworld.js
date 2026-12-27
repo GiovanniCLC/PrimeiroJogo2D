@@ -7,6 +7,7 @@ import { input, audio } from '@aventura/core/services.js';
 import { state } from '@aventura/core/state/index.js';
 import { policy } from '@aventura/core/format/index.js';
 import { transitionLock } from '@aventura/core/battle/transition-lock.js';
+import { engine } from '@aventura/core/engine/index.js';
 import { TILES } from './tiles.js';
 import { DialogBox } from './dialog.js';
 
@@ -33,6 +34,8 @@ export default class Overworld extends Phaser.Scene {
   constructor() { super('Overworld'); }
 
   create() {
+    // DEBT-008: prepara o simulador (servidor ou @pkmn/sim local) enquanto o jogador anda
+    this.time.delayedCall(1500, () => engine.warmup());
     this.dlg = new DialogBox(this);
     this.npcs = [];
     this.mapObjs = [];

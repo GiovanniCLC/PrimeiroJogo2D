@@ -33,6 +33,15 @@ class Engine {
   get mode() { return this.backend?.name || null; }
   get canPass() { return !!this.backend?.canPass; }
 
+  /**
+   * Conecta em segundo plano (DEBT-008): sem servidor, já baixa o @pkmn/sim enquanto o jogador anda,
+   * para a 1ª batalha offline abrir rápido. Nunca rejeita; chamar de novo não repete o trabalho.
+   */
+  warmup() {
+    this.warm ||= this.connect().then(() => this.mode, (e) => { console.warn('[engine] aquecimento falhou:', e?.message || e); this.warm = null; return null; });
+    return this.warm;
+  }
+
   connect() {
     if (this.backend && (this.backend.name === 'local' || this.backend.ws?.readyState === 1)) return Promise.resolve();
     this.connecting ||= this._connect().finally(() => { this.connecting = null; });

@@ -4,6 +4,7 @@ import { state, SLOTS } from '@aventura/core/state/index.js';
 import { getFormat } from '@aventura/core/format/index.js';
 import { getMap } from '@aventura/core/data/registry.js';
 import { COL, txt, panel, sfx, Screen, Repeater, monSprite, yesNo, fmtTime, drawTriangle } from './kit.js';
+import { formatSeed } from '@aventura/core/run/seed.js';
 
 export class SlotScreen extends Screen {
   /** mode: 'load' | 'new'; onPick(slot) */
@@ -29,7 +30,7 @@ export class SlotScreen extends Screen {
       if (pk.lead) this.cards.add(monSprite(scene, pk.lead, 212, y + 20, 26));
       this.cards.add(txt(scene, 70, y + 4, `${pk.name}   ${fmtTime(pk.playTime)}`));
       this.cards.add(txt(scene, 14, y + 16, `${pk.lead || '?'} Nv${pk.level ?? '?'} · ${pk.count} na equipe · ${pk.box} no PC`, { fontSize: '7px' }));
-      this.cards.add(txt(scene, 14, y + 27, `${getMap(pk.map)?.name || pk.map || '?'} · ${getFormat(pk.format)?.short || pk.format}`, { color: COL.soft, fontSize: '7px' }));
+      this.cards.add(txt(scene, 14, y + 27, `${getMap(pk.map)?.name || pk.map || '?'} · ${getFormat(pk.format)?.short || pk.format}${pk.runSeed ? ` · seed ${formatSeed(pk.runSeed)}` : ''}`, { color: COL.soft, fontSize: '7px' }));
     });
     this.sel.clear();
     this.sel.lineStyle(2, 0xe03030).strokeRoundedRect(5, 16 + this.cursor * 43, 230, 42, 4);

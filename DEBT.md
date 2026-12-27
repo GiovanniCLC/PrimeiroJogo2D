@@ -12,7 +12,7 @@ e o teste `tests/regression/architecture.test.js` (TC-S01-104) falha se aparecer
 | DEBT-005 | [DEV-2D] | ~~Sem tela para corrigir AJUSTAR nem UI de PC Box~~ **Resolvido na Sprint 2:** Start > PC (US-010) e AJUSTAR (US-011). RESTRITO continua só marcado: o jogador decide guardar no PC ou trocar de formato. | — | resolvido |
 | DEBT-006 | [QA] | ~~E2E antigo~~ **Resolvido na Sprint 2:** `npm run test:e2e` joga o vertical slice pelos botões (título → novo jogo → PC → resolução → batalha → fuga → CONTINUAR). Falta: rodar em CI (o projeto não tem CI). | Baixo | 4 |
 | DEBT-007 | [QA] | ~~Sem replay~~ **Resolvido na Sprint 2:** JOGADOR > últimas batalhas > rever turno a turno, e `npm run replay -- <log.json>`. Limite: logs de 10 batalhas; captura/fuga acontecem fora do simulador (o replay para ali). | Baixo | — |
-| DEBT-008 | [DEVOPS] | O chunk do `@pkmn/sim` tem ~6,6 MB (aviso de `eval` do próprio pacote). Falta pré-carregar em segundo plano e/ou dividir. | Primeira batalha offline demora a abrir em rede lenta | 3 |
+| DEBT-008 | [DEVOPS] | O chunk do `@pkmn/sim` tem ~6,6 MB (aviso de `eval` do próprio pacote). **Sprint 4:** `engine.warmup()` já baixa/conecta em segundo plano 1,5 s depois do mundo abrir. Falta: dividir o chunk. | Baixo (só rede muito lenta) | 5 |
 | DEBT-009 | [DEV-2D] | Mapas de QA (`tests/fixtures/testmaps.js`) ainda são JS e só entram via `window.__ow.registerMaps`. | Baixo | 3 |
 | DEBT-010 | [SEC] | O servidor aceita qualquer formato que exista no Showdown travado (não só a lista `FORMATS`). Formato inválido cai no padrão (TC-S01-093). | Baixo (servidor local) | 3 |
 | DEBT-011 | [ASSET] | Mods só sobrescrevem dados (`override.json`). Sprites/modelos vindos de mods ainda não são suportados. | Baixo | 3 |

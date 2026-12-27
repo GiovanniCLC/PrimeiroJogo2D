@@ -159,6 +159,29 @@
           "weight": 4
         }
       ]
+    },
+    "rota_teste": {
+      "rate": 0.2,
+      "entries": [
+        {
+          "species": "Zigzagoon",
+          "min": 2,
+          "max": 3,
+          "weight": 50
+        },
+        {
+          "species": "Wurmple",
+          "min": 2,
+          "max": 3,
+          "weight": 30
+        },
+        {
+          "species": "Poochyena",
+          "min": 2,
+          "max": 3,
+          "weight": 20
+        }
+      ]
     }
   }
 }

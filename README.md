@@ -31,6 +31,15 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
+## Seed da run (título → SEED)
+- **ALEATÓRIA** (padrão): cada NOVO JOGO sorteia uma seed. **FIXA**: sempre a seed escolhida (8 dígitos, ↑↓ por dígito).
+- Mesma seed + mesmas ações = mesmos encontros, batalhas e capturas. A seed de cada run aparece em JOGADOR e no cartão do save.
+- Na URL: `?seed=12345` tem prioridade.
+
+## Rota de teste (reprodutível)
+`http://127.0.0.1:3001/?teste&seed=20261227&engine=local&auto=1` abre uma rota fixa numa run isolada e joga sozinha.
+`npm run test:rota` faz isso no Chrome headless e compara com o golden. Guia completo: [docs/testing/ROTA-TESTE.md](docs/testing/ROTA-TESTE.md).
+
 ## Opções novas (menu Start → OPÇÕES)
 - **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
 - **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
@@ -45,6 +54,7 @@ npm run test:battle   # batalha completa no Showdown (Node) + testes do motor
 npm run check:data    # valida os JSON de dados e os mods
 npm run check:lock    # confere vendor/showdown.lock.json com o que está instalado
 npm run test:e2e      # joga o jogo no navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
+npm run test:rota     # rota de teste: mesma seed => mesmo trace, igual ao golden (-- --update regrava)
 npm run replay -- log.json  # reexecuta logs de batalha e confere se batem
 ```
 Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-XX/`.
