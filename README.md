@@ -31,6 +31,10 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
+## Falas (diálogos)
+Todas as falas (abertura, NPCs, placas, mensagens do mundo) ficam em **`packages/data-json/vanilla/dialogs.json`**.
+Depois de editar, rode `npm run check:data`. Guia: [docs/DIALOGOS.md](docs/DIALOGOS.md).
+
 ## Seed da run (título → SEED)
 - **ALEATÓRIA** (padrão): cada NOVO JOGO sorteia uma seed. **FIXA**: sempre a seed escolhida (8 dígitos, ↑↓ por dígito).
 - Mesma seed + mesmas ações = mesmos encontros, batalhas e capturas. A seed de cada run aparece em JOGADOR e no cartão do save.

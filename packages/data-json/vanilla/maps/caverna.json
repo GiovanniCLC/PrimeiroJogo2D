@@ -60,19 +60,8 @@
       "role": "item",
       "item": "greatball",
       "count": 3,
-      "dialog": [
-        "Psiu! Sou explorador.",
-        "Achei estas Great Balls",
-        "num buraco. Bem fundo.",
-        "Pode ficar com elas!"
-      ],
       "flagDialog": {
-        "flag": "caverna_explorador",
-        "dialog": [
-          "Aqui o eco responde:",
-          "eco... eco... eco...",
-          "Ele é bem repetitivo."
-        ]
+        "flag": "caverna_explorador"
       }
     },
     {
@@ -81,18 +70,8 @@
       "y": 4,
       "sprite": "npc_trainer",
       "facing": "down",
-      "dialog": [
-        "Sou o Brutus, mineiro!",
-        "Cavei fundo pra achar",
-        "um oponente à altura!"
-      ],
       "flagDialog": {
-        "flag": "trainer_caverna_brutus",
-        "dialog": [
-          "Você abalou minhas",
-          "estruturas! Que força!",
-          "Volte sempre à Gruta Eco."
-        ]
+        "flag": "trainer_caverna_brutus"
       },
       "trainer": {
         "id": "caverna_brutus",

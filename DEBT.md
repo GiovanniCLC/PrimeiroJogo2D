@@ -14,5 +14,6 @@ e o teste `tests/regression/architecture.test.js` (TC-S01-104) falha se aparecer
 | DEBT-007 | [QA] | ~~Sem replay~~ **Resolvido na Sprint 2:** JOGADOR > últimas batalhas > rever turno a turno, e `npm run replay -- <log.json>`. Limite: logs de 10 batalhas; captura/fuga acontecem fora do simulador (o replay para ali). | Baixo | — |
 | DEBT-008 | [DEVOPS] | O chunk do `@pkmn/sim` tem ~6,6 MB (aviso de `eval` do próprio pacote). **Sprint 4:** `engine.warmup()` já baixa/conecta em segundo plano 1,5 s depois do mundo abrir. Falta: dividir o chunk. | Baixo (só rede muito lenta) | 5 |
 | DEBT-009 | [DEV-2D] | Mapas de QA (`tests/fixtures/testmaps.js`) ainda são JS e só entram via `window.__ow.registerMaps`. | Baixo | 3 |
+| DEBT-010 | [GD] | Falas de mapa/mundo/história já estão em `dialogs.json` (ADR-0011), mas os textos de batalha (`core/battle/protocol.js`) e de menus (`apps/web/src/ui/menus/`) continuam no código. | Baixo (tradução/edição de texto exige código) | 3 |
 | DEBT-010 | [SEC] | O servidor aceita qualquer formato que exista no Showdown travado (não só a lista `FORMATS`). Formato inválido cai no padrão (TC-S01-093). | Baixo (servidor local) | 3 |
 | DEBT-011 | [ASSET] | Mods só sobrescrevem dados (`override.json`). Sprites/modelos vindos de mods ainda não são suportados. | Baixo | 3 |

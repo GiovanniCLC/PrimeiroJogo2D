@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildGameData, installGameData, TILES, MAPS, SPECIES } from '@aventura/core/data/registry.js';
+import { DIALOGS } from '@aventura/core/data/dialogs.js';
 import { ENCOUNTERS, rollEncounter } from '@aventura/core/data/encounters.js';
 import { ITEMS, priceOf } from '@aventura/core/data/items.js';
 import { makeWildSet, makeMonData } from '@aventura/core/data/wild.js';
@@ -233,6 +234,27 @@ for (const id of ids) {
 }
 const allNpcIds = Object.values(MAPS).flatMap((m) => (m.npcs || []).map((n) => n.id));
 if (new Set(allNpcIds).size !== allNpcIds.length) err('ids de NPC duplicados entre mapas (as flags são globais)');
+
+// ----------------------------------------------------------------- dialogs.json (ADR-0011)
+{
+  const D = DIALOGS;
+  // falas do mundo: a caixa quebra/pagina sozinha; só não podem ser vazias
+  for (const [k, v] of Object.entries(D.mundo || {})) for (const l of Array.isArray(v) ? v : [v]) if (typeof l !== 'string' || !l.trim()) err(`dialogs.mundo.${k}: fala vazia`);
+  for (const k of ['treinador_depois', 'item_ja_dado', 'item_recebido', 'cura_pronto', 'derrota', 'derrota_curado', 'sem_fala']) if (!D.mundo?.[k]) err(`dialogs.mundo.${k}: fala usada pelo jogo e faltando`);
+  for (const k of ['intro', 'nome_escolhido', 'escolher_inicial', 'inicial_escolhido']) if (!D.historia?.[k]) err(`dialogs.historia.${k}: fala usada pelo jogo e faltando`);
+  // fala "órfã": aponta para mapa/NPC/placa que não existe (erro de digitação some em silêncio no jogo)
+  for (const [mid, d] of Object.entries(D.mapas || {})) {
+    const m = MAPS[mid];
+    if (!m) { err(`dialogs.mapas.${mid}: mapa inexistente`); continue; }
+    const ids = new Set((m.npcs || []).map((n) => n.id));
+    for (const nid of Object.keys(d.npcs || {})) {
+      if (!ids.has(nid)) err(`dialogs.mapas.${mid}.npcs.${nid}: NPC inexistente`);
+      else if (d.npcs[nid].depois && !m.npcs.find((n) => n.id === nid).flagDialog) warn(`dialogs.mapas.${mid}.npcs.${nid}.depois: NPC sem flagDialog (a fala "depois" nunca aparece)`);
+    }
+    const signs = new Set((m.signs || []).map((p) => `${p.x},${p.y}`));
+    for (const pos of Object.keys(d.placas || {})) if (!signs.has(pos)) err(`dialogs.mapas.${mid}.placas.${pos}: placa inexistente`);
+  }
+}
 
 // ----------------------------------------------------------------- alcançabilidade global (BFS entre mapas)
 const startMap = ids.find((i) => MAPS[i].start);

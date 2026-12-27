@@ -4,6 +4,7 @@
 //   3. mods/<nome>/override.json   (ordem: priority crescente, depois id)
 // Os objetos exportados são MUTADOS no lugar por installGameData(), então quem importou continua válido.
 import { BASE_SHOWDOWN, VANILLA, SCHEMAS, validate, formatErrors } from '@aventura/data-json';
+import { DIALOGS, applyMapDialogs } from './dialogs.js';
 
 export const SPECIES = {};
 export const ITEMS = {};
@@ -46,6 +47,7 @@ export function buildGameData({ base = BASE_SHOWDOWN, vanilla = VANILLA, mods = 
     encounters: vanilla.encounters,
     tiles: vanilla.tiles,
     maps: vanilla.maps,
+    dialogs: vanilla.dialogs || {},
   };
   const applied = [];
   const ordered = [...mods].sort((a, b) => (a.manifest?.priority ?? 0) - (b.manifest?.priority ?? 0) || String(a.manifest?.id).localeCompare(String(b.manifest?.id)));
@@ -61,6 +63,8 @@ export function buildGameData({ base = BASE_SHOWDOWN, vanilla = VANILLA, mods = 
   }
   const baseStats = {};
   for (const [name, b] of Object.entries(base.species || {})) baseStats[name] = b.baseStats;
+  // falas ficam em dialogs.json (mods podem trocar qualquer uma); aqui entram nos mapas
+  data = { ...data, maps: applyMapDialogs(data.maps, data.dialogs?.mapas) };
   return { ...data, baseStats, applied, warnings };
 }
 
@@ -72,6 +76,7 @@ export function validateGameData(d) {
   check('items', { items: d.items, shopStock: d.shopStock }, SCHEMAS.items);
   check('encounters', { encounters: d.encounters }, SCHEMAS.encounters);
   check('tiles', { tiles: d.tiles }, SCHEMAS.tiles);
+  if (d.dialogs) check('dialogs', d.dialogs, SCHEMAS.dialogs);
   for (const [id, m] of Object.entries(d.maps)) check(`map ${id}`, m, SCHEMAS.map);
   // integridade referencial
   for (const [key, area] of Object.entries(d.encounters)) for (const e of area.entries) if (!d.species[e.species]) out.push(`encontro ${key}: espécie desconhecida ${e.species}`);
@@ -91,6 +96,7 @@ export function installGameData(d) {
   replaceAll(ENCOUNTERS, d.encounters);
   replaceAll(TILES, d.tiles);
   replaceAll(MAPS, d.maps);
+  replaceAll(DIALOGS, d.dialogs || {});
   replaceAll(BASE_STATS, d.baseStats);
   SHOP_STOCK.length = 0; SHOP_STOCK.push(...(d.shopStock || []));
   DATA_INFO.mods = d.applied || [];

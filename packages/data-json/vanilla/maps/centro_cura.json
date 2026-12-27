@@ -32,38 +32,21 @@
       "y": 3,
       "sprite": "npc_nurse",
       "facing": "down",
-      "role": "healer",
-      "dialog": [
-        "Bem-vindo ao Centro de Cura!",
-        "Vou cuidar do seu time.",
-        "Pode deixar com a gente!"
-      ]
+      "role": "healer"
     },
     {
       "id": "cura_visitante",
       "x": 7,
       "y": 5,
       "sprite": "npc_boy",
-      "facing": "left",
-      "dialog": [
-        "Eu venho aqui só pelo",
-        "cheirinho de desinfetante.",
-        "Brincadeira! Meu Pokémon",
-        "comeu uma meia."
-      ]
+      "facing": "left"
     },
     {
       "id": "cura_vovo",
       "x": 2,
       "y": 5,
       "sprite": "npc_oldman",
-      "facing": "right",
-      "dialog": [
-        "Antigamente a gente curava",
-        "Pokémon com sopa e carinho.",
-        "Hoje tem máquina. Mas a",
-        "sopa ainda funciona!"
-      ]
+      "facing": "right"
     }
   ],
   "signs": []

@@ -120,8 +120,7 @@
         "type": "object",
         "required": [
           "x",
-          "y",
-          "text"
+          "y"
         ],
         "additionalProperties": false,
         "properties": {
@@ -176,8 +175,7 @@
           "flagDialog": {
             "type": "object",
             "required": [
-              "flag",
-              "dialog"
+              "flag"
             ],
             "properties": {
               "flag": {

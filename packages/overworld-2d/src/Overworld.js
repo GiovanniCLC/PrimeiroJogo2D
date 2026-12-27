@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { say } from '@aventura/core/data/dialogs.js';
 import { GBA_W, GBA_H, TILE } from '@aventura/core/constants.js';
 import { getMap, MAPS } from '@aventura/core/data/registry.js';
 import { ENCOUNTERS, rollFromEntries } from '@aventura/core/data/encounters.js';
@@ -415,7 +416,7 @@ export default class Overworld extends Phaser.Scene {
     const sign = (this.map.signs || []).find((s) => s.x === fx && s.y === fy);
     if (sign) {
       audio.sfx('select');
-      this.dlg.say(sign.text);
+      this.dlg.say(sign.text || say('mundo.sem_fala'));
     }
     return undefined;
   }
@@ -425,13 +426,13 @@ export default class Overworld extends Phaser.Scene {
     const pl = this.player;
     this.setPose(npc, OPPOSITE[pl.facing], 0);
     const flagged = d.flagDialog && state.flags[d.flagDialog.flag];
-    const lines = flagged ? d.flagDialog.dialog : d.dialog;
+    const lines = (flagged ? d.flagDialog.dialog : d.dialog) || say('mundo.sem_fala'); // fala faltando no dialogs.json: não trava
 
     if (d.trainer) {
       if (state.flags[d.trainer.flag]) {
-        this.dlg.say(d.flagDialog?.dialog || ['Foi uma ótima batalha!']);
+        this.dlg.say(d.flagDialog?.dialog || say('mundo.treinador_depois'));
       } else {
-        this.dlg.say(d.dialog, () => this.startTrainerBattle(npc));
+        this.dlg.say(d.dialog || say('mundo.sem_fala'), () => this.startTrainerBattle(npc));
       }
       return;
     }
@@ -444,7 +445,7 @@ export default class Overworld extends Phaser.Scene {
       return;
     }
     if (d.role === 'item' && state.flags[d.id] && !flagged) {
-      this.dlg.say(['Eu já te dei o que tinha. Boa sorte!']);
+      this.dlg.say(say('mundo.item_ja_dado'));
       return;
     }
     this.dlg.say(lines);
@@ -455,7 +456,7 @@ export default class Overworld extends Phaser.Scene {
     state.addItem(d.item, 1);
     audio.sfx('item');
     const name = ITEMS[d.item]?.name || d.item;
-    this.dlg.say([`Você recebeu ${name}!`], () => state.save());
+    this.dlg.say(say('mundo.item_recebido', { item: name }), () => state.save());
   }
 
   doHeal() {
@@ -466,7 +467,7 @@ export default class Overworld extends Phaser.Scene {
     this.frozen = true;
     this.time.delayedCall(700, () => {
       this.frozen = false;
-      this.dlg.say(['Prontinho! Seus Pokémon estão em plena forma.', 'Volte sempre que precisar!'], () => state.save());
+      this.dlg.say(say('mundo.cura_pronto'), () => state.save());
     });
   }
 
@@ -577,7 +578,7 @@ export default class Overworld extends Phaser.Scene {
       this.approach(npc, dist - 1, () => {
         this.setPose(this.player, OPPOSITE[npc.facing], 0);
         this.frozen = false;
-        this.dlg.say(npc.def.dialog, () => this.startTrainerBattle(npc));
+        this.dlg.say(npc.def.dialog || say('mundo.sem_fala'), () => this.startTrainerBattle(npc));
       });
     });
   }
@@ -632,7 +633,7 @@ export default class Overworld extends Phaser.Scene {
     state.healParty();
     this.transitioning = true;
     const cam = this.cameras.main;
-    this.dlg.say(['Você não tem mais Pokémon em condições de lutar...', 'Você correu para o último Centro de Cura!'], () => {
+    this.dlg.say(say('mundo.derrota'), () => {
       cam.fadeOut(FADE_MS, 0, 0, 0);
       this.time.delayedCall(FADE_MS + 40, () => {
         let h = state.lastHeal;
@@ -643,7 +644,7 @@ export default class Overworld extends Phaser.Scene {
         cam.fadeIn(FADE_MS, 0, 0, 0);
         this.time.delayedCall(FADE_MS, () => {
           this.transitioning = false;
-          this.dlg.say(['Seus Pokémon foram curados.']);
+          this.dlg.say(say('mundo.derrota_curado'));
         });
       });
     });

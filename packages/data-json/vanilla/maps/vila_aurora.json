@@ -87,97 +87,50 @@
       "x": 12,
       "y": 8,
       "sprite": "npc_boy",
-      "facing": "down",
-      "dialog": [
-        "Eu treino todo dia!",
-        "Treino de levantar do",
-        "sofá, mas já é um começo."
-      ]
+      "facing": "down"
     },
     {
       "id": "vila_menina",
       "x": 11,
       "y": 18,
       "sprite": "npc_girl",
-      "facing": "right",
-      "dialog": [
-        "Este lago tem um Marill",
-        "que me ignora há anos.",
-        "Acho que ele é tímido."
-      ]
+      "facing": "right"
     },
     {
       "id": "vila_vovo",
       "x": 17,
       "y": 12,
       "sprite": "npc_oldman",
-      "facing": "left",
-      "dialog": [
-        "No meu tempo, Poké Bolas",
-        "eram feitas de madeira.",
-        "E os Pokémon eram mais",
-        "educados. Mentira, não."
-      ]
+      "facing": "left"
     },
     {
       "id": "vila_crianca",
       "x": 27,
       "y": 19,
       "sprite": "npc_boy",
-      "facing": "right",
-      "dialog": [
-        "A estrada do leste está",
-        "fechada para obras.",
-        "Dizem que é para colocar",
-        "mais uma placa."
-      ]
+      "facing": "right"
     }
   ],
   "signs": [
     {
       "x": 14,
-      "y": 2,
-      "text": [
-        "VILA AURORA",
-        "Onde todo dia começa",
-        "um pouco tarde."
-      ]
+      "y": 2
     },
     {
       "x": 9,
-      "y": 7,
-      "text": [
-        "Casa da sua família.",
-        "Cuidado: o gato é maior",
-        "que parece."
-      ]
+      "y": 7
     },
     {
       "x": 20,
-      "y": 15,
-      "text": [
-        "LABORATÓRIO DO PROF. CEDRO",
-        "Não alimente os",
-        "Pokémon com sanduíches."
-      ]
+      "y": 15
     },
     {
       "x": 10,
-      "y": 15,
-      "text": [
-        "CENTRO DE CURA",
-        "Cura grátis e sorriso",
-        "de brinde!"
-      ]
+      "y": 15
     },
     {
       "x": 28,
-      "y": 17,
-      "text": [
-        "ESTRADA DO LESTE",
-        "Em obras. Volte quando",
-        "a placa estiver pronta."
-      ]
+      "y": 17
     }
   ]
 }

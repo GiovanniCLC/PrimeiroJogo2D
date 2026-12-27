@@ -84,18 +84,8 @@
       "y": 23,
       "sprite": "npc_trainer",
       "facing": "down",
-      "dialog": [
-        "Sou o Caco, escoteiro!",
-        "Já me perdi 4 vezes hoje.",
-        "Quer se perder comigo?"
-      ],
       "flagDialog": {
-        "flag": "trainer_bosque_caco",
-        "dialog": [
-          "Você é bom! Eu sou o",
-          "melhor em achar o caminho",
-          "de volta. Às vezes."
-        ]
+        "flag": "trainer_bosque_caco"
       },
       "trainer": {
         "id": "bosque_caco",
@@ -125,18 +115,8 @@
       "y": 16,
       "sprite": "npc_trainer",
       "facing": "left",
-      "dialog": [
-        "Sou a Nina, pesquisadora.",
-        "Meu tema: por que Ralts",
-        "sempre me olham feio?"
-      ],
       "flagDialog": {
-        "flag": "trainer_bosque_nina",
-        "dialog": [
-          "Anotado: você é forte.",
-          "Isso explica por que os",
-          "Ralts me olham feio."
-        ]
+        "flag": "trainer_bosque_nina"
       },
       "trainer": {
         "id": "bosque_nina",
@@ -169,19 +149,8 @@
       "role": "item",
       "item": "superpotion",
       "count": 1,
-      "dialog": [
-        "Sou o Dinis, guarda daqui.",
-        "Poucos acham minha clareira!",
-        "Leve esta Super Poção.",
-        "Ela fica melhor em uso."
-      ],
       "flagDialog": {
-        "flag": "bosque_guarda",
-        "dialog": [
-          "Os Pokémon do bosque são",
-          "tímidos. Fazem bem.",
-          "A caverna fica ao norte."
-        ]
+        "flag": "bosque_guarda"
       }
     },
     {
@@ -189,32 +158,17 @@
       "x": 12,
       "y": 31,
       "sprite": "npc_girl",
-      "facing": "up",
-      "dialog": [
-        "Ouvi um barulho na",
-        "grama. Era eu mesma!",
-        "Perdi o fôlego de susto."
-      ]
+      "facing": "up"
     }
   ],
   "signs": [
     {
       "x": 11,
-      "y": 33,
-      "text": [
-        "BOSQUE SUSSURRO",
-        "Fale baixo. As árvores",
-        "ouvem tudo."
-      ]
+      "y": 33
     },
     {
       "x": 21,
-      "y": 4,
-      "text": [
-        "GRUTA ECO ao norte",
-        "Leve Poções. E um bom",
-        "grito de coragem!"
-      ]
+      "y": 4
     }
   ]
 }

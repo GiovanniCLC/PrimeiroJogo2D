@@ -31,26 +31,14 @@
       "x": 4,
       "y": 3,
       "sprite": "npc_oldman",
-      "facing": "right",
-      "dialog": [
-        "Sou o Tobias, o vizinho.",
-        "Tenho 400 livros e nenhum",
-        "sobre como arrumar a casa.",
-        "Dica: grama alta esconde",
-        "Pokémon. E meias perdidas."
-      ]
+      "facing": "right"
     },
     {
       "id": "duda",
       "x": 8,
       "y": 5,
       "sprite": "npc_girl",
-      "facing": "left",
-      "dialog": [
-        "Meu Pokémon dorme o dia",
-        "todo. Eu também!",
-        "Somos muito parecidos."
-      ]
+      "facing": "left"
     }
   ],
   "signs": []

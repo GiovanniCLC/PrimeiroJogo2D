@@ -16,12 +16,14 @@ import rota1 from '../vanilla/maps/rota1.json' with { type: 'json' };
 import bosque from '../vanilla/maps/bosque.json' with { type: 'json' };
 import caverna from '../vanilla/maps/caverna.json' with { type: 'json' };
 import rota_teste from '../vanilla/maps/rota_teste.json' with { type: 'json' };
+import dialogs from '../vanilla/dialogs.json' with { type: 'json' };
 
 import speciesSchema from '../schemas/species.schema.json' with { type: 'json' };
 import itemsSchema from '../schemas/items.schema.json' with { type: 'json' };
 import encountersSchema from '../schemas/encounters.schema.json' with { type: 'json' };
 import tilesSchema from '../schemas/tiles.schema.json' with { type: 'json' };
 import mapSchema from '../schemas/map.schema.json' with { type: 'json' };
+import dialogsSchema from '../schemas/dialogs.schema.json' with { type: 'json' };
 import saveSchema from '../schemas/save.schema.json' with { type: 'json' };
 import modManifestSchema from '../schemas/mod-manifest.schema.json' with { type: 'json' };
 import modOverrideSchema from '../schemas/mod-override.schema.json' with { type: 'json' };
@@ -39,6 +41,7 @@ export const VANILLA = {
   tiles: tiles.tiles,
   maps: Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna, rota_teste].map((m) => [m.id, strip(m)])),
   mapIndex: mapIndex.maps,
+  dialogs: strip(dialogs),
 };
 
 /** Arquivos crus (com $schema) para o validador de boot/testes. */
@@ -47,6 +50,7 @@ export const RAW_FILES = {
   'vanilla/items.json': items,
   'vanilla/encounters.json': encounters,
   'vanilla/tiles.json': tiles,
+  'vanilla/dialogs.json': dialogs,
   ...Object.fromEntries([casa_jogador, vila_aurora, casa_vizinha, lab, centro_cura, rota1, bosque, caverna, rota_teste].map((m) => [`vanilla/maps/${m.id}.json`, m])),
 };
 
@@ -56,6 +60,7 @@ export const SCHEMAS = {
   encounters: encountersSchema,
   tiles: tilesSchema,
   map: mapSchema,
+  dialogs: dialogsSchema,
   save: saveSchema,
   modManifest: modManifestSchema,
   modOverride: modOverrideSchema,

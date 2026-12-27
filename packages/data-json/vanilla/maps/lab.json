@@ -37,28 +37,8 @@
       "role": "item",
       "item": "pokeball",
       "count": 5,
-      "dialog": [
-        "Ah, você chegou!",
-        "Eu sou o Prof. Cedro.",
-        "Estudo Pokémon há 30 anos",
-        "e ainda não sei por que",
-        "eles cochilam em qualquer",
-        "lugar. Vai entender!",
-        "Toma 5 Poké Bolas!",
-        "Use para capturar Pokémon",
-        "selvagens na grama alta.",
-        "Antes, passe no Centro de",
-        "Cura aqui na vila."
-      ],
       "flagDialog": {
-        "flag": "prof_cedro",
-        "dialog": [
-          "A Rota 1 sai ao norte",
-          "e leva ao Bosque Sussurro.",
-          "Dizem que há uma caverna",
-          "no fundo dele. Eco, ou",
-          "algo assim. Boa sorte!"
-        ]
+        "flag": "prof_cedro"
       }
     },
     {
@@ -67,20 +47,8 @@
       "y": 6,
       "sprite": "npc_girl",
       "facing": "left",
-      "dialog": [
-        "Sou a Lia, assistente.",
-        "Meu trabalho é anotar tudo",
-        "que o Prof. esquece.",
-        "Hoje já são 14 páginas!"
-      ],
       "flagDialog": {
-        "flag": "prof_cedro",
-        "dialog": [
-          "Ele deu as Poké Bolas?",
-          "Ótimo! Da última vez ele",
-          "deu um sanduíche por",
-          "engano. Cuidado com ele!"
-        ]
+        "flag": "prof_cedro"
       }
     }
   ],

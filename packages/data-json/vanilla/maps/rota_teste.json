@@ -5,7 +5,10 @@
   "name": "Rota de Teste",
   "music": "route",
   "encounters": "rota_teste",
-  "start": { "x": 3, "y": 8 },
+  "start": {
+    "x": 3,
+    "y": 8
+  },
   "rows": [
     "####################",
     "#S.........F.......#",
@@ -23,15 +26,62 @@
   ],
   "warps": [],
   "npcs": [
-    { "id": "teste_cura", "x": 3, "y": 5, "sprite": "npc_nurse", "facing": "down", "role": "healer", "dialog": ["Posto de cura de teste.", "Vou cuidar do seu time!"] },
-    { "id": "teste_item", "x": 7, "y": 5, "sprite": "npc_girl", "facing": "left", "role": "item", "item": "potion", "count": 1, "dialog": ["Toma, para os testes!"], "flagDialog": { "flag": "teste_item", "dialog": ["Já te dei a poção."] } },
-    { "id": "teste_menino", "x": 4, "y": 3, "sprite": "npc_boy", "facing": "down", "dialog": ["Eu sou um NPC de teste.", "Minha fala é sempre igual."] },
-    { "id": "teste_treinador", "x": 15, "y": 3, "sprite": "npc_trainer", "facing": "down",
-      "dialog": ["Treinador de teste à vista!", "Batalha padrão!"],
-      "flagDialog": { "flag": "trainer_teste", "dialog": ["Teste concluído."] },
-      "trainer": { "id": "teste_treinador", "name": "Testador", "party": [{ "species": "Zigzagoon", "level": 2 }], "reward": 50, "flag": "trainer_teste", "sight": 4 } }
+    {
+      "id": "teste_cura",
+      "x": 3,
+      "y": 5,
+      "sprite": "npc_nurse",
+      "facing": "down",
+      "role": "healer"
+    },
+    {
+      "id": "teste_item",
+      "x": 7,
+      "y": 5,
+      "sprite": "npc_girl",
+      "facing": "left",
+      "role": "item",
+      "item": "potion",
+      "count": 1,
+      "flagDialog": {
+        "flag": "teste_item"
+      }
+    },
+    {
+      "id": "teste_menino",
+      "x": 4,
+      "y": 3,
+      "sprite": "npc_boy",
+      "facing": "down"
+    },
+    {
+      "id": "teste_treinador",
+      "x": 15,
+      "y": 3,
+      "sprite": "npc_trainer",
+      "facing": "down",
+      "flagDialog": {
+        "flag": "trainer_teste"
+      },
+      "trainer": {
+        "id": "teste_treinador",
+        "name": "Testador",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 2
+          }
+        ],
+        "reward": 50,
+        "flag": "trainer_teste",
+        "sight": 4
+      }
+    }
   ],
   "signs": [
-    { "x": 1, "y": 1, "text": ["ROTA DE TESTE", "Tudo aqui é sempre igual."] }
+    {
+      "x": 1,
+      "y": 1
+    }
   ]
 }

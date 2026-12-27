@@ -1,0 +1,42 @@
+{
+  "title": "Falas do jogo (dialogs.json)",
+  "description": "Todas as falas editáveis num lugar só. Variáveis entre chaves: {nome}, {item}, {especie}, {tipo}. Cada item de uma lista é uma 'página' da caixa de texto.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "lines": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "text": { "anyOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/definitions/lines" }] },
+    "group": { "type": "object", "additionalProperties": { "$ref": "#/definitions/text" } }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "_comment": { "type": "string" },
+    "historia": { "$ref": "#/definitions/group" },
+    "mundo": { "$ref": "#/definitions/group" },
+    "mapas": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9_]+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "npcs": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "fala": { "$ref": "#/definitions/lines" }, "depois": { "$ref": "#/definitions/lines" } }
+              }
+            },
+            "placas": {
+              "type": "object",
+              "patternProperties": { "^\\d+,\\d+$": { "$ref": "#/definitions/lines" } },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

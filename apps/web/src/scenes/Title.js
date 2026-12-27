@@ -10,6 +10,7 @@ import { SlotScreen } from '../ui/menus/slots.js';
 import { getFormat } from '@aventura/core/format/index.js';
 import { NameEntry } from '../ui/menus/NameEntry.js';
 import { SeedScreen, nextRunSeed } from '../ui/menus/seed.js';
+import { say as falas, line } from '@aventura/core/data/dialogs.js';
 import { formatSeed } from '@aventura/core/run/seed.js';
 
 const STARTERS = [
@@ -18,11 +19,6 @@ const STARTERS = [
   { species: 'Mudkip', pt: 'Água', desc: 'Alegre e forte.\nAdora lama fresca.' },
 ];
 
-const INTRO = [
-  'Olá! Seja bem-vindo ao mundo dos Pokémon!',
-  'Eu sou o Prof. Cedro. Estudo as criaturas que vivem em Vila Aurora.',
-  'Antes de começar, me diga: qual é o seu nome?',
-];
 
 /** Fundo comum: céu em degradê, aurora boreal animada, estrelas e colinas. */
 function drawBackdrop(scene) {
@@ -121,7 +117,7 @@ class Intro {
     this.root.add(g);
     this.prof = this.makeProf(120, 88);
     this.msg = new MsgBox(scene, { depth: 40 });
-    this.say(INTRO, () => this.askName());
+    this.say(falas('historia.intro'), () => this.askName());
   }
   makeProf(x, y) {
     const { scene } = this;
@@ -144,7 +140,7 @@ class Intro {
     this.modal = new NameEntry(this.scene, {
       onDone: (n) => {
         this.name = n || 'JOGADOR'; this.modal.destroy(); this.modal = null;
-        this.say([`${this.name}! Que nome bonito!`, 'Veja: tenho três Pokémon aqui na mesa. Escolha um para ser o seu parceiro!'], () => this.pickStarter());
+        this.say(falas('historia.nome_escolhido', { nome: this.name }), () => this.pickStarter());
       },
     });
     this.prof.setVisible?.(false);
@@ -155,12 +151,12 @@ class Intro {
   }
   confirm(sp) {
     const pk = this.modal; pk.enabled = false;
-    this.msg.say(`Escolher ${sp.species}, o Pokémon de ${sp.pt}?`, () => {
+    this.msg.say(line('historia.escolher_inicial', { especie: sp.species, tipo: sp.pt }), () => {
       const yn = yesNo(this.scene, (yes) => {
         yn.destroy(); this.modal = pk;
         if (!yes) { this.msg.hide(); pk.enabled = true; return; }
         pk.destroy(); this.modal = null; this.prof.setVisible?.(true);
-        this.say([`Ótima escolha! ${sp.species} vai ser um ótimo parceiro.`, `Agora vá, ${this.name}! A aventura em Vila Aurora espera por você!`], () => this.finish(sp));
+        this.say(falas('historia.inicial_escolhido', { especie: sp.species, nome: this.name }), () => this.finish(sp));
       }, { x: 180, y: 66, depth: 70 });
       this.modal = yn;
     }, true);

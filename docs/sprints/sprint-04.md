@@ -17,6 +17,7 @@ Branch: `sprint-01-refatoracao` · Versão: 0.5.0 · Data: 2026-12-27
 | US-017 | Seed da run: aleatória ou fixa | `tests/scrum/sprint-04/US-017-BDD.md` |
 | US-018 | Rota padrão de teste automatizado | `tests/scrum/sprint-04/US-018-BDD.md` |
 | US-019 | Acabamento: textos e 1ª batalha mais rápida | `tests/scrum/sprint-04/US-019-BDD.md` |
+| US-020 | Falas num arquivo próprio (v0.5.1) | `tests/scrum/sprint-04/US-020-BDD.md` |
 
 ## Onde fica cada coisa
 - `packages/core/src/run/seed.js` · `apps/web/src/ui/menus/seed.js` (Título > SEED)

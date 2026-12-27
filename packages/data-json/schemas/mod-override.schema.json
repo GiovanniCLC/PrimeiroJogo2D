@@ -26,6 +26,9 @@
     "tiles": {
       "type": "object"
     },
+    "dialogs": {
+      "type": "object"
+    },
     "maps": {
       "type": "object"
     }

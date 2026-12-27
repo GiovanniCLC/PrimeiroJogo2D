@@ -37,24 +37,8 @@
       "y": 4,
       "sprite": "npc_girl",
       "facing": "left",
-      "dialog": [
-        "Bom dia, dorminhoco!",
-        "O Prof. Cedro ligou cedo.",
-        "Pediu pra você passar no",
-        "laboratório dele.",
-        "É o prédio grandão, perto",
-        "do lago da vila.",
-        "E não esqueça o casaco!"
-      ],
       "flagDialog": {
-        "flag": "prof_cedro",
-        "dialog": [
-          "Já falou com o Prof. Cedro?",
-          "Que orgulho! Meu filho,",
-          "o domador de bichinhos!",
-          "Se machucar, vá ao Centro",
-          "de Cura. É de graça!"
-        ]
+        "flag": "prof_cedro"
       }
     }
   ],

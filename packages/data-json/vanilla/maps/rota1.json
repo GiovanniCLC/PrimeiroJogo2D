@@ -87,38 +87,21 @@
       "x": 13,
       "y": 32,
       "sprite": "npc_boy",
-      "facing": "right",
-      "dialog": [
-        "Dica de ouro: grama alta",
-        "é onde moram os Pokémon.",
-        "Grama baixa é onde moram",
-        "os meus tênis."
-      ]
+      "facing": "right"
     },
     {
       "id": "rota1_menina",
       "x": 8,
       "y": 27,
       "sprite": "npc_girl",
-      "facing": "left",
-      "dialog": [
-        "Peguei um Zigzagoon ontem.",
-        "Ele fugiu com meu lanche.",
-        "Foi uma troca justa."
-      ]
+      "facing": "left"
     },
     {
       "id": "rota1_vovo",
       "x": 20,
       "y": 14,
       "sprite": "npc_oldman",
-      "facing": "down",
-      "dialog": [
-        "Estou admirando a vista.",
-        "Faz 3 horas. Ou 3 dias?",
-        "O tempo passa diferente",
-        "aqui na Rota 1."
-      ]
+      "facing": "down"
     },
     {
       "id": "rota1_beto",
@@ -126,18 +109,8 @@
       "y": 24,
       "sprite": "npc_trainer",
       "facing": "left",
-      "dialog": [
-        "Ei! Você aí!",
-        "Sou o Beto, treinador",
-        "novato! Vamos batalhar?"
-      ],
       "flagDialog": {
-        "flag": "trainer_rota1_beto",
-        "dialog": [
-          "Perdi... mas ganhei",
-          "um amigo! Ou não.",
-          "Bom caminho, campeão!"
-        ]
+        "flag": "trainer_rota1_beto"
       },
       "trainer": {
         "id": "rota1_beto",
@@ -161,30 +134,15 @@
   "signs": [
     {
       "x": 14,
-      "y": 36,
-      "text": [
-        "ROTA 1",
-        "Norte: Bosque Sussurro",
-        "Sul: Vila Aurora"
-      ]
+      "y": 36
     },
     {
       "x": 5,
-      "y": 29,
-      "text": [
-        "Cuidado! Treinador novato",
-        "adiante, ansioso por",
-        "uma batalha."
-      ]
+      "y": 29
     },
     {
       "x": 11,
-      "y": 2,
-      "text": [
-        "BOSQUE SUSSURRO",
-        "Segue em frente. As",
-        "árvores adoram fofocar."
-      ]
+      "y": 2
     }
   ]
 }
