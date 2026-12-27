@@ -1,0 +1,458 @@
+{
+  "from": "v0.1.0",
+  "to": "v0.2.0",
+  "base_commit": "0030427",
+  "generated": "2026-12-27",
+  "moved": [
+    {
+      "from": "index.html",
+      "to": "apps/web/index.html",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_boy.json",
+      "to": "apps/web/public/assets/characters/npc_boy.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_boy.png",
+      "to": "apps/web/public/assets/characters/npc_boy.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_girl.json",
+      "to": "apps/web/public/assets/characters/npc_girl.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_girl.png",
+      "to": "apps/web/public/assets/characters/npc_girl.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_nurse.json",
+      "to": "apps/web/public/assets/characters/npc_nurse.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_nurse.png",
+      "to": "apps/web/public/assets/characters/npc_nurse.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_oldman.json",
+      "to": "apps/web/public/assets/characters/npc_oldman.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_oldman.png",
+      "to": "apps/web/public/assets/characters/npc_oldman.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_trainer.json",
+      "to": "apps/web/public/assets/characters/npc_trainer.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/npc_trainer.png",
+      "to": "apps/web/public/assets/characters/npc_trainer.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/player.json",
+      "to": "apps/web/public/assets/characters/player.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/player.png",
+      "to": "apps/web/public/assets/characters/player.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/player_girl.json",
+      "to": "apps/web/public/assets/characters/player_girl.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/characters/player_girl.png",
+      "to": "apps/web/public/assets/characters/player_girl.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/manifest.json",
+      "to": "apps/web/public/assets/manifest.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/tiles.json",
+      "to": "apps/web/public/assets/tiles.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/tiles.png",
+      "to": "apps/web/public/assets/tiles.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/title_logo.png",
+      "to": "apps/web/public/assets/title_logo.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/ui.json",
+      "to": "apps/web/public/assets/ui.json",
+      "similarity": 100
+    },
+    {
+      "from": "public/assets/ui.png",
+      "to": "apps/web/public/assets/ui.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/icons/apple-touch-icon.png",
+      "to": "apps/web/public/icons/apple-touch-icon.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/icons/favicon-32.png",
+      "to": "apps/web/public/icons/favicon-32.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/icons/icon-192.png",
+      "to": "apps/web/public/icons/icon-192.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/icons/icon-512.png",
+      "to": "apps/web/public/icons/icon-512.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/icons/icon-maskable-512.png",
+      "to": "apps/web/public/icons/icon-maskable-512.png",
+      "similarity": 100
+    },
+    {
+      "from": "public/manifest.webmanifest",
+      "to": "apps/web/public/manifest.webmanifest",
+      "similarity": 100
+    },
+    {
+      "from": "public/sw.js",
+      "to": "apps/web/public/sw.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/audio.js",
+      "to": "apps/web/src/audio.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/audio/player.js",
+      "to": "apps/web/src/audio/player.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/audio/sfx.js",
+      "to": "apps/web/src/audio/sfx.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/audio/synth.js",
+      "to": "apps/web/src/audio/synth.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/audio/tracks.js",
+      "to": "apps/web/src/audio/tracks.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/input.js",
+      "to": "apps/web/src/input.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/scenes/Boot.js",
+      "to": "apps/web/src/scenes/Boot.js",
+      "similarity": 82
+    },
+    {
+      "from": "src/scenes/Menu.js",
+      "to": "apps/web/src/scenes/Menu.js",
+      "similarity": 96
+    },
+    {
+      "from": "src/scenes/Title.js",
+      "to": "apps/web/src/scenes/Title.js",
+      "similarity": 96
+    },
+    {
+      "from": "src/ui/menus/NameEntry.js",
+      "to": "apps/web/src/ui/menus/NameEntry.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/ui/menus/kit.js",
+      "to": "apps/web/src/ui/menus/kit.js",
+      "similarity": 95
+    },
+    {
+      "from": "src/ui/menus/screens.js",
+      "to": "apps/web/src/ui/menus/screens.js",
+      "similarity": 70
+    },
+    {
+      "from": "src/ui/touch.css",
+      "to": "apps/web/src/ui/touch.css",
+      "similarity": 100
+    },
+    {
+      "from": "src/ui/touch.js",
+      "to": "apps/web/src/ui/touch.js",
+      "similarity": 99
+    },
+    {
+      "from": "src/scenes/Battle.js",
+      "to": "packages/battle-3d/src/2d/BattleScene.js",
+      "similarity": 89
+    },
+    {
+      "from": "src/battle/moves.js",
+      "to": "packages/battle-3d/src/2d/moves.js",
+      "similarity": 98
+    },
+    {
+      "from": "src/battle/party.js",
+      "to": "packages/battle-3d/src/2d/party.js",
+      "similarity": 95
+    },
+    {
+      "from": "src/battle/sprites.js",
+      "to": "packages/battle-3d/src/2d/sprites.js",
+      "similarity": 54
+    },
+    {
+      "from": "src/battle/transition.js",
+      "to": "packages/battle-3d/src/2d/transition.js",
+      "similarity": 95
+    },
+    {
+      "from": "src/battle/ui.js",
+      "to": "packages/battle-3d/src/2d/ui.js",
+      "similarity": 98
+    },
+    {
+      "from": "src/battle/capture.js",
+      "to": "packages/core/src/battle/capture.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/battle/exp.js",
+      "to": "packages/core/src/battle/exp.js",
+      "similarity": 97
+    },
+    {
+      "from": "src/battle/protocol.js",
+      "to": "packages/core/src/battle/protocol.js",
+      "similarity": 100
+    },
+    {
+      "from": "src/data/wild.js",
+      "to": "packages/core/src/data/wild.js",
+      "similarity": 97
+    },
+    {
+      "from": "src/engine/core.js",
+      "to": "packages/core/src/engine/core.js",
+      "similarity": 83
+    },
+    {
+      "from": "src/engine/index.js",
+      "to": "packages/core/src/engine/index.js",
+      "similarity": 69
+    },
+    {
+      "from": "src/engine/local.js",
+      "to": "packages/core/src/engine/local.js",
+      "similarity": 87
+    },
+    {
+      "from": "server/teams.js",
+      "to": "packages/core/src/engine/teams.js",
+      "similarity": 80
+    },
+    {
+      "from": "src/engine/ws.js",
+      "to": "packages/core/src/engine/ws.js",
+      "similarity": 96
+    },
+    {
+      "from": "src/state/index.js",
+      "to": "packages/core/src/state/index.js",
+      "similarity": 58
+    },
+    {
+      "from": "src/scenes/Overworld.js",
+      "to": "packages/overworld-2d/src/Overworld.js",
+      "similarity": 91
+    },
+    {
+      "from": "src/ui/dialog.js",
+      "to": "packages/overworld-2d/src/dialog.js",
+      "similarity": 96
+    },
+    {
+      "from": "tests/e2e.mjs",
+      "to": "tests/e2e/e2e.mjs",
+      "similarity": 94
+    },
+    {
+      "from": "src/world/__testmap.js",
+      "to": "tests/fixtures/testmaps.js",
+      "similarity": 100
+    },
+    {
+      "from": "tests/engine.test.js",
+      "to": "tests/integration/engine.test.js",
+      "similarity": 97
+    },
+    {
+      "from": "tools/validate-data.mjs",
+      "to": "tools/data/validate.mjs",
+      "similarity": 90
+    }
+  ],
+  "added": [
+    "DEBT.md",
+    "apps/web/package.json",
+    "apps/web/public/assets/models/manifest.json",
+    "apps/web/public/assets/sprites/gen3-back/.gitkeep",
+    "apps/web/public/assets/sprites/gen3/.gitkeep",
+    "apps/web/public/assets/sprites/manifest.json",
+    "apps/web/src/main.js",
+    "apps/web/src/mods.js",
+    "docs/changelog/decisions/ADR-0001.md",
+    "docs/changelog/decisions/ADR-0002.md",
+    "docs/changelog/decisions/ADR-0003.md",
+    "docs/changelog/decisions/ADR-0004.md",
+    "docs/changelog/decisions/ADR-0005.md",
+    "docs/changelog/decisions/ADR-0006.md",
+    "docs/changelog/decisions/ADR-0007.md",
+    "mods/README.md",
+    "mods/exemplo/manifest.json",
+    "mods/exemplo/override.json",
+    "packages/battle-3d/package.json",
+    "packages/battle-3d/src/stage.js",
+    "packages/core/package.json",
+    "packages/core/src/battle/invariants.js",
+    "packages/core/src/battle/log.js",
+    "packages/core/src/battle/transition-lock.js",
+    "packages/core/src/constants.js",
+    "packages/core/src/data/encounters.js",
+    "packages/core/src/data/items.js",
+    "packages/core/src/data/registry.js",
+    "packages/core/src/format/FormatPolicyEngine.js",
+    "packages/core/src/format/formats.js",
+    "packages/core/src/format/index.js",
+    "packages/core/src/rng.js",
+    "packages/core/src/services.js",
+    "packages/core/src/showdown/adapter.js",
+    "packages/core/src/state/migrate.js",
+    "packages/core/src/state/storage.js",
+    "packages/data-json/base-showdown/species.json",
+    "packages/data-json/package.json",
+    "packages/data-json/schemas/encounters.schema.json",
+    "packages/data-json/schemas/items.schema.json",
+    "packages/data-json/schemas/map.schema.json",
+    "packages/data-json/schemas/mod-manifest.schema.json",
+    "packages/data-json/schemas/mod-override.schema.json",
+    "packages/data-json/schemas/model-manifest.schema.json",
+    "packages/data-json/schemas/save.schema.json",
+    "packages/data-json/schemas/species.schema.json",
+    "packages/data-json/schemas/tiles.schema.json",
+    "packages/data-json/src/index.js",
+    "packages/data-json/src/schema-lite.js",
+    "packages/data-json/vanilla/encounters.json",
+    "packages/data-json/vanilla/items.json",
+    "packages/data-json/vanilla/maps/bosque.json",
+    "packages/data-json/vanilla/maps/casa_jogador.json",
+    "packages/data-json/vanilla/maps/casa_vizinha.json",
+    "packages/data-json/vanilla/maps/caverna.json",
+    "packages/data-json/vanilla/maps/centro_cura.json",
+    "packages/data-json/vanilla/maps/index.json",
+    "packages/data-json/vanilla/maps/lab.json",
+    "packages/data-json/vanilla/maps/rota1.json",
+    "packages/data-json/vanilla/maps/vila_aurora.json",
+    "packages/data-json/vanilla/species.json",
+    "packages/data-json/vanilla/tiles.json",
+    "packages/overworld-2d/package.json",
+    "packages/overworld-2d/src/logical-camera.js",
+    "packages/overworld-2d/src/render-scale.js",
+    "packages/overworld-2d/src/tiles.js",
+    "tests/fixtures/save-v1.json",
+    "tests/helpers.js",
+    "tests/integration/battle-format.test.js",
+    "tests/integration/engine-log.test.js",
+    "tests/regression/architecture.test.js",
+    "tests/regression/bdd-traceability.test.js",
+    "tests/regression/showdown-lock.test.js",
+    "tests/scrum/sprint-01/US-001-BDD.md",
+    "tests/scrum/sprint-01/US-002-BDD.md",
+    "tests/scrum/sprint-01/US-003-BDD.md",
+    "tests/scrum/sprint-01/US-004-BDD.md",
+    "tests/scrum/sprint-01/US-005-BDD.md",
+    "tests/scrum/sprint-01/US-006-BDD.md",
+    "tests/scrum/sprint-01/US-007-BDD.md",
+    "tests/scrum/sprint-01/US-008-BDD.md",
+    "tests/scrum/sprint-01/US-009-BDD.md",
+    "tests/unit/battle-stage.test.js",
+    "tests/unit/data-registry.test.js",
+    "tests/unit/format-policy.test.js",
+    "tests/unit/migrate.test.js",
+    "tests/unit/render-scale.test.js",
+    "tests/unit/rng.test.js",
+    "tests/unit/state.test.js",
+    "tests/unit/transition-lock.test.js",
+    "tools/data/extract-showdown.mjs",
+    "vendor/showdown.lock.json"
+  ],
+  "removed": [
+    "src/config.js",
+    "src/data/encounters.js",
+    "src/data/items.js",
+    "src/data/species.js",
+    "src/main.js",
+    "src/maps/bosque.js",
+    "src/maps/casa_jogador.js",
+    "src/maps/casa_vizinha.js",
+    "src/maps/caverna.js",
+    "src/maps/centro_cura.js",
+    "src/maps/index.js",
+    "src/maps/lab.js",
+    "src/maps/rota1.js",
+    "src/maps/route1.js",
+    "src/maps/vila_aurora.js",
+    "src/net.js",
+    "src/state/basehp.js",
+    "src/world/tiles.js"
+  ],
+  "modified": [
+    "package-lock.json",
+    "package.json",
+    "scripts/start.js",
+    "server/session.js",
+    "server/test-battle.js",
+    "vite.config.js"
+  ],
+  "breaking": [
+    "Código saiu de src/ para packages/* e apps/web (imports novos: @aventura/core, @aventura/overworld-2d, @aventura/battle-3d, @aventura/data-json).",
+    "Mapas, espécies, itens, encontros e tiles agora são JSON em packages/data-json/vanilla.",
+    "Save v1 (gba-base-save-v1) vira save v2 por slot (aventura-save-save-N) via migrateSave; v1 continua sendo lido.",
+    "state.addMon retorna \"party\" | \"box\" (antes: bool) — party cheia vai para o PC.",
+    "Formato padrão de batalha: gen9anythinggoes (AG) no lugar de gen3customgame; engine.startBattle aceita format, seed e meta.",
+    "window.__state/__engine só são definidos em apps/web/src/main.js (depuração)."
+  ]
+}

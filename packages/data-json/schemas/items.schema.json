@@ -1,0 +1,63 @@
+{
+  "title": "Itens",
+  "type": "object",
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "shopStock": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "price",
+          "desc"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "heal",
+              "ball"
+            ]
+          },
+          "heal": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ball": {
+            "type": "number",
+            "minimum": 0
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sell": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "desc": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

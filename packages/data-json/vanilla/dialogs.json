@@ -1,0 +1,401 @@
+{
+  "$schema": "../schemas/dialogs.schema.json",
+  "_comment": "TODAS as falas do jogo num lugar só. Cada item de uma lista é uma página da caixa de texto (máx. 2 linhas de 28 letras nas falas do mundo; use \\n para quebrar). Variáveis: {nome} (jogador), {item}, {especie}, {tipo}. Depois de editar: npm run check:data. Mapas: mapas.<mapa>.npcs.<id>.fala (antes) / .depois (depois da flag) e mapas.<mapa>.placas['x,y'].",
+  "historia": {
+    "intro": [
+      "Olá! Seja bem-vindo ao mundo dos Pokémon!",
+      "Eu sou o Prof. Cedro. Estudo as criaturas que vivem em Vila Aurora.",
+      "Antes de começar, me diga: qual é o seu nome?"
+    ],
+    "nome_escolhido": [
+      "{nome}! Que nome bonito!",
+      "Veja: tenho três Pokémon aqui na mesa. Escolha um para ser o seu parceiro!"
+    ],
+    "escolher_inicial": "Escolher {especie}, o Pokémon de {tipo}?",
+    "inicial_escolhido": [
+      "Ótima escolha! {especie} vai ser um ótimo parceiro.",
+      "Agora vá, {nome}! A aventura em Vila Aurora espera por você!"
+    ]
+  },
+  "mundo": {
+    "treinador_depois": [
+      "Foi uma ótima batalha!"
+    ],
+    "item_ja_dado": [
+      "Eu já te dei o que tinha. Boa sorte!"
+    ],
+    "item_recebido": [
+      "Você recebeu {item}!"
+    ],
+    "cura_pronto": [
+      "Prontinho! Seus Pokémon estão em plena forma.",
+      "Volte sempre que precisar!"
+    ],
+    "derrota": [
+      "Você não tem mais Pokémon em condições de lutar...",
+      "Você correu para o último Centro de Cura!"
+    ],
+    "derrota_curado": [
+      "Seus Pokémon foram curados."
+    ],
+    "sem_fala": [
+      "..."
+    ]
+  },
+  "mapas": {
+    "casa_jogador": {
+      "npcs": {
+        "mae": {
+          "fala": [
+            "Bom dia, dorminhoco!",
+            "O Prof. Cedro ligou cedo.",
+            "Pediu pra você passar no",
+            "laboratório dele.",
+            "É o prédio grandão, perto",
+            "do lago da vila.",
+            "E não esqueça o casaco!"
+          ],
+          "depois": [
+            "Já falou com o Prof. Cedro?",
+            "Que orgulho! Meu filho,",
+            "o domador de bichinhos!",
+            "Se machucar, vá ao Centro",
+            "de Cura. É de graça!"
+          ]
+        }
+      }
+    },
+    "vila_aurora": {
+      "npcs": {
+        "vila_menino": {
+          "fala": [
+            "Eu treino todo dia!",
+            "Treino de levantar do",
+            "sofá, mas já é um começo."
+          ]
+        },
+        "vila_menina": {
+          "fala": [
+            "Este lago tem um Marill",
+            "que me ignora há anos.",
+            "Acho que ele é tímido."
+          ]
+        },
+        "vila_vovo": {
+          "fala": [
+            "No meu tempo, Poké Bolas",
+            "eram feitas de madeira.",
+            "E os Pokémon eram mais",
+            "educados. Mentira, não."
+          ]
+        },
+        "vila_crianca": {
+          "fala": [
+            "A estrada do leste está",
+            "fechada para obras.",
+            "Dizem que é para colocar",
+            "mais uma placa."
+          ]
+        }
+      },
+      "placas": {
+        "14,2": [
+          "VILA AURORA",
+          "Onde todo dia começa",
+          "um pouco tarde."
+        ],
+        "9,7": [
+          "Casa da sua família.",
+          "Cuidado: o gato é maior",
+          "que parece."
+        ],
+        "20,15": [
+          "LABORATÓRIO DO PROF. CEDRO",
+          "Não alimente os",
+          "Pokémon com sanduíches."
+        ],
+        "10,15": [
+          "CENTRO DE CURA",
+          "Cura grátis e sorriso",
+          "de brinde!"
+        ],
+        "28,17": [
+          "ESTRADA DO LESTE",
+          "Em obras. Volte quando",
+          "a placa estiver pronta."
+        ]
+      }
+    },
+    "casa_vizinha": {
+      "npcs": {
+        "tobias": {
+          "fala": [
+            "Sou o Tobias, o vizinho.",
+            "Tenho 400 livros e nenhum",
+            "sobre como arrumar a casa.",
+            "Dica: grama alta esconde",
+            "Pokémon. E meias perdidas."
+          ]
+        },
+        "duda": {
+          "fala": [
+            "Meu Pokémon dorme o dia",
+            "todo. Eu também!",
+            "Somos muito parecidos."
+          ]
+        }
+      }
+    },
+    "lab": {
+      "npcs": {
+        "prof_cedro": {
+          "fala": [
+            "Ah, você chegou!",
+            "Eu sou o Prof. Cedro.",
+            "Estudo Pokémon há 30 anos",
+            "e ainda não sei por que",
+            "eles cochilam em qualquer",
+            "lugar. Vai entender!",
+            "Toma 5 Poké Bolas!",
+            "Use para capturar Pokémon",
+            "selvagens na grama alta.",
+            "Antes, passe no Centro de",
+            "Cura aqui na vila."
+          ],
+          "depois": [
+            "A Rota 1 sai ao norte",
+            "e leva ao Bosque Sussurro.",
+            "Dizem que há uma caverna",
+            "no fundo dele. Eco, ou",
+            "algo assim. Boa sorte!"
+          ]
+        },
+        "lia": {
+          "fala": [
+            "Sou a Lia, assistente.",
+            "Meu trabalho é anotar tudo",
+            "que o Prof. esquece.",
+            "Hoje já são 14 páginas!"
+          ],
+          "depois": [
+            "Ele deu as Poké Bolas?",
+            "Ótimo! Da última vez ele",
+            "deu um sanduíche por",
+            "engano. Cuidado com ele!"
+          ]
+        }
+      }
+    },
+    "centro_cura": {
+      "npcs": {
+        "enfermeira": {
+          "fala": [
+            "Bem-vindo ao Centro de Cura!",
+            "Vou cuidar do seu time.",
+            "Pode deixar com a gente!"
+          ]
+        },
+        "cura_visitante": {
+          "fala": [
+            "Eu venho aqui só pelo",
+            "cheirinho de desinfetante.",
+            "Brincadeira! Meu Pokémon",
+            "comeu uma meia."
+          ]
+        },
+        "cura_vovo": {
+          "fala": [
+            "Antigamente a gente curava",
+            "Pokémon com sopa e carinho.",
+            "Hoje tem máquina. Mas a",
+            "sopa ainda funciona!"
+          ]
+        }
+      }
+    },
+    "rota1": {
+      "npcs": {
+        "rota1_menino": {
+          "fala": [
+            "Dica de ouro: grama alta",
+            "é onde moram os Pokémon.",
+            "Grama baixa é onde moram",
+            "os meus tênis."
+          ]
+        },
+        "rota1_menina": {
+          "fala": [
+            "Peguei um Zigzagoon ontem.",
+            "Ele fugiu com meu lanche.",
+            "Foi uma troca justa."
+          ]
+        },
+        "rota1_vovo": {
+          "fala": [
+            "Estou admirando a vista.",
+            "Faz 3 horas. Ou 3 dias?",
+            "O tempo passa diferente",
+            "aqui na Rota 1."
+          ]
+        },
+        "rota1_beto": {
+          "fala": [
+            "Ei! Você aí!",
+            "Sou o Beto, treinador",
+            "novato! Vamos batalhar?"
+          ],
+          "depois": [
+            "Perdi... mas ganhei",
+            "um amigo! Ou não.",
+            "Bom caminho, campeão!"
+          ]
+        }
+      },
+      "placas": {
+        "14,36": [
+          "ROTA 1",
+          "Norte: Bosque Sussurro",
+          "Sul: Vila Aurora"
+        ],
+        "5,29": [
+          "Cuidado! Treinador novato",
+          "adiante, ansioso por",
+          "uma batalha."
+        ],
+        "11,2": [
+          "BOSQUE SUSSURRO",
+          "Segue em frente. As",
+          "árvores adoram fofocar."
+        ]
+      }
+    },
+    "bosque": {
+      "npcs": {
+        "bosque_caco": {
+          "fala": [
+            "Sou o Caco, escoteiro!",
+            "Já me perdi 4 vezes hoje.",
+            "Quer se perder comigo?"
+          ],
+          "depois": [
+            "Você é bom! Eu sou o",
+            "melhor em achar o caminho",
+            "de volta. Às vezes."
+          ]
+        },
+        "bosque_nina": {
+          "fala": [
+            "Sou a Nina, pesquisadora.",
+            "Meu tema: por que Ralts",
+            "sempre me olham feio?"
+          ],
+          "depois": [
+            "Anotado: você é forte.",
+            "Isso explica por que os",
+            "Ralts me olham feio."
+          ]
+        },
+        "bosque_guarda": {
+          "fala": [
+            "Sou o Dinis, guarda daqui.",
+            "Poucos acham minha clareira!",
+            "Leve esta Super Poção.",
+            "Ela fica melhor em uso."
+          ],
+          "depois": [
+            "Os Pokémon do bosque são",
+            "tímidos. Fazem bem.",
+            "A caverna fica ao norte."
+          ]
+        },
+        "bosque_menina": {
+          "fala": [
+            "Ouvi um barulho na",
+            "grama. Era eu mesma!",
+            "Perdi o fôlego de susto."
+          ]
+        }
+      },
+      "placas": {
+        "11,33": [
+          "BOSQUE SUSSURRO",
+          "Fale baixo. As árvores",
+          "ouvem tudo."
+        ],
+        "21,4": [
+          "GRUTA ECO ao norte",
+          "Leve Poções. E um bom",
+          "grito de coragem!"
+        ]
+      }
+    },
+    "caverna": {
+      "npcs": {
+        "caverna_explorador": {
+          "fala": [
+            "Psiu! Sou explorador.",
+            "Achei estas Great Balls",
+            "num buraco. Bem fundo.",
+            "Pode ficar com elas!"
+          ],
+          "depois": [
+            "Aqui o eco responde:",
+            "eco... eco... eco...",
+            "Ele é bem repetitivo."
+          ]
+        },
+        "caverna_brutus": {
+          "fala": [
+            "Sou o Brutus, mineiro!",
+            "Cavei fundo pra achar",
+            "um oponente à altura!"
+          ],
+          "depois": [
+            "Você abalou minhas",
+            "estruturas! Que força!",
+            "Volte sempre à Gruta Eco."
+          ]
+        }
+      }
+    },
+    "rota_teste": {
+      "npcs": {
+        "teste_cura": {
+          "fala": [
+            "Posto de cura de teste.",
+            "Vou cuidar do seu time!"
+          ]
+        },
+        "teste_item": {
+          "fala": [
+            "Toma, para os testes!"
+          ],
+          "depois": [
+            "Já te dei a poção."
+          ]
+        },
+        "teste_menino": {
+          "fala": [
+            "Eu sou um NPC de teste.",
+            "Minha fala é sempre igual."
+          ]
+        },
+        "teste_treinador": {
+          "fala": [
+            "Treinador de teste à vista!",
+            "Batalha padrão!"
+          ],
+          "depois": [
+            "Teste concluído."
+          ]
+        }
+      },
+      "placas": {
+        "1,1": [
+          "ROTA DE TESTE",
+          "Tudo aqui é sempre igual."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "../../schemas/map.schema.json",
+  "_comment": "Bosque Sussurro (32x36). Sul (9..10,35) <-> rota1; boca da caverna (19..20,2) <-> caverna. Encontros: ENCOUNTERS.bosque (níveis 4-8). 2 treinadores com linha de visão; clareira com guarda que dá uma Super Poção.",
+  "id": "bosque",
+  "name": "Bosque Sussurro",
+  "music": "route",
+  "encounters": "bosque",
+  "rows": [
+    "################################",
+    "################CCCCCCCC########",
+    "########.##..##.CCCxxCCC########",
+    "########.#...gggggg==###.#######",
+    "########.....gggggg==Sggg#######",
+    "########.....gggggg==gggg.######",
+    "########.....gggggg==gggg.######",
+    "##.#f.......######.==gggg...####",
+    "##.....f....######.==gggg#######",
+    "##...ff.....######.==gggg#######",
+    "##..........######.==gggg#######",
+    "##..........######.==gggg#######",
+    "##.==..ff..........==gggg#######",
+    "##.==.f..r.f.......======...#.##",
+    "##.==......gggggggg==gggggggg.##",
+    "##f==gggggggggggggg==g...gggg.##",
+    "###==gggggggggggggg==g...gggg###",
+    "##.==gggggggggggggg==g...gggg.##",
+    "###==gggggggggggggg==gggggggg###",
+    "###==###.r.gggggggg==gggggggg###",
+    "###==###...gggggggg==gggggggg###",
+    "###==###...gggggggg==f#######.##",
+    "###==###...gg...ggg==.######.###",
+    "###==###...gg...ggg==.######.###",
+    "##.==.f....gggggggg==........###",
+    "##====================gggg...###",
+    "##====================gggg....##",
+    "####...r.==..........ggggg~~..##",
+    "###gggggg==gggggggg..ggggg~~~~##",
+    "###gggggg==gggggggg....~~~~~~~##",
+    "##.gggggg==gggggggg.r..~~~~~~~##",
+    "###gggggg==g.gggggg......~~~#.##",
+    "##rgggggg==gggggggg..r..f#..####",
+    "###gggggg==Sggggggg#.###.r#.####",
+    "###gggggg==gggggggg#############",
+    "#########==#####################"
+  ],
+  "warps": [
+    {
+      "x": 9,
+      "y": 35,
+      "to": "rota1",
+      "tx": 9,
+      "ty": 1,
+      "facing": "down"
+    },
+    {
+      "x": 10,
+      "y": 35,
+      "to": "rota1",
+      "tx": 10,
+      "ty": 1,
+      "facing": "down"
+    },
+    {
+      "x": 19,
+      "y": 2,
+      "to": "caverna",
+      "tx": 11,
+      "ty": 23,
+      "facing": "up"
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "to": "caverna",
+      "tx": 12,
+      "ty": 23,
+      "facing": "up"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "bosque_caco",
+      "x": 14,
+      "y": 23,
+      "sprite": "npc_trainer",
+      "facing": "down",
+      "flagDialog": {
+        "flag": "trainer_bosque_caco"
+      },
+      "trainer": {
+        "id": "bosque_caco",
+        "name": "Caco",
+        "party": [
+          {
+            "species": "Seedot",
+            "level": 5
+          },
+          {
+            "species": "Nincada",
+            "level": 6
+          },
+          {
+            "species": "Wurmple",
+            "level": 5
+          }
+        ],
+        "reward": 240,
+        "flag": "trainer_bosque_caco",
+        "sight": 4
+      }
+    },
+    {
+      "id": "bosque_nina",
+      "x": 23,
+      "y": 16,
+      "sprite": "npc_trainer",
+      "facing": "left",
+      "flagDialog": {
+        "flag": "trainer_bosque_nina"
+      },
+      "trainer": {
+        "id": "bosque_nina",
+        "name": "Nina",
+        "party": [
+          {
+            "species": "Ralts",
+            "level": 6
+          },
+          {
+            "species": "Surskit",
+            "level": 7
+          },
+          {
+            "species": "Shroomish",
+            "level": 7
+          }
+        ],
+        "reward": 300,
+        "flag": "trainer_bosque_nina",
+        "sight": 4
+      }
+    },
+    {
+      "id": "bosque_guarda",
+      "x": 6,
+      "y": 10,
+      "sprite": "npc_oldman",
+      "facing": "down",
+      "role": "item",
+      "item": "superpotion",
+      "count": 1,
+      "flagDialog": {
+        "flag": "bosque_guarda"
+      }
+    },
+    {
+      "id": "bosque_menina",
+      "x": 12,
+      "y": 31,
+      "sprite": "npc_girl",
+      "facing": "up"
+    }
+  ],
+  "signs": [
+    {
+      "x": 11,
+      "y": 33
+    },
+    {
+      "x": 21,
+      "y": 4
+    }
+  ]
+}

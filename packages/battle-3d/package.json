@@ -1,0 +1,13 @@
+{
+  "name": "@aventura/battle-3d",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderer de batalha: palco 3D (glb) com fallback automático para sprite 2D, dispose() e recuperação de contexto WebGL.",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@aventura/core": "0.2.0"
+  }
+}

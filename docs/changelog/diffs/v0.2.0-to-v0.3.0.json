@@ -1,0 +1,53 @@
+{
+  "from": "v0.2.0",
+  "to": "v0.3.0",
+  "base_commit": "79b8251",
+  "generated": "2026-12-27",
+  "moved": [],
+  "added": [
+    "apps/web/src/ui/menus/adjust.js",
+    "apps/web/src/ui/menus/battlelogs.js",
+    "apps/web/src/ui/menus/pc.js",
+    "apps/web/src/ui/menus/slots.js",
+    "docs/changelog/decisions/ADR-0008.md",
+    "docs/changelog/releases/v0.3.0.md",
+    "docs/sprints/sprint-02.md",
+    "packages/core/src/battle/replay-text.js",
+    "packages/core/src/battle/replay.js",
+    "tests/integration/replay.test.js",
+    "tests/scrum/sprint-02/US-010-BDD.md",
+    "tests/scrum/sprint-02/US-011-BDD.md",
+    "tests/scrum/sprint-02/US-012-BDD.md",
+    "tests/scrum/sprint-02/US-013-BDD.md",
+    "tests/scrum/sprint-02/US-014-BDD.md",
+    "tests/scrum/sprint-02/US-015-BDD.md",
+    "tests/unit/adjust.test.js",
+    "tests/unit/pc-box.test.js",
+    "tests/unit/restore.test.js",
+    "tests/unit/slots.test.js",
+    "tools/battle/replay.mjs"
+  ],
+  "removed": [],
+  "modified": [
+    "DEBT.md",
+    "README.md",
+    "apps/web/src/scenes/Menu.js",
+    "apps/web/src/scenes/Title.js",
+    "apps/web/src/ui/menus/kit.js",
+    "apps/web/src/ui/menus/screens.js",
+    "docs/CONTRACT.md",
+    "docs/changelog/VERSION.json",
+    "package.json",
+    "packages/core/src/battle/log.js",
+    "packages/core/src/engine/index.js",
+    "packages/core/src/format/FormatPolicyEngine.js",
+    "packages/core/src/showdown/adapter.js",
+    "packages/core/src/state/index.js",
+    "tests/e2e/e2e.mjs",
+    "tests/regression/bdd-traceability.test.js"
+  ],
+  "breaking": [
+    "Menu Start ganhou a entrada PC (os índices das outras entradas mudaram).",
+    "Classe base Screen saiu de screens.js para kit.js (exportada)."
+  ]
+}

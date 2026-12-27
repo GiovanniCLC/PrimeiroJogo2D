@@ -1,0 +1,11 @@
+{
+  "$schema": "../../packages/data-json/schemas/mod-manifest.schema.json",
+  "id": "exemplo",
+  "name": "Mod de exemplo",
+  "version": "1.0.0",
+  "description": "Mostra o formato de um mod. Vem DESLIGADO: troque enabled para true e rode npm run build.",
+  "enabled": false,
+  "priority": 0,
+  "override": "override.json",
+  "author": "equipe"
+}

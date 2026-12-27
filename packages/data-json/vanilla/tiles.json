@@ -1,0 +1,111 @@
+{
+  "$schema": "../schemas/tiles.schema.json",
+  "tiles": {
+    ".": {
+      "texture": "tile_floor",
+      "solid": false
+    },
+    "#": {
+      "texture": "tile_tree",
+      "solid": true
+    },
+    "g": {
+      "texture": "tile_tall",
+      "solid": false,
+      "encounter": true
+    },
+    "~": {
+      "texture": "tile_water",
+      "solid": true
+    },
+    "=": {
+      "texture": "tile_path",
+      "solid": false
+    },
+    "H": {
+      "texture": "tile_house",
+      "solid": true
+    },
+    "D": {
+      "texture": "tile_door",
+      "solid": false
+    },
+    "F": {
+      "texture": "tile_fence",
+      "solid": true
+    },
+    "f": {
+      "texture": "tile_flowers",
+      "solid": false
+    },
+    "R": {
+      "texture": "tile_roof",
+      "solid": true
+    },
+    "B": {
+      "texture": "tile_wall",
+      "solid": true
+    },
+    "S": {
+      "texture": "tile_sign",
+      "solid": true
+    },
+    "C": {
+      "texture": "tile_cliff",
+      "solid": true
+    },
+    "r": {
+      "texture": "tile_rock",
+      "solid": true
+    },
+    "i": {
+      "texture": "tile_indoor",
+      "solid": false
+    },
+    "w": {
+      "texture": "tile_indoor_wall",
+      "solid": true
+    },
+    "c": {
+      "texture": "tile_counter",
+      "solid": true
+    },
+    "m": {
+      "texture": "tile_mat",
+      "solid": false
+    },
+    "T": {
+      "texture": "tile_table",
+      "solid": true
+    },
+    "b": {
+      "texture": "tile_bed",
+      "solid": true
+    },
+    "k": {
+      "texture": "tile_bookshelf",
+      "solid": true
+    },
+    "p": {
+      "texture": "tile_plant",
+      "solid": true
+    },
+    "h": {
+      "texture": "tile_healer",
+      "solid": true
+    },
+    "x": {
+      "texture": "tile_cave",
+      "solid": false
+    },
+    "X": {
+      "texture": "tile_cave_wall",
+      "solid": true
+    },
+    "q": {
+      "texture": "tile_cave_dust",
+      "solid": false,
+      "encounter": true
+    }
+  }
+}

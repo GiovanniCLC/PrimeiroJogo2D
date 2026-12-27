@@ -1,0 +1,274 @@
+{
+  "title": "Mapa",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "music",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_comment": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "music": {
+      "enum": [
+        "title",
+        "town",
+        "route",
+        "indoor",
+        "battle",
+        "victory",
+        "cave"
+      ]
+    },
+    "encounters": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "start": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "warps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "to",
+          "tx",
+          "ty"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tx": {
+            "type": "integer"
+          },
+          "ty": {
+            "type": "integer"
+          },
+          "facing": {
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right"
+            ]
+          }
+        }
+      }
+    },
+    "signs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "text": {
+            "$ref": "#/definitions/lines"
+          }
+        }
+      }
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "sprite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "facing": {
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right"
+            ]
+          },
+          "dialog": {
+            "$ref": "#/definitions/lines"
+          },
+          "flagDialog": {
+            "type": "object",
+            "required": [
+              "flag"
+            ],
+            "properties": {
+              "flag": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dialog": {
+                "$ref": "#/definitions/lines"
+              }
+            }
+          },
+          "role": {
+            "enum": [
+              "healer",
+              "shop",
+              "item"
+            ]
+          },
+          "item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hideIf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "showIf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trainer": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "party",
+              "flag"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "flag": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reward": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "party": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "species",
+                    "level"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "species": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "level": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

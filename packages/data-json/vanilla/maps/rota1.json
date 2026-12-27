@@ -1,0 +1,148 @@
+{
+  "$schema": "../../schemas/map.schema.json",
+  "_comment": "Rota 1 (32x40, comprida e sinuosa). Sul (15..16,39) <-> vila_aurora; norte (9..10,0) <-> bosque. Encontros: ENCOUNTERS.rota1 (níveis 2-5). Treinador novato Beto vê 4 tiles à esquerda e cobre o caminho.",
+  "id": "rota1",
+  "name": "Rota 1",
+  "music": "route",
+  "encounters": "rota1",
+  "rows": [
+    "#########==#####################",
+    "#########==#####################",
+    "####.####==S.gggggggg..#.~~~~###",
+    "###.#....==..gggggggg.#f~~~~~~##",
+    "###......==.fgggggggg...~~~~~~##",
+    "###......==..gggggggg...~~~~~~##",
+    "###......==..gggggggg....~~~~.##",
+    "##f......==...f...............##",
+    "##.......===============......##",
+    "####.....===============...#####",
+    "##...........r........==.ggggg##",
+    "###..gggggggg.........==.ggggg##",
+    "###..ggggggggggggg.f..==.ggggg##",
+    "###..ggggggggggggg....==.ggggg##",
+    "###..ggggggggggggg....==.ggggg##",
+    "##...ggggggggggggg....==.ggggg##",
+    "###..gggggggg.f.......==.ggggg##",
+    "##....................==.ggggg##",
+    "###.#.==================.....###",
+    "###...==================....####",
+    "##.#..==....................#.##",
+    "##gggg==f..gggggf.......FFFFF###",
+    "##gggg==...ggggg..........f.#.##",
+    "##gggg==...ggggg....f......#####",
+    "##gggg==...ggggg....ggggggggg.##",
+    "##gggg==...ggggg....ggggggggg###",
+    "##gggg==...ggggg....ggggggggg###",
+    "##gggg==............ggggggggg###",
+    "###...==...f........ggggggggg###",
+    "###.#S==............ggggggggg.##",
+    "###...===========.f.gggggggggf##",
+    "#####.===========............###",
+    "##.............==..........#.###",
+    "###~~....FFFFF.==.ggggggg....###",
+    "##~~~~..Ffffff.==.ggggggg.....##",
+    "##~~~~..Ffffff.==.ggggggg..f..##",
+    "##~~~~.#FfffffS==.ggggggg..#..##",
+    "###~~##.#f#.###==.ggggggg....###",
+    "###############==###############",
+    "###############==###############"
+  ],
+  "warps": [
+    {
+      "x": 15,
+      "y": 39,
+      "to": "vila_aurora",
+      "tx": 15,
+      "ty": 1,
+      "facing": "down"
+    },
+    {
+      "x": 16,
+      "y": 39,
+      "to": "vila_aurora",
+      "tx": 16,
+      "ty": 1,
+      "facing": "down"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "to": "bosque",
+      "tx": 9,
+      "ty": 34,
+      "facing": "up"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "to": "bosque",
+      "tx": 10,
+      "ty": 34,
+      "facing": "up"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "rota1_menino",
+      "x": 13,
+      "y": 32,
+      "sprite": "npc_boy",
+      "facing": "right"
+    },
+    {
+      "id": "rota1_menina",
+      "x": 8,
+      "y": 27,
+      "sprite": "npc_girl",
+      "facing": "left"
+    },
+    {
+      "id": "rota1_vovo",
+      "x": 20,
+      "y": 14,
+      "sprite": "npc_oldman",
+      "facing": "down"
+    },
+    {
+      "id": "rota1_beto",
+      "x": 9,
+      "y": 24,
+      "sprite": "npc_trainer",
+      "facing": "left",
+      "flagDialog": {
+        "flag": "trainer_rota1_beto"
+      },
+      "trainer": {
+        "id": "rota1_beto",
+        "name": "Beto",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 3
+          },
+          {
+            "species": "Wurmple",
+            "level": 3
+          }
+        ],
+        "reward": 120,
+        "flag": "trainer_rota1_beto",
+        "sight": 4
+      }
+    }
+  ],
+  "signs": [
+    {
+      "x": 14,
+      "y": 36
+    },
+    {
+      "x": 5,
+      "y": 29
+    },
+    {
+      "x": 11,
+      "y": 2
+    }
+  ]
+}

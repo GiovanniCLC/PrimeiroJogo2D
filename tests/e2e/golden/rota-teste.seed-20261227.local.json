@@ -1,0 +1,204 @@
+{
+  "route": "rota_teste",
+  "routeVersion": 1,
+  "seed": 20261227,
+  "seedText": "20261227",
+  "engine": "local",
+  "ended": "whiteout",
+  "steps": 42,
+  "events": [
+    {
+      "type": "mark",
+      "name": "inicio",
+      "x": 3,
+      "y": 8,
+      "facing": "up",
+      "step": 0
+    },
+    {
+      "type": "mark",
+      "name": "cura",
+      "x": 3,
+      "y": 6,
+      "facing": "up",
+      "step": 2
+    },
+    {
+      "type": "mark",
+      "name": "item",
+      "x": 6,
+      "y": 5,
+      "facing": "right",
+      "step": 6
+    },
+    {
+      "type": "mark",
+      "name": "placa",
+      "x": 1,
+      "y": 2,
+      "facing": "up",
+      "step": 14
+    },
+    {
+      "type": "mark",
+      "name": "conversa",
+      "x": 4,
+      "y": 2,
+      "facing": "down",
+      "step": 17
+    },
+    {
+      "type": "battle",
+      "kind": "trainer",
+      "foe": {
+        "name": "Testador",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 2
+          }
+        ]
+      },
+      "at": {
+        "x": 15,
+        "y": 5
+      },
+      "step": 31,
+      "result": "win",
+      "engine": "local",
+      "seed": [
+        10940,
+        57654,
+        63293,
+        2086
+      ],
+      "turns": 3,
+      "choices": 3,
+      "protocol": "d655a8b3"
+    },
+    {
+      "type": "mark",
+      "name": "treinador",
+      "x": 15,
+      "y": 5,
+      "facing": "up",
+      "step": 31
+    },
+    {
+      "type": "battle",
+      "kind": "wild",
+      "foe": {
+        "species": "Poochyena",
+        "level": 3
+      },
+      "at": {
+        "x": 14,
+        "y": 7
+      },
+      "step": 34,
+      "result": "win",
+      "engine": "local",
+      "seed": [
+        21570,
+        40378,
+        24033,
+        55701
+      ],
+      "turns": 4,
+      "choices": 4,
+      "protocol": "86bfcc99"
+    },
+    {
+      "type": "battle",
+      "kind": "wild",
+      "foe": {
+        "species": "Poochyena",
+        "level": 3
+      },
+      "at": {
+        "x": 13,
+        "y": 7
+      },
+      "step": 37,
+      "result": "win",
+      "engine": "local",
+      "seed": [
+        63488,
+        50055,
+        29838,
+        43232
+      ],
+      "turns": 4,
+      "choices": 4,
+      "protocol": "866d1c69"
+    },
+    {
+      "type": "battle",
+      "kind": "wild",
+      "foe": {
+        "species": "Zigzagoon",
+        "level": 3
+      },
+      "at": {
+        "x": 12,
+        "y": 7
+      },
+      "step": 42,
+      "result": "lose",
+      "engine": "local",
+      "seed": [
+        12285,
+        57798,
+        28360,
+        2490
+      ],
+      "turns": 3,
+      "choices": 3,
+      "protocol": "440878ab",
+      "whiteout": true
+    },
+    {
+      "type": "mark",
+      "name": "whiteout",
+      "x": 3,
+      "y": 6,
+      "facing": "up",
+      "step": 42
+    }
+  ],
+  "final": {
+    "runSeed": 20261227,
+    "rng": {
+      "world": 2683338449,
+      "battle": 3559182133
+    },
+    "player": {
+      "map": "rota_teste",
+      "x": 3,
+      "y": 6,
+      "facing": "up"
+    },
+    "party": [
+      {
+        "species": "Torchic",
+        "level": 5,
+        "exp": 196,
+        "hp": null,
+        "status": null,
+        "moves": [
+          "Growl",
+          "Scratch"
+        ]
+      }
+    ],
+    "box": [],
+    "bag": {
+      "potion": 4
+    },
+    "money": 550,
+    "flags": [
+      "teste_item",
+      "trainer_teste"
+    ]
+  }
+}

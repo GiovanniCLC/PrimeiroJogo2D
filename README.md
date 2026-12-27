@@ -3,7 +3,7 @@
 Jogo em **Phaser 3 + Vite** (JS ESM, 240x160, UI em PT-BR) cujas batalhas rodam no simulador do
 Pokémon Showdown. Funciona no PC (teclado) e no celular (botões touch).
 
-O motor de batalha tem **dois backends** com a mesma API (`src/engine/index.js`):
+O motor de batalha tem **dois backends** com a mesma API (`packages/core/src/engine/index.js`):
 
 | Backend | Onde roda o simulador | Quando é usado |
 |---|---|---|
@@ -27,33 +27,65 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 2. **Sem servidor (hospedagem estática):** rode `npm run build` e publique a pasta `dist/` no
    GitHub Pages, Netlify, etc. O jogo detecta que não há servidor e usa o simulador local no navegador.
 
+## Menu Start
+POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
+No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
+
+## Editor visual (mapas, NPCs, falas, personagens)
+Com `npm start` rodando, abra **http://localhost:3001/editor.html**: pinte mapas, coloque NPCs/treinadores/placas/portas,
+edite falas e crie personagens trocando cores — com botão **Testar** (abre o jogo no mapa) e **Salvar** (grava os JSON e confere).
+Só funciona neste computador. Guia: [docs/EDITOR.md](docs/EDITOR.md).
+A aba **Admin** (como a do PokeRogue) busca jogadores, mostra painel/estatísticas/Pokédex e gera link para **vincular** outro aparelho.
+Os saves de cada navegador são copiados em `SavesDosJogadores/` (fora do git) e voltam sozinhos se o navegador perdê-los.
+
+## Falas (diálogos)
+Todas as falas (abertura, NPCs, placas, mensagens do mundo) ficam em **`packages/data-json/vanilla/dialogs.json`**.
+Depois de editar, rode `npm run check:data`. Guia: [docs/DIALOGOS.md](docs/DIALOGOS.md).
+
+## Seed da run (título → SEED)
+- **ALEATÓRIA** (padrão): cada NOVO JOGO sorteia uma seed. **FIXA**: sempre a seed escolhida (8 dígitos, ↑↓ por dígito).
+- Mesma seed + mesmas ações = mesmos encontros, batalhas e capturas. A seed de cada run aparece em JOGADOR e no cartão do save.
+- Na URL: `?seed=12345` tem prioridade.
+
+## Rota de teste (reprodutível)
+`http://127.0.0.1:3001/?teste&seed=20261227&engine=local&auto=1` abre uma rota fixa numa run isolada e joga sozinha.
+`npm run test:rota` faz isso no Chrome headless e compara com o golden. Guia completo: [docs/testing/ROTA-TESTE.md](docs/testing/ROTA-TESTE.md).
+
+## Opções novas (menu Start → OPÇÕES)
+- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
+- **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
+- **BATALHA 3D**: palco 3D com câmera viva e Pokémon animados (GIFs locais do Showdown, `npm run assets:models`). Desligado — ou sem WebGL — volta à batalha 2D clássica.
+- **FORMATO** (só com jogo em andamento): formato de batalha **deste save**. Padrão: Anything Goes (tudo liberado,
+  inclusive Mega Rayquaza). Ao trocar, o jogo faz backup e marca cada Pokémon como LEGAL / RESTRITO / AJUSTAR — nada é apagado. Sem troca pendente, A desfaz a última troca.
+
 ## Testes
 ```bash
-npm run test:battle   # batalha completa no Showdown (Node) + testes do motor: HP persistente, cura, passar turno, LocalEngine
-npm run test:e2e      # Chrome headless (playwright-core), desktop 1280x720 e mobile 390x844
+npm test              # unit + integration + regression (node:test)
+npm run test:battle   # batalha completa no Showdown (Node) + testes do motor
+npm run check:data    # valida os JSON de dados e os mods
+npm run check:lock    # confere vendor/showdown.lock.json com o que está instalado
+npm run test:e2e      # joga o jogo no navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
+npm run data:maps     # depois de criar um mapa à mão: atualiza a lista gerada de mapas
+npm run test:rota     # rota de teste: mesma seed => mesmo trace, igual ao golden (-- --update regrava)
+npm run replay -- log.json  # reexecuta logs de batalha e confere se batem
 ```
-O e2e usa `CHROME_PATH` (padrão `/usr/bin/google-chrome`), não baixa browsers, e salva prints em `/tmp/e2e-*.png`.
-
-## API do motor (resumo)
-```js
-import { engine } from './engine/index.js';
-await engine.connect();
-engine.onMessage((m) => {/* {type:'chunk', lines, request} | {type:'error', message} */});
-engine.startBattle({ playerTeam, opponentTeam, playerHp: [{ hp, status }, null] }); // gen3customgame
-engine.choose('move 1');  engine.healActive(20);  engine.passTurn();  engine.end();
-```
-Só `move 1-4` / `switch 1-6` são aceitos. Detalhes em `docs/CONTRACT.md`.
+Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-XX/`.
 
 ## Estrutura
 ```
-server/   server.js (estático + WS /ws), session.js, teams.js, test-battle.js
-src/engine/   index.js (seleção de backend), core.js (batalha), ws.js, local.js
-src/          main.js, input.js, scenes/, state/, maps/, data/, world/, ui/, audio*
-tests/        engine.test.js (Node), e2e.mjs (playwright-core)
-scripts/      start.js
+apps/web/               página, cenas Boot/Title/Menu, input, áudio, touch, menus
+packages/core/          motor sem Phaser: engine (Showdown), formato, save, RNG, dados
+packages/overworld-2d/  mundo 2D, diálogos, câmera lógica e escala de render
+packages/battle-3d/     batalha: palco 3D WebGL (webgl/), cena Phaser (2d/) e fallback 2D
+packages/data-json/     dados em JSON + schemas (base-showdown → vanilla)
+mods/                   mods locais (manifest.json + override.json)
+server/                 server.js (estático + WS /ws), session.js, test-battle.js
+vendor/showdown.lock.json  versões travadas do Showdown
+docs/                   CONTRACT.md, TEAM.md, sprints/, changelog/ (versões, diffs, ADRs)
 ```
+Dívidas técnicas registradas em `DEBT.md`.
 
 ## Créditos e aviso
 Simulador: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) e [@pkmn/sim](https://github.com/pkmn/ps) (MIT).
 Arte e música do jogo são originais/procedurais. Nomes e sprites de Pokémon pertencem à Nintendo/Game Freak/Creatures;
-os sprites de batalha são carregados em tempo de execução de play.pokemonshowdown.com. Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.
+os sprites de batalha ficam em `apps/web/public/assets/sprites/` (importados de uma cópia local do repositório de sprites do Showdown com `npm run assets:sprites`; os animados da batalha 3D com `npm run assets:models`); o que faltar vem de play.pokemonshowdown.com (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.

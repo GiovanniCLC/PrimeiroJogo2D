@@ -1,0 +1,87 @@
+{
+  "$schema": "../../schemas/map.schema.json",
+  "_comment": "ROTA DE TESTE (ADR-0010, docs/testing/ROTA-TESTE.md). Não tem warp: só abre pela URL ?teste. Cobre: placa (1,1), conversa (menino 4,3), item (menina 7,5), cura (3,5), treinador com visão (15,3, 4 tiles para baixo) e grama com encontros (x 12..17, y 7..10). Início (3,8) olhando para cima. NÃO mude sem atualizar o roteiro (apps/web/src/testroute/script.js) e o golden do e2e.",
+  "id": "rota_teste",
+  "name": "Rota de Teste",
+  "music": "route",
+  "encounters": "rota_teste",
+  "start": {
+    "x": 3,
+    "y": 8
+  },
+  "rows": [
+    "####################",
+    "#S.........F.......#",
+    "#..........F.......#",
+    "#..........F.......#",
+    "#..........F.......#",
+    "#..................#",
+    "#..........F.......#",
+    "#..........Fgggggg.#",
+    "#..........Fgggggg.#",
+    "#..........Fgggggg.#",
+    "#..........Fgggggg.#",
+    "#..........F.......#",
+    "####################"
+  ],
+  "warps": [],
+  "npcs": [
+    {
+      "id": "teste_cura",
+      "x": 3,
+      "y": 5,
+      "sprite": "npc_nurse",
+      "facing": "down",
+      "role": "healer"
+    },
+    {
+      "id": "teste_item",
+      "x": 7,
+      "y": 5,
+      "sprite": "npc_girl",
+      "facing": "left",
+      "role": "item",
+      "item": "potion",
+      "count": 1,
+      "flagDialog": {
+        "flag": "teste_item"
+      }
+    },
+    {
+      "id": "teste_menino",
+      "x": 4,
+      "y": 3,
+      "sprite": "npc_boy",
+      "facing": "down"
+    },
+    {
+      "id": "teste_treinador",
+      "x": 15,
+      "y": 3,
+      "sprite": "npc_trainer",
+      "facing": "down",
+      "flagDialog": {
+        "flag": "trainer_teste"
+      },
+      "trainer": {
+        "id": "teste_treinador",
+        "name": "Testador",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 2
+          }
+        ],
+        "reward": 50,
+        "flag": "trainer_teste",
+        "sight": 4
+      }
+    }
+  ],
+  "signs": [
+    {
+      "x": 1,
+      "y": 1
+    }
+  ]
+}

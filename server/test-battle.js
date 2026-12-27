@@ -1,7 +1,7 @@
 // Joga uma batalha completa contra a IA no simulador oficial (Node, sem navegador).
 // Usa o protocolo novo ({ playerTeam, opponentTeam }) e o legado (nome de espécie).
 import { BattleSession } from './session.js';
-import { PARTY, WILD } from './teams.js';
+import { PARTY, WILD } from '@aventura/core/engine/teams.js';
 
 function play(label, arg) {
   return new Promise((resolve, reject) => {

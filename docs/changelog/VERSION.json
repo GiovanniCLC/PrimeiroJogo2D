@@ -1,0 +1,78 @@
+{
+  "current": "0.7.0",
+  "previous": "0.6.0",
+  "sprint": 4,
+  "date": "2026-12-27",
+  "branch": "sprint-01-refatoracao",
+  "showdownLock": "vendor/showdown.lock.json",
+  "saveVersion": 2,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "notes": "releases/v0.1.0.md",
+      "commit": "0030427"
+    },
+    {
+      "version": "0.2.0",
+      "notes": "releases/v0.2.0.md",
+      "diffFrom": "diffs/v0.1.0-to-v0.2.0.json",
+      "decisions": [
+        "ADR-0001",
+        "ADR-0002",
+        "ADR-0003",
+        "ADR-0004",
+        "ADR-0005",
+        "ADR-0006",
+        "ADR-0007"
+      ]
+    },
+    {
+      "version": "0.3.0",
+      "notes": "releases/v0.3.0.md",
+      "diffFrom": "diffs/v0.2.0-to-v0.3.0.json",
+      "decisions": [
+        "ADR-0008"
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "notes": "releases/v0.4.0.md",
+      "diffFrom": "diffs/v0.3.0-to-v0.4.0.json",
+      "decisions": [
+        "ADR-0009"
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "notes": "releases/v0.5.0.md",
+      "diffFrom": "diffs/v0.4.0-to-v0.5.0.json",
+      "decisions": [
+        "ADR-0010"
+      ]
+    },
+    {
+      "version": "0.5.1",
+      "notes": "releases/v0.5.1.md",
+      "diffFrom": "diffs/v0.5.0-to-v0.5.1.json",
+      "decisions": [
+        "ADR-0011"
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "notes": "releases/v0.6.0.md",
+      "diffFrom": "diffs/v0.5.1-to-v0.6.0.json",
+      "decisions": [
+        "ADR-0012"
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "notes": "releases/v0.7.0.md",
+      "diffFrom": "diffs/v0.6.0-to-v0.7.0.json",
+      "decisions": [
+        "ADR-0013"
+      ]
+    }
+  ]
+}

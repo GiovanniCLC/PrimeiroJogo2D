@@ -1,0 +1,63 @@
+{
+  "$comment": "Trava de versão do ecossistema Pokémon Showdown. Mudou algo aqui? Registre uma ADR em docs/changelog/decisions/ e rode `npm run check:lock`. O teste tests/regression/showdown-lock.test.js falha se o que está instalado em node_modules divergir deste arquivo (evita drift silencioso).",
+  "schemaVersion": 1,
+  "engine": {
+    "server": {
+      "package": "pokemon-showdown",
+      "version": "0.11.11",
+      "resolved": "https://registry.npmjs.org/pokemon-showdown/-/pokemon-showdown-0.11.11.tgz",
+      "integrity": "sha512-FdW7gt3TkG4AdXmpMTPYX2kx42VEfY8tQApjW9wEHOGzwH6Kn97wD0o5uIzAc4xpO1W+Tim70Ti9+FNkMNCA2w==",
+      "upstream": "https://github.com/smogon/pokemon-showdown",
+      "usedBy": "server/session.js (backend WebSocket) e tools/data/extract-showdown.mjs"
+    },
+    "browser": {
+      "package": "@pkmn/sim",
+      "version": "0.11.3",
+      "resolved": "https://registry.npmjs.org/@pkmn/sim/-/sim-0.11.3.tgz",
+      "integrity": "sha512-aFWXxM+8iynjyp6l36OerGN+E3KTo1dZyEALKMx4BYQPwiK21HhTjKLJfEBie5AK0Q78ym5VYh7Re9Q+IHAZnw==",
+      "upstream": "https://github.com/pkmn/ps",
+      "usedBy": "packages/core/src/engine/local.js (fallback offline no navegador)"
+    }
+  },
+  "data": {
+    "baseShowdownSnapshot": "packages/data-json/base-showdown/species.json",
+    "snapshotSourceVersion": "0.11.11",
+    "dexMod": "gen3"
+  },
+  "sprites": {
+    "policy": "offline-first (ADR-0003): local -> remoto opcional -> placeholder desenhado",
+    "localDir": "apps/web/public/assets/sprites/",
+    "localManifest": "apps/web/public/assets/sprites/manifest.json",
+    "remote": {
+      "enabledByDefault": true,
+      "baseUrl": "https://play.pokemonshowdown.com/sprites/",
+      "sets": {
+        "front": "gen3",
+        "back": "gen3-back"
+      },
+      "pinned": false,
+      "note": "Extra opcional: só é usado para ids que não estão no manifest local. O CDN não tem versão por commit."
+    },
+    "local": {
+      "source": "cópia local do repositório smogon/sprites (src/sprites/gen3), arquivos não-shiny, preferência de jogo Ruby/Sapphire > Emerald > FireRed/LeafGreen",
+      "importer": "tools/assets/import-local-sprites.mjs",
+      "count": {
+        "gen3": 419,
+        "gen3-back": 419
+      }
+    },
+    "models": {
+      "source": "cópia local do repositório smogon/sprites (src/models/*.gif), não-shiny, sem fêmea/Gigantamax; só espécies do jogo por padrão",
+      "importer": "tools/assets/import-local-models.mjs",
+      "dir": "apps/web/public/assets/models/ani/",
+      "count": {
+        "front": 33,
+        "back": 33
+      }
+    }
+  },
+  "formats": {
+    "default": "gen9anythinggoes",
+    "simulationRule": "<formatId>@@@!Team Preview (quando o formato tem Team Preview)"
+  }
+}

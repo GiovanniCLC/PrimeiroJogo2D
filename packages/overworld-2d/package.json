@@ -1,0 +1,13 @@
+{
+  "name": "@aventura/overworld-2d",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderer do overworld 2D (Phaser): cena, diálogo, tiles, escala de render.",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@aventura/core": "0.2.0"
+  }
+}

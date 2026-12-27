@@ -1,12 +1,52 @@
 # CONTRATO TÉCNICO (leia inteiro antes de mexer em qualquer coisa)
 
+> **Atualização da Sprint 1 (v0.2.0).** O código saiu de `src/` e foi para pacotes (ADR-0001). Onde este
+> documento citar caminhos antigos, vale a tabela abaixo. As regras de "8 agentes" e de portas continuam como referência.
+
+| Antes | Agora |
+|---|---|
+| `src/main.js`, `input.js`, `audio*`, `scenes/{Boot,Title,Menu}`, `ui/` | `apps/web/src/...` |
+| `src/engine/**`, `src/state/**`, `src/battle/{protocol,capture,exp}.js`, `src/data/*.js`, `src/config.js` | `packages/core/src/...` (`config.js` → `constants.js`) |
+| `src/scenes/Overworld.js`, `src/ui/dialog.js`, `src/world/tiles.js` | `packages/overworld-2d/src/...` |
+| `src/scenes/Battle.js`, `src/battle/{ui,party,transition,sprites,moves}.js` | `packages/battle-3d/src/2d/...` |
+| `src/maps/*.js`, espécies, itens, encontros, tiles | `packages/data-json/vanilla/*.json` (+ `mods/<nome>/override.json`) |
+| `public/`, `index.html` | `apps/web/public/`, `apps/web/index.html` |
+
+APIs que mudaram na Sprint 1:
+- `packages/core` **não importa Phaser nem DOM**. Input e áudio chegam por `registerServices({input, audio})` (`core/services.js`).
+- `state.addMon(mon)` → `'party' | 'box'` (party cheia vai para o PC: `state.box`).
+- Saves por slot: `aventura-save-save-N` (v2). `state.load(slot)` migra o v1 (`gba-base-save-v1`) via `migrateSave`.
+- `state.format` (padrão `gen9anythinggoes`), `state.setFormat(id, policy)` (backup + auditoria), `state.rng.world` / `state.rng.battle`.
+- `state.settings.renderScale` (`'auto'` ou 1–6) e `state.settings.remoteSprites`; `onSettingsChange(fn)`.
+- `engine.startBattle({..., format, seed, meta})` abre um log JSON; `engine.finishLog(result)` fecha; `state.recordBattleLog(log)`.
+- Antes de lançar a batalha: `transitionLock.acquire(...)`; a batalha solta ao terminar ou ser abortada.
+- Sprites: `spriteSources(species, back)` tenta o local (manifest) e depois o remoto. Modelos 3D: `BattleStage.resolveVisual()`.
+- Sprint 2: `state.depositMon(i)` / `withdrawMon(i)` → `{ok, reason?}`; `state.adjustMon('party'|'box', i, policy)`;
+  `state.restoreBackup(key)` / `undoableFormatChange()` / `backupSlot(slot)` / `latestSlot()` / `hasAnySave()`;
+  `policy.suggestAdjustment(format, mon, candidatos)`; `replayLog(log, sim)` e `logToTurns(log)` em `core/battle/`.
+  O log de batalha tem `playerHp` e `choices` com `{action:'heal'|'pass'}`.
+- Sprint 3: `state.settings.battle3d`; `BattleStage.resolveVisual` pode devolver `{kind:'animated', url}`; manifesto de
+  modelos ganhou `animated: {front:[ids], back:[ids]}`. Na cena de batalha, `this.view3d` (ou null) e os sprites
+  de `this.sprites` são proxies: animar o sprite anima o 3D. `decodeGif`, `parseGlb`, `Stage3D` em `battle-3d/webgl/`.
+- Sprint 4: seed da run em `core/run/seed.js` (`parseSeed`, `deriveSeeds`, `formatSeed`); `state.newGame(..., { runSeed, runSeedMode })`,
+  `state.runSeed`/`runSeedMode` (no save), `state.settings.seedMode`/`seed`, `TEST_SLOT` ('save-9'); `engine.warmup()`.
+  Falas: `core/data/dialogs.js` (`say(chave, vars)`, `line`, `DIALOGS`), dados em `vanilla/dialogs.json`; os mapas não têm texto (ADR-0011).
+  Editor (ADR-0012): `/editor.html` + API local `/api/editor/{data,map,dialogs,character,check}` (server/editor-api.js; loopback + header `x-editor: 1`);
+  `?testar=<mapa>&x&y` aplica o mapa do editor (localStorage `aventura.editor.preview`) como mod temporário; mapas via `maps.generated.js` (`npm run data:maps`);
+  personagens de NPC = `manifest.json` (character:true, menos player*).
+  Jogadores (ADR-0013): `GET /api/jogadores/novo`, `GET|PUT /api/jogadores/<id>` (server/players-api.js → SavesDosJogadores/); no jogo `apps/web/src/profile.js`
+  (`initProfile`, `getPlayerId`, `?vincular=<id>`); admin em `/api/editor/admin/{busca,jogador,baixar,enderecos,apelido,restaurar,apagar}`.
+  Rota de teste: `?teste` → `window.__testRoute.run(script?)` (ver docs/testing/ROTA-TESTE.md).
+- Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
+
+
 Projeto: jogo 2D estilo GBA (Phaser 3 + Vite, JS ESM), batalhas pelo simulador do Pokémon Showdown.
 Meta: rodar no navegador do PC (teclado) e no celular (botões touch estilo GBA). UI em **português do Brasil**.
 Resolução lógica: 240x160, tile 16px. Arte e música **originais/procedurais** (nada de assets ripados).
 
 ## Regras de convivência (8 agentes trabalhando ao mesmo tempo no mesmo diretório)
 1. **Só edite arquivos que você é dono** (tabela abaixo). Precisa de mudança em arquivo alheio? Peça no relatório final; não edite.
-   Exceção: `src/world/tiles.js` aceita linhas novas (append) de qualquer um, com Edit (nunca Write).
+   Exceção: `packages/data-json/vanilla/tiles.json` (lido por `packages/overworld-2d/src/tiles.js`) aceita linhas novas (append) de qualquer um, com Edit (nunca Write).
 2. **Não rode `npm install`** (só o agente Engine/Infra instala dependências). Pacotes já instalados: phaser, ws, pokemon-showdown, vite, concurrently.
    Se precisar de pacote novo, peça ao Engine/Infra no relatório.
 3. O projeto **precisa continuar compilando o tempo todo**: não quebre imports/exports do contrato. Mudou algo interno? Tudo bem. Mudou assinatura pública? Não.
@@ -34,12 +74,12 @@ Dica: `npx vite --port 5181 --strictPort`.
 | Agente | Dono de |
 |---|---|
 | 1 Engine/Infra | `server/**`, `src/engine/**`, `package.json`, `vite.config.js`, `tests/**`, `scripts/**`, `README.md` |
-| 2 Mobile/Input | `index.html`, `src/main.js`, `src/input.js`, `src/ui/touch*`, `src/ui/*.css`, `public/manifest*`, `public/icons/**`, `public/sw.js` |
-| 3 Overworld | `src/scenes/Overworld.js`, `src/ui/dialog.js`, `src/world/**` (exceto `tiles.js`: append livre) |
+| 2 Mobile/Input | `index.html`, `src/main.js`, `apps/web/src/input.js`, `src/ui/touch*`, `src/ui/*.css`, `public/manifest*`, `public/icons/**`, `public/sw.js` |
+| 3 Overworld | `src/scenes/Overworld.js`, `packages/overworld-2d/src/dialog.js`, `src/world/**` (exceto `tiles.js`: append livre) |
 | 4 Batalha | `src/scenes/Battle.js`, `src/battle/**` |
 | 5 Sistemas | `src/state/**`, `src/scenes/Title.js`, `src/scenes/Menu.js`, `src/ui/menus/**` |
 | 6 Arte | `src/scenes/Boot.js`, `public/assets/**`, `tools/art/**` |
-| 7 Áudio | `src/audio.js`, `src/audio/**` |
+| 7 Áudio | `apps/web/src/audio.js`, `src/audio/**` |
 | 8 Level design/Roteiro | `src/maps/**`, `src/data/**` |
 Docs (`docs/**`) e `src/config.js`: do produtor (não editar).
 
@@ -52,7 +92,7 @@ Docs (`docs/**`) e `src/config.js`: do produtor (não editar).
   Overworld escuta `this.events.on('resume', (sys, data) => ...)`. Em `'lose'`: `state.healParty()` e teleporta para `state.lastHeal`.
   Em `'win'` de treinador: Battle já chamou `state.flags[trainer.flag]=true` e creditou `reward` em `state.money`.
 
-## Input — `src/input.js` (dono: Mobile/Input)
+## Input — `apps/web/src/input.js` (dono: Mobile/Input)
 ```js
 import { input } from './input.js';
 input.isDown('up')        // segurado agora (teclado, touch ou gamepad)
@@ -64,7 +104,7 @@ Teclado (PC): setas/WASD = direções · Z/Espaço = A · X/Backspace = B · Ent
 **Nenhuma cena usa `this.input.keyboard` do Phaser**; só `input`. `main.js` chama `input.endFrame()` em `game.events.on('poststep')`.
 Primeiro gesto do usuário chama `audio.unlock()`.
 
-## Áudio — `src/audio.js` (dono: Áudio)
+## Áudio — `apps/web/src/audio.js` (dono: Áudio)
 ```js
 import { audio } from './audio.js';
 audio.unlock();                       // chamado pelo input no 1º gesto (WebAudio exige)
@@ -75,7 +115,7 @@ audio.setVolume(0..1); audio.setMuted(bool); audio.muted
 ```
 Tudo sintetizado com WebAudio (osciladores/ruído), sem arquivos. Seguro de chamar antes do unlock (no-op/enfileira).
 
-## Estado/save — `src/state/index.js` (dono: Sistemas)
+## Estado/save — `packages/core/src/state/index.js` (dono: Sistemas)
 ```js
 import { state } from '../state/index.js';
 state.party   // [{ species, nickname?, level, exp, hp|null, maxHp|null, moves:[string], ability, status|null }]
@@ -95,7 +135,7 @@ state.useItem(id)  state.addItem(id, n)
 ```
 Autosave: Sistemas salva em `localStorage` (chave `gba-base-save-v1`) ao trocar de mapa e ao fechar batalha.
 
-## Engine de batalha — `src/engine/index.js` (dono: Engine/Infra)
+## Engine de batalha — `packages/core/src/engine/index.js` (dono: Engine/Infra)
 Abstrai o simulador do Showdown. Dois backends com a mesma API: WebSocket (servidor Node) e **local no navegador** (@pkmn/sim) — assim o jogo roda até em hospedagem estática. Seleção automática: tenta WS same-origin, se falhar usa local; `?engine=local|ws` força.
 ```js
 import { engine } from '../engine/index.js';
@@ -107,7 +147,7 @@ engine.end();                                   // encerra e libera
 engine.healActive(amount);                      // cura o mon ativo do jogador (item em batalha); emite linha `|-heal|p1a: Nome|cur/max|[from] item` num chunk
 engine.passTurn();                              // best-effort: o jogador "passa" o turno (usar item/bola gasta o turno); `engine.canPass` = false se não suportado (aí item é grátis)
 ```
-`playerHp[i]` (opcional) = hp atual do i-ésimo mon da party (a batalha deve começar com esse HP; `null` = cheio). Formato: `gen3customgame`.
+`playerHp[i]` (opcional) = hp atual do i-ésimo mon da party (a batalha deve começar com esse HP; `null` = cheio). Formato: o do save (`policy.battleRules(state.format)`, padrão AG).
 Formato das linhas = protocolo do Showdown (`|switch|`, `|move|`, `|-damage|`...). `request` = JSON do Showdown (`active`, `side.pokemon`, `forceSwitch`, `wait`).
 
 ## Formato de mapa — `src/maps/<id>.js` (dono: Level design; loader: Overworld)
@@ -130,7 +170,7 @@ export default {
 Registro: `src/maps/index.js` exporta `MAPS = { [id]: map }` e `getMap(id)`.
 Mapas esperados (Level design): `vila_aurora` (cidade inicial), `casa_jogador` (interior), `lab` (laboratório, escolha do inicial opcional), `centro_cura`, `rota1`, `bosque` (grama alta + treinador), `caverna` (opcional).
 
-## Tiles — `src/world/tiles.js` (append livre)
+## Tiles — `packages/data-json/vanilla/tiles.json` (lido por `packages/overworld-2d/src/tiles.js`) (append livre)
 `TILES = { [char]: { texture, solid, encounter?, warp? } }`. Arte gera todas as texturas `tile_<nome>` listadas lá (16x16).
 Animação de água/flores: opcional (Arte pode gerar `tile_water` com 2 frames `tile_water_1`; Overworld alterna).
 
@@ -143,10 +183,10 @@ UI extra da Arte: texturas `ui_arrow` (seta de "continuar" 8x8), `ui_hpbar_*` op
 - `src/data/species.js`: `SPECIES[name] = { types:[..], baseExp, catchRate (3-255), learnset:{ [level]: 'Move' }, startMoves:[4 moves], ability }` (≥ 25 espécies Gen 3).
 - `src/data/wild.js`: `makeWildSet(species, level) -> string` (texto de import do Showdown) e `makeMonData(species, level)` → objeto de party.
 - `src/data/encounters.js`: `ENCOUNTERS = { rota1: { rate: 0.15, entries: [{species, min, max, weight}] }, ... }`.
-- `src/data/items.js`: `ITEMS = { potion: {name:'Poção', heal:20, price:300, desc}, pokeball: {name:'Poké Bola', ball:1, price:200}, ... }`.
+- `packages/data-json/vanilla/items.json`: `ITEMS = { potion: {name:'Poção', heal:20, price:300, desc}, pokeball: {name:'Poké Bola', ball:1, price:200}, ... }`.
 - Textos de falas em PT-BR, tom leve, nomes originais para cidades/personagens.
 
-## Texto/diálogo — `src/ui/dialog.js` (dono: Overworld)
+## Texto/diálogo — `packages/overworld-2d/src/dialog.js` (dono: Overworld)
 ```js
 const dlg = new DialogBox(scene);            // caixa estilo GBA na base da tela, depth alto
 dlg.say(['linha 1','linha 2'], () => {...}); // A avança; efeito máquina de escrever; B acelera
