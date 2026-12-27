@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "tile": 16,
+ "atlases": [
+  {
+   "key": "atlas_tiles",
+   "png": "tiles.png",
+   "json": "tiles.json",
+   "explode": true
+  },
+  {
+   "key": "atlas_ui",
+   "png": "ui.png",
+   "json": "ui.json",
+   "explode": true
+  },
+  {
+   "key": "player",
+   "png": "characters/player.png",
+   "json": "characters/player.json",
+   "character": true
+  },
+  {
+   "key": "player_girl",
+   "png": "characters/player_girl.png",
+   "json": "characters/player_girl.json",
+   "character": true
+  },
+  {
+   "key": "npc_boy",
+   "png": "characters/npc_boy.png",
+   "json": "characters/npc_boy.json",
+   "character": true
+  },
+  {
+   "key": "npc_girl",
+   "png": "characters/npc_girl.png",
+   "json": "characters/npc_girl.json",
+   "character": true
+  },
+  {
+   "key": "npc_oldman",
+   "png": "characters/npc_oldman.png",
+   "json": "characters/npc_oldman.json",
+   "character": true
+  },
+  {
+   "key": "npc_nurse",
+   "png": "characters/npc_nurse.png",
+   "json": "characters/npc_nurse.json",
+   "character": true
+  },
+  {
+   "key": "npc_trainer",
+   "png": "characters/npc_trainer.png",
+   "json": "characters/npc_trainer.json",
+   "character": true
+  }
+ ],
+ "images": [
+  {
+   "key": "title_logo",
+   "png": "title_logo.png"
+  }
+ ],
+ "tiles": [
+  "tile_floor",
+  "tile_tall",
+  "tile_tall_1",
+  "tile_tree",
+  "tile_water",
+  "tile_water_1",
+  "tile_path",
+  "tile_house",
+  "tile_door",
+  "tile_fence",
+  "tile_flowers",
+  "tile_flowers_1",
+  "tile_roof",
+  "tile_wall",
+  "tile_sign",
+  "tile_cliff",
+  "tile_rock",
+  "tile_indoor",
+  "tile_indoor_wall",
+  "tile_counter",
+  "tile_mat",
+  "tile_table",
+  "tile_bed",
+  "tile_bookshelf",
+  "tile_plant",
+  "tile_healer",
+  "tile_cave",
+  "tile_cave_dust",
+  "tile_cave_wall"
+ ],
+ "tileAnims": {
+  "tile_tall": [
+   "tile_tall",
+   "tile_tall_1"
+  ],
+  "tile_water": [
+   "tile_water",
+   "tile_water_1"
+  ],
+  "tile_flowers": [
+   "tile_flowers",
+   "tile_flowers_1"
+  ]
+ },
+ "placeholders": [],
+ "legacyPlayerTextures": {
+  "player_down": "player:down_0",
+  "player_up": "player:up_0",
+  "player_left": "player:left_0",
+  "player_right": "player:right_0"
+ }
+}

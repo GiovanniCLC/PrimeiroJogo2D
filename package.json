@@ -1,0 +1,27 @@
+{
+  "name": "gba-base",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm:server\" \"npm:client\"",
+    "client": "vite --host",
+    "server": "node server/server.js",
+    "start": "node scripts/start.js",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test:battle": "node server/test-battle.js && node tests/engine.test.js",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@pkmn/sim": "^0.11.3",
+    "phaser": "^3.90.0",
+    "pokemon-showdown": "^0.11.11",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}
