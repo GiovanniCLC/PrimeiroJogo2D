@@ -6,6 +6,8 @@ import { state } from '@aventura/core/state/index.js';
 import { ensurePolicyReady } from '@aventura/core/format/index.js';
 import { W, H, COL, TYPE_COLOR, TYPE_PT, typesOf, ListMenu, MsgBox, ScreenStack, Repeater, monSprite, panel, txt, yesNo, sfx, fmtTime } from '../ui/menus/kit.js';
 import { OptionsScreen } from '../ui/menus/screens.js';
+import { SlotScreen } from '../ui/menus/slots.js';
+import { getFormat } from '@aventura/core/format/index.js';
 import { NameEntry } from '../ui/menus/NameEntry.js';
 
 const STARTERS = [
@@ -62,7 +64,7 @@ class TitleMenu {
   build() {
     const { scene } = this;
     this.list?.destroy(); this.info?.destroy();
-    const has = state.hasSave();
+    const has = state.hasAnySave();
     const items = [{ label: 'NOVO JOGO', id: 'new' }];
     if (has) items.push({ label: 'CONTINUAR', id: 'cont' });
     items.push({ label: 'OPÇÕES', id: 'opt' });
@@ -72,16 +74,25 @@ class TitleMenu {
       onSelect: (i, it) => this.choose(it.id),
     });
     this.root.add(this.list.root);
-    const pk = has ? state.peekSave() : null;
-    this.info = txt(scene, 120, 150, pk ? `${pk.name}  ${fmtTime(pk.playTime)}h  ${pk.count} Pokémon` : 'Aventura de bolso', { color: COL.white, fontSize: '7px' }).setOrigin(0.5, 0).setDepth(20);
+    const latest = has ? state.latestSlot() : null;
+    const pk = latest ? state.peekSave(latest) : null;
+    this.info = txt(scene, 120, 150, pk ? `${pk.name}  ${fmtTime(pk.playTime)}h  ${pk.count} Pokémon · ${getFormat(pk.format)?.short || pk.format}` : 'Aventura de bolso', { color: COL.white, fontSize: '7px' }).setOrigin(0.5, 0).setDepth(20);
   }
   onResume() { this.build(); }
   setVisible(v) { this.root.setVisible(v); this.info.setVisible(v); }
   choose(id) {
     const { scene, ctx } = this;
-    if (id === 'new') ctx.stack.push(new Intro(scene, ctx));
-    else if (id === 'opt') ctx.stack.push(new OptionsScreen(scene, ctx));
-    else if (!state.load()) { sfx('bump'); this.info.setText('Falha ao carregar o save.'); } else ctx.start();
+    if (id === 'new') {
+      // sem nenhum save: vai direto para o SAVE 1; senão pergunta onde gravar
+      if (!state.hasAnySave()) { ctx.stack.push(new Intro(scene, ctx, 'save-1')); return; }
+      ctx.stack.push(new SlotScreen(scene, ctx, { mode: 'new', onPick: (slot) => { ctx.stack.pop(); ctx.stack.push(new Intro(scene, ctx, slot)); } }));
+    } else if (id === 'opt') ctx.stack.push(new OptionsScreen(scene, ctx));
+    else {
+      ctx.stack.push(new SlotScreen(scene, ctx, {
+        mode: 'load',
+        onPick: (slot) => { if (state.load(slot)) ctx.start(); else { sfx('bump'); } },
+      }));
+    }
   }
   update() {
     if (input.justPressed('start') && this.list.armed) this.list.onSelect(this.list.cursor, this.list.current);
@@ -92,8 +103,8 @@ class TitleMenu {
 
 /** Sequência de novo jogo: diálogo → nome → inicial → confirmação. */
 class Intro {
-  constructor(scene, ctx) {
-    this.scene = scene; this.ctx = ctx; this.modal = null; this.name = '';
+  constructor(scene, ctx, slot = 'save-1') {
+    this.scene = scene; this.ctx = ctx; this.modal = null; this.name = ''; this.slot = slot;
     this.root = scene.add.container(0, 0).setDepth(25);
     const g = scene.add.graphics();
     g.fillStyle(0xe8dcc0).fillRect(0, 0, W, H);
@@ -148,7 +159,7 @@ class Intro {
     }, true);
   }
   finish(sp) {
-    state.newGame(sp.species, this.name);
+    state.newGame(sp.species, this.name, { slot: this.slot });
     state.save();
     this.ctx.start();
   }

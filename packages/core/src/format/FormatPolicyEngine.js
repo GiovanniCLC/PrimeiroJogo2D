@@ -64,6 +64,50 @@ export class FormatPolicyEngine {
     return { format, status: problems.length ? NEEDS_ADJUSTMENT : LEGAL, problems };
   }
 
+  /**
+   * Proposta de ajuste para um mon NEEDS_ADJUSTMENT: mantém a espécie e o nível, troca só o que o validador recusa.
+   *   1. habilidade: a atual, se válida; senão a primeira válida da espécie
+   *   2. golpes: mantém os válidos; completa com `candidates` (golpes do jogo) que passem, até o total original
+   * Retorna { status, ability, moves, changes:[{kind,from,to}], problems }.
+   */
+  suggestAdjustment(formatId, mon, candidates = []) {
+    const format = formatId || DEFAULT_FORMAT;
+    const same = { ability: mon.ability || '', moves: [...(mon.moves || [])] };
+    if (this.isUnrestricted(format)) return { status: LEGAL, ...same, changes: [], problems: [] };
+    if (!this.adapter) return { status: NEEDS_ADJUSTMENT, ...same, changes: [], problems: ['simulador indisponível'] };
+    const first = this.auditMon(format, mon);
+    if (first.status !== NEEDS_ADJUSTMENT) return { status: first.status, ...same, changes: [], problems: first.problems };
+    const NO_MOVES = /has no moves|must have at least one/i;
+    const probs = (ability, moves) => {
+      try { return this.adapter.validateSet(format, toSet({ ...mon, ability, moves })).filter((p) => !NO_MOVES.test(p)); } catch (e) { return [String(e?.message || e)]; }
+    };
+    const changes = [];
+    // 1. habilidade
+    let ability = same.ability;
+    if (probs(ability, []).length) {
+      const opts = this.adapter.abilitiesOf?.(mon.species) || [];
+      const ok = opts.find((ab) => !probs(ab, []).length);
+      if (ok !== undefined && ok !== ability) { changes.push({ kind: 'ability', from: ability, to: ok }); ability = ok; }
+    }
+    // 2. golpes
+    const target = Math.max(1, same.moves.length);
+    const moves = [];
+    for (const mv of same.moves) {
+      if (!probs(ability, [mv]).length) moves.push(mv);
+    }
+    const dropped = same.moves.filter((mv) => !moves.includes(mv));
+    const added = [];
+    for (const mv of candidates) {
+      if (moves.length >= target) break;
+      if (moves.includes(mv) || same.moves.includes(mv)) continue;
+      if (!probs(ability, [...moves, mv]).length) { moves.push(mv); added.push(mv); }
+    }
+    dropped.forEach((mv, i) => changes.push({ kind: 'move', from: mv, to: added[i] ?? null }));
+    const finalMoves = moves.length ? moves : same.moves;
+    const left = probs(ability, finalMoves);
+    return { status: left.length ? NEEDS_ADJUSTMENT : LEGAL, ability, moves: finalMoves, changes: moves.length ? changes : [], problems: left };
+  }
+
   /** Audita party + box. Retorna { format, party:[res], box:[res], summary:{LEGAL,RESTRICTED,NEEDS_ADJUSTMENT} }. */
   auditCollection(formatId, { party = [], box = [] }) {
     const summary = { [LEGAL]: 0, [RESTRICTED]: 0, [NEEDS_ADJUSTMENT]: 0 };

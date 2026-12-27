@@ -6,37 +6,10 @@ import { getRenderScale as renderScaleNow } from '@aventura/overworld-2d/render-
 import { ITEMS } from '@aventura/core/data/items.js';
 import {
   W, H, COL, TYPE_COLOR, TYPE_PT, STATUS_PT, typesOf, txt, panel, drawHpBar, drawTriangle, fmtTime, sfx,
-  ListMenu, MsgBox, Repeater, monSprite, yesNo,
+  ListMenu, MsgBox, Repeater, monSprite, yesNo, Screen, legalityTag,
 } from './kit.js';
-
-/** Base: container raiz + fundo + cabeçalho. */
-class Screen {
-  constructor(scene, title) {
-    this.scene = scene;
-    this.root = scene.add.container(0, 0).setDepth(20);
-    const g = scene.add.graphics();
-    g.fillStyle(0x7fb0c8).fillRect(0, 0, W, H);
-    g.fillStyle(0x6fa0b8);
-    for (let y = 0; y < H; y += 8) g.fillRect(((y / 8) % 2) * 8, y, W, 4);
-    g.fillStyle(0x283048).fillRect(0, 0, W, 13);
-    g.fillStyle(0x5878c8).fillRect(0, 13, W, 1);
-    this.root.add(g);
-    this.root.add(txt(scene, 6, 2, title, { color: COL.white }));
-    this.msg = new MsgBox(scene, { depth: 60 });
-    this.modal = null;
-  }
-  add(...o) { this.root.add(o); return o[0]; }
-  mountList(lm) { this.root.add(lm.root); return lm; }
-  setVisible(v) { this.root.setVisible(v); if (!v) this.msg.hide(); }
-  destroy() { this.modal?.destroy(); this.msg.destroy(); this.root.destroy(); }
-  /** Retorna true se um modal/mensagem consumiu o frame. */
-  tickOverlays() {
-    if (this.msg.active) { this.msg.update(); return true; }
-    if (this.modal) { this.modal.update(); return true; }
-    return false;
-  }
-  closeModal() { this.modal?.destroy(); this.modal = null; }
-}
+import { runAdjust } from './adjust.js';
+import { BattleLogScreen } from './battlelogs.js';
 
 export const monName = (m) => m.nickname || m.species;
 
@@ -71,8 +44,8 @@ export class PartyScreen extends Screen {
       this.dyn.add(monSprite(scene, m.species, 20, y + 9, 16));
       this.dyn.add(txt(scene, 34, y + 1, monName(m).toUpperCase().slice(0, 11)));
       this.dyn.add(txt(scene, 120, y + 1, `Nv${m.level}`, { color: COL.blue }));
-      const lg = m.legality; // auditoria do formato do save (FormatPolicyEngine)
-      if (lg && lg.format === state.format && lg.status !== 'LEGAL') this.dyn.add(txt(scene, 150, y + 1, lg.status === 'RESTRICTED' ? 'RESTRITO' : 'AJUSTAR', { color: COL.red, fontSize: '7px' }));
+      const tag = legalityTag(m); // auditoria do formato do save (FormatPolicyEngine)
+      if (tag) this.dyn.add(txt(scene, 150, y + 1, tag, { color: COL.red, fontSize: '7px' }));
       this.dyn.add(txt(scene, 230, y + 1, max != null ? `${cur}/${max}` : '--/--').setOrigin(1, 0));
       drawHpBar(this.barsG, 50, y + 13, 120, cur ?? 0, max ?? 1);
       this.dyn.add(txt(scene, 34, y + 10, 'PS', { color: COL.red, fontSize: '7px' }));
@@ -82,7 +55,7 @@ export class PartyScreen extends Screen {
     this.hint.setText(this.swapFrom != null ? ' Trocar com qual?  B: cancelar ' : this.mode === 'use' ? ` Usar ${ITEMS[this.itemId]?.name ?? 'item'} em qual?  B: voltar ` : ' A: opções   B: voltar ');
   }
   update() {
-    if (this.tickOverlays()) return;
+    if (this.busy || this.tickOverlays()) return;
     const n = state.party.length;
     let mv = 0;
     if (this.rep.fire('up')) mv = -1; else if (this.rep.fire('down')) mv = 1;
@@ -111,13 +84,16 @@ export class PartyScreen extends Screen {
     if (r.ok) { sfx('heal'); this.msg.say(`${monName(m)} recuperou ${r.healed} PS!`, done); } else { sfx('bump'); this.msg.say(r.reason || 'Não surtiria efeito.'); }
   }
   openOptions() {
-    const items = [{ label: 'RESUMO' }, { label: 'TROCAR', disabled: state.party.length < 2 }, { label: 'CANCELAR' }];
+    const items = [{ label: 'RESUMO', id: 'sum' }, { label: 'TROCAR', id: 'swap', disabled: state.party.length < 2 }];
+    if (legalityTag(state.party[this.cursor]) === 'AJUSTAR') items.push({ label: 'AJUSTAR', id: 'adj' });
+    items.push({ label: 'CANCELAR', id: 'x' });
     this.modal = new ListMenu(this.scene, {
-      x: 168, y: 100, w: 66, items, depth: 50,
-      onSelect: (i) => {
+      x: 168, y: 160 - items.length * 12 - 14, w: 66, items, depth: 50,
+      onSelect: (i, it) => {
         this.closeModal();
-        if (i === 0) this.ctx.stack.push(new SummaryScreen(this.scene, this.ctx, this.cursor, (c) => { this.cursor = c; }));
-        else if (i === 1) { this.swapFrom = this.cursor; this.refresh(); }
+        if (it.id === 'sum') this.ctx.stack.push(new SummaryScreen(this.scene, this.ctx, this.cursor, (c) => { this.cursor = c; }));
+        else if (it.id === 'swap') { this.swapFrom = this.cursor; this.refresh(); }
+        else if (it.id === 'adj') runAdjust(this, 'party', this.cursor, yesNo, () => this.refresh());
       },
       onCancel: () => this.closeModal(),
     });
@@ -262,10 +238,12 @@ export class PlayerScreen extends Screen {
       if (i === 2) this.timeTxt = vt;
       const g = scene.add.graphics(); g.fillStyle(0xb8c8e8).fillRect(26, y + 12, 188, 1); this.add(g);
     });
+    this.add(txt(scene, 120, 147, 'A: últimas batalhas   B: voltar', { color: COL.white, fontSize: '7px' }).setOrigin(0.5, 0));
   }
   update() {
     this.timeTxt?.setText(fmtTime(state.getPlayTime()));
-    if (input.justPressed('b') || input.justPressed('a')) { sfx('cancel'); this.ctx.stack.pop(); }
+    if (input.justPressed('a')) { sfx('select'); this.ctx.stack.push(new BattleLogScreen(this.scene, this.ctx)); return; }
+    if (input.justPressed('b')) { sfx('cancel'); this.ctx.stack.pop(); }
   }
 }
 
@@ -319,7 +297,11 @@ export class OptionsScreen extends Screen {
     this.vals[R.FORMAT].setColor(this.inGame ? COL.ink : COL.soft);
     this.labels[R.FORMAT].setColor(this.inGame ? COL.ink : COL.soft);
     let hint = HINTS[this.cursor];
-    if (this.cursor === R.FORMAT && this.inGame) hint = `${f?.desc || ''} Atual: ${getFormat(state.format)?.short || state.format}.${this.pendingFormat !== state.format ? ' A: aplicar.' : ''}`;
+    if (this.cursor === R.FORMAT && this.inGame) {
+      const undo = state.undoableFormatChange();
+      const tail = this.pendingFormat !== state.format ? ' A: aplicar.' : undo ? ` A: desfazer a última troca (volta p/ ${getFormat(undo.from)?.short || undo.from}).` : '';
+      hint = `${f?.desc || ''} Atual: ${getFormat(state.format)?.short || state.format}.${tail}`;
+    }
     this.sample.setText(hint);
   }
   cycleFormat(d) {
@@ -348,6 +330,24 @@ export class OptionsScreen extends Screen {
       }, { x: 180, y: 66, depth: 70 });
     }, true);
   }
+  undoFormat() {
+    const u = state.undoableFormatChange();
+    if (!u) return;
+    const back = getFormat(u.from)?.short || u.from;
+    this.msg.say(`Voltar o save para antes da troca (formato ${back})? O jogo volta ao ponto do backup; o estado atual também fica guardado.`, () => {
+      this.modal = yesNo(this.scene, (yes) => {
+        this.closeModal();
+        if (!yes) { this.msg.hide(); return; }
+        const r = state.restoreBackup(u.backupKey);
+        sfx(r.ok ? 'item' : 'bump');
+        this.pendingFormat = state.format;
+        this.msg.say(r.ok ? `Pronto! Formato: ${getFormat(state.format)?.short || state.format}.${state.player.map ? ' Posição e equipe voltaram ao backup.' : ''}` : r.reason, () => {
+          this.redraw();
+          if (r.ok) this.scene.events.emit('save-restored');
+        });
+      }, { x: 180, y: 66, depth: 70 });
+    }, true);
+  }
   update() {
     if (this.tickOverlays() || this.busy) return;
     const n = ROWS.length;
@@ -372,7 +372,9 @@ export class OptionsScreen extends Screen {
       if (this.cursor === R.MUTE) { state.setSetting('muted', !s.muted); this.redraw(); }
       else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); this.redraw(); }
       else if (this.cursor === R.FORMAT && this.inGame) {
-        if (this.pendingFormat !== state.format) this.applyFormat(); else sfx('bump');
+        if (this.pendingFormat !== state.format) this.applyFormat();
+        else if (state.undoableFormatChange()) this.undoFormat();
+        else sfx('bump');
       } else if (this.cursor === R.BACK) { sfx('cancel'); this.ctx.stack.pop(); }
     }
     if (input.justPressed('b')) { sfx('cancel'); this.ctx.stack.pop(); }

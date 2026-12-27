@@ -36,6 +36,11 @@ export function createShowdownAdapter(sim) {
       if (!sp?.exists) return true;
       return ruleTable(formatId).isBannedSpecies(sp);
     },
+    /** habilidades possíveis da espécie (ordem do Showdown: 0, 1, H, S) */
+    abilitiesOf(speciesName) {
+      const sp = Dex.species.get(speciesName);
+      return sp?.exists ? Object.values(sp.abilities || {}).filter(Boolean) : [];
+    },
     /** problemas do validador para 1 set (avisos de EV são ruído e são descartados) */
     validateSet(formatId, set) {
       const probs = validator(formatId).validateSet({ evs: { hp: 1 }, ...set }, {}) || [];

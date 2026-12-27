@@ -1,6 +1,6 @@
 {
   "name": "gba-base",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Aventura GBA: overworld 2D + batalhas (Pokémon Showdown). Monorepo offline-first.",
@@ -24,7 +24,8 @@
     "check:data": "node tools/data/validate.mjs",
     "check:lock": "node --test tests/regression/showdown-lock.test.js",
     "data:extract": "node tools/data/extract-showdown.mjs",
-    "assets:sprites": "node tools/assets/import-local-sprites.mjs"
+    "assets:sprites": "node tools/assets/import-local-sprites.mjs",
+    "replay": "node tools/battle/replay.mjs"
   },
   "dependencies": {
     "@pkmn/sim": "0.11.3",

@@ -106,6 +106,25 @@ const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes
 
 function rngState(r) { return r.state >>> 0; }
 
+/** chave de backup única (dois backups no mesmo milissegundo não se sobrescrevem) */
+function newBackupKey(slot) {
+  let t = Date.now();
+  while (rawGet(`${BACKUP_PREFIX}${slot}-${t}`) != null) t++;
+  return `${BACKUP_PREFIX}${slot}-${t}`;
+}
+
+/** golpes que o mon poderia ter pelo jogo (aprendidos até o nível atual, do mais novo ao mais velho) */
+function learnCandidates(m) {
+  const sp = SPECIES[m.species];
+  const out = [];
+  const ls = sp?.learnset || {};
+  for (const lv of Object.keys(ls).map(Number).filter((l) => l <= m.level).sort((a, b) => b - a)) {
+    for (const mv of [].concat(ls[lv])) if (!out.includes(mv)) out.push(mv);
+  }
+  for (const mv of sp?.startMoves || []) if (!out.includes(mv)) out.push(mv);
+  return out;
+}
+
 export const state = {
   party: [], box: [], bag: {}, money: 0, flags: {},
   slot: 'save-1',
@@ -177,6 +196,11 @@ export const state = {
   load(slot = state.slot) {
     const d = state._readSave(slot);
     if (!d) return false;
+    state._apply(d, slot);
+    return true;
+  },
+  /** aplica um save já migrado ao estado (usado por load e restoreBackup) */
+  _apply(d, slot = state.slot) {
     state.slot = slot;
     state.format = isKnownFormat(d.format) ? d.format : DEFAULT_FORMAT;
     state.formatHistory = Array.isArray(d.formatHistory) ? d.formatHistory.slice(-20) : [];
@@ -198,14 +222,24 @@ export const state = {
     state.playerName = String(d.playerName || 'JOGADOR').slice(0, 7);
     state.playTime = Math.max(0, Math.floor(d.playTime) || 0);
     state._since = Date.now();
-    return true;
+  },
+  /** algum slot tem save? */
+  hasAnySave() { return SLOTS.some((s) => state.hasSave(s)); },
+  /** slot com o save mais recente (ou null) */
+  latestSlot() {
+    let best = null; let bestAt = -1;
+    for (const s of SLOTS) {
+      const d = state._readSave(s);
+      if (d && (d.savedAt || 0) > bestAt) { best = s; bestAt = d.savedAt || 0; }
+    }
+    return best;
   },
   hasSave(slot = state.slot) { return state._readSave(slot) !== null; },
   /** Resumo do save para a tela de título (sem alterar o estado). */
   peekSave(slot = state.slot) {
     const d = state._readSave(slot);
     if (!d) return null;
-    return { slot, format: d.format, name: String(d.playerName || 'JOGADOR'), playTime: Math.floor(d.playTime) || 0, map: d.player?.map, lead: d.party[0]?.species, level: d.party[0]?.level, count: d.party.length, box: d.box?.length || 0 };
+    return { slot, savedAt: d.savedAt || 0, format: d.format, name: String(d.playerName || 'JOGADOR'), playTime: Math.floor(d.playTime) || 0, map: d.player?.map, lead: d.party[0]?.species, level: d.party[0]?.level, count: d.party.length, box: d.box?.length || 0 };
   },
   clear(slot = state.slot) { rawDel(saveKey(slot)); if (slot === 'save-1') rawDel(LEGACY_SAVE_KEY); },
   /** violações de invariantes do estado atual (vazia = ok) */
@@ -235,13 +269,50 @@ export const state = {
   /** Grava uma cópia do save atual em aventura-backup-<slot>-<data> (mantém as 3 mais novas). */
   backup(reason = 'manual') {
     if (!state.party.length) return null;
-    const key = `${BACKUP_PREFIX}${state.slot}-${Date.now()}`;
+    const key = newBackupKey(state.slot);
     try { rawSet(key, JSON.stringify({ reason, ...state._snapshot() }, null, 1)); } catch { return null; }
     const old = rawKeys(`${BACKUP_PREFIX}${state.slot}-`);
     for (const k of old.slice(0, Math.max(0, old.length - MAX_BACKUPS_PER_SLOT))) rawDel(k);
     return key;
   },
+  /** copia o save gravado de um slot para um backup (antes de sobrescrever com NOVO JOGO) */
+  backupSlot(slot, reason = 'manual') {
+    const txt = rawGet(saveKey(slot)) ?? (slot === 'save-1' ? rawGet(LEGACY_SAVE_KEY) : null);
+    if (txt == null) return null;
+    const key = newBackupKey(slot);
+    let body = txt;
+    try { body = JSON.stringify({ reason, ...JSON.parse(txt) }, null, 1); } catch { /* guarda como está */ }
+    rawSet(key, body); // false = só em memória (sem localStorage), mas o backup existe na sessão
+    const old = rawKeys(`${BACKUP_PREFIX}${slot}-`);
+    for (const k of old.slice(0, Math.max(0, old.length - MAX_BACKUPS_PER_SLOT))) rawDel(k);
+    return key;
+  },
   listBackups(slot = state.slot) { return rawKeys(`${BACKUP_PREFIX}${slot}-`); },
+  /** backup feito na última troca de formato, se ainda existir (para "DESFAZER") */
+  undoableFormatChange() {
+    const last = state.formatHistory[state.formatHistory.length - 1];
+    if (!last?.backupKey || last.restoredFrom || rawGet(last.backupKey) == null) return null; // só a troca mais recente
+    return last;
+  },
+  /**
+   * Volta o save para um backup. Antes, guarda o estado atual em outro backup (dá para desfazer o desfazer).
+   * @returns {{ ok, reason?, undoKey?, format? }}
+   */
+  restoreBackup(key) {
+    const txt = rawGet(key);
+    if (txt == null) return { ok: false, reason: 'Backup não encontrado.' };
+    let d;
+    try { d = migrateSave(txt, { slot: state.slot }).save; } catch { return { ok: false, reason: 'Backup corrompido.' }; }
+    if (!Array.isArray(d.party) || !d.party.length) return { ok: false, reason: 'Backup vazio.' };
+    const from = state.format;
+    const history = state.formatHistory.slice();
+    const undoKey = state.backup('before-restore');
+    state._apply(d, state.slot);
+    // o histórico continua crescendo (não volta junto com o backup)
+    state.formatHistory = [...history, { from, to: state.format, at: Date.now(), restoredFrom: key, backupKey: undoKey }].slice(-20);
+    state.save();
+    return { ok: true, undoKey, format: state.format };
+  },
 
   // ---- logs de batalha (replay) ----
   recordBattleLog(log) {
@@ -287,6 +358,50 @@ export const state = {
   },
   /** avisa quando uma configuração muda (ex.: resolução de render). Retorna função para cancelar. */
   onSettingsChange(fn) { settingsListeners.add(fn); return () => settingsListeners.delete(fn); },
+
+  // ---- PC Box ----
+  /** party -> PC. Nunca deixa o jogador sem um Pokémon capaz de lutar. */
+  depositMon(index) {
+    const m = state.party[index];
+    if (!m) return { ok: false, reason: 'Nada aqui.' };
+    const rest = state.party.filter((_, i) => i !== index);
+    if (!rest.length) return { ok: false, reason: 'Você precisa ficar com pelo menos um Pokémon.' };
+    if (!rest.some((x) => x.hp !== 0)) return { ok: false, reason: 'Fique com pelo menos um Pokémon que possa lutar.' };
+    state.party.splice(index, 1);
+    state.box.push(m);
+    return { ok: true };
+  },
+  /** PC -> party (se houver vaga). */
+  withdrawMon(index) {
+    const m = state.box[index];
+    if (!m) return { ok: false, reason: 'Nada aqui.' };
+    if (state.party.length >= MAX_PARTY) return { ok: false, reason: 'Sua equipe está cheia.' };
+    state.box.splice(index, 1);
+    state.party.push(m);
+    return { ok: true };
+  },
+  /**
+   * Ajusta um mon NEEDS_ADJUSTMENT ao formato do save (troca golpes/habilidade inválidos).
+   * Faz backup antes; nunca muda a espécie nem remove o mon.
+   * @returns {{ ok, status, changes, problems, backupKey?, reason? }}
+   */
+  adjustMon(where, index, policy) {
+    const list = where === 'box' ? state.box : state.party;
+    const m = list[index];
+    if (!m) return { ok: false, reason: 'Nada aqui.', changes: [] };
+    if (!policy?.suggestAdjustment) return { ok: false, reason: 'Validador indisponível.', changes: [] };
+    const sug = policy.suggestAdjustment(state.format, m, learnCandidates(m));
+    if (sug.status === 'RESTRICTED') return { ok: false, status: sug.status, reason: `${m.species} não é permitido neste formato.`, changes: [], problems: sug.problems };
+    let backupKey = null;
+    if (sug.changes.length) {
+      backupKey = state.backup('adjust');
+      m.moves = sug.moves.slice(0, 4);
+      m.ability = sug.ability;
+    }
+    m.legality = { format: state.format, status: sug.status, problems: sug.problems.slice(0, 5) };
+    state.save();
+    return { ok: sug.status === 'LEGAL', status: sug.status, changes: sug.changes, problems: sug.problems, backupKey };
+  },
 
   // ---- party ----
   healParty() {

@@ -275,3 +275,41 @@ export class ScreenStack {
   update() { this.top?.update(); }
   clear() { while (this.stack.length) this.stack.pop().destroy(); }
 }
+
+// ---------- tela base (menus do Start e do título) ----------
+/** Base: container raiz + fundo + cabeçalho. */
+export class Screen {
+  constructor(scene, title) {
+    this.scene = scene;
+    this.root = scene.add.container(0, 0).setDepth(20);
+    const g = scene.add.graphics();
+    g.fillStyle(0x7fb0c8).fillRect(0, 0, W, H);
+    g.fillStyle(0x6fa0b8);
+    for (let y = 0; y < H; y += 8) g.fillRect(((y / 8) % 2) * 8, y, W, 4);
+    g.fillStyle(0x283048).fillRect(0, 0, W, 13);
+    g.fillStyle(0x5878c8).fillRect(0, 13, W, 1);
+    this.root.add(g);
+    this.root.add(txt(scene, 6, 2, title, { color: COL.white }));
+    this.msg = new MsgBox(scene, { depth: 60 });
+    this.modal = null;
+  }
+  add(...o) { this.root.add(o); return o[0]; }
+  mountList(lm) { this.root.add(lm.root); return lm; }
+  setVisible(v) { this.root.setVisible(v); if (!v) this.msg.hide(); }
+  destroy() { this.modal?.destroy(); this.msg.destroy(); this.root.destroy(); }
+  /** Retorna true se um modal/mensagem consumiu o frame. */
+  tickOverlays() {
+    if (this.msg.active) { this.msg.update(); return true; }
+    if (this.modal) { this.modal.update(); return true; }
+    return false;
+  }
+  closeModal() { this.modal?.destroy(); this.modal = null; }
+}
+
+
+/** selo de legalidade no formato ATUAL do save: '' | 'RESTRITO' | 'AJUSTAR' */
+export function legalityTag(m, format = state.format) {
+  const lg = m?.legality;
+  if (!lg || lg.format !== format || lg.status === 'LEGAL') return '';
+  return lg.status === 'RESTRICTED' ? 'RESTRITO' : 'AJUSTAR';
+}

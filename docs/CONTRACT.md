@@ -21,6 +21,10 @@ APIs que mudaram na Sprint 1:
 - `engine.startBattle({..., format, seed, meta})` abre um log JSON; `engine.finishLog(result)` fecha; `state.recordBattleLog(log)`.
 - Antes de lançar a batalha: `transitionLock.acquire(...)`; a batalha solta ao terminar ou ser abortada.
 - Sprites: `spriteSources(species, back)` tenta o local (manifest) e depois o remoto. Modelos 3D: `BattleStage.resolveVisual()`.
+- Sprint 2: `state.depositMon(i)` / `withdrawMon(i)` → `{ok, reason?}`; `state.adjustMon('party'|'box', i, policy)`;
+  `state.restoreBackup(key)` / `undoableFormatChange()` / `backupSlot(slot)` / `latestSlot()` / `hasAnySave()`;
+  `policy.suggestAdjustment(format, mon, candidatos)`; `replayLog(log, sim)` e `logToTurns(log)` em `core/battle/`.
+  O log de batalha tem `playerHp` e `choices` com `{action:'heal'|'pass'}`.
 - Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
 
 

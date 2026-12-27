@@ -4,7 +4,7 @@
 // Seleção automática: WS primeiro, local como fallback. `?engine=local|ws` força.
 import { WsEngine, wsCandidates } from './ws.js';
 import { LocalEngine } from './local.js';
-import { createBattleLog, logLines, logChoice, finishLog } from '../battle/log.js';
+import { createBattleLog, logLines, logChoice, logAction, finishLog } from '../battle/log.js';
 
 const forced = (() => {
   try { return new URLSearchParams(globalThis.location?.search || '').get('engine'); } catch { return null; }
@@ -77,7 +77,8 @@ class Engine {
     if (opts && typeof opts === 'object') {
       this.log = createBattleLog({
         format: opts.meta?.format ?? null, simFormat: opts.format ?? null, seed: opts.seed ?? null,
-        playerTeam: opts.playerTeam, opponentTeam: opts.opponentTeam, kind: opts.meta?.kind, engine: this.mode,
+        playerTeam: opts.playerTeam, opponentTeam: opts.opponentTeam, playerHp: opts.playerHp ?? null,
+        kind: opts.meta?.kind, engine: this.mode,
       });
     }
     const { meta, ...rest } = opts || {}; // eslint-disable-line no-unused-vars
@@ -98,8 +99,16 @@ class Engine {
     return this.lastLog;
   }
   end() { this.backend?.end(); }
-  healActive(amount) { return this.backend?.healActive(amount) ?? false; }
-  passTurn() { return this.backend?.passTurn() ?? false; }
+  healActive(amount) {
+    const ok = this.backend?.healActive(amount) ?? false;
+    if (ok) logAction(this.log, 'heal', { amount });
+    return ok;
+  }
+  passTurn() {
+    const ok = this.backend?.passTurn() ?? false;
+    if (ok) logAction(this.log, 'pass');
+    return ok;
+  }
 }
 
 export const engine = new Engine();

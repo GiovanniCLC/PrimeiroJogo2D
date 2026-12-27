@@ -27,11 +27,15 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 2. **Sem servidor (hospedagem estática):** rode `npm run build` e publique a pasta `dist/` no
    GitHub Pages, Netlify, etc. O jogo detecta que não há servidor e usa o simulador local no navegador.
 
+## Menu Start
+POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
+No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
+
 ## Opções novas (menu Start → OPÇÕES)
 - **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
 - **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
 - **FORMATO** (só com jogo em andamento): formato de batalha **deste save**. Padrão: Anything Goes (tudo liberado,
-  inclusive Mega Rayquaza). Ao trocar, o jogo faz backup e marca cada Pokémon como LEGAL / RESTRITO / AJUSTAR — nada é apagado.
+  inclusive Mega Rayquaza). Ao trocar, o jogo faz backup e marca cada Pokémon como LEGAL / RESTRITO / AJUSTAR — nada é apagado. Sem troca pendente, A desfaz a última troca.
 
 ## Testes
 ```bash
@@ -39,7 +43,8 @@ npm test              # unit + integration + regression (node:test)
 npm run test:battle   # batalha completa no Showdown (Node) + testes do motor
 npm run check:data    # valida os JSON de dados e os mods
 npm run check:lock    # confere vendor/showdown.lock.json com o que está instalado
-npm run test:e2e      # navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
+npm run test:e2e      # joga o jogo no navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
+npm run replay -- log.json  # reexecuta logs de batalha e confere se batem
 ```
 Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-01/`.
 

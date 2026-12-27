@@ -175,6 +175,82 @@ async function scenario(projectName, mode) {
   await ctx.close();
 }
 
+// ---------- vertical slice jogado pelos botões (TC-S02-005, TC-S02-032, TC-S02-050, TC-S01-110) ----------
+async function verticalSlice() {
+  const label = 'slice';
+  const ctx = await browser.newContext({ ...PROJECTS.desktop, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !IGNORE.test(m.text() + ' ' + (m.location()?.url || ''))) errors.push('console: ' + m.text()); });
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const active = (k) => ev((k) => window.game?.scene.isActive(k), k);
+  const until = async (fn, ms = 10000) => { for (let t = 0; t < ms; t += 100) { if (await fn()) return true; await sleep(100); } return false; };
+  const shot = (n) => page.screenshot({ path: path.join(SHOTS, `e2e-slice-${n}.png`) });
+  const top = () => ev(() => { const st = window.game.scene.getScene('Menu')?.stack; const t = st?.top; return t ? { box: t.boxTitle?.text ?? null, logs: !!t.logs, opts: !!t.pendingFormat } : null; });
+
+  await page.goto(`http://127.0.0.1:${WS_PORT}/`, { waitUntil: 'domcontentloaded' });
+  log(await until(() => active('Title'), 20000), `[${label}] título abriu`);
+  await sleep(600);
+  // NOVO JOGO (sem saves vai direto para o SAVE 1): A em tudo; START confirma o nome
+  for (let i = 0; i < 120 && !(await active('Overworld')); i++) { await tapBtn(page, i % 6 === 5 ? 'start' : 'a'); await sleep(150); }
+  log(await active('Overworld'), `[${label}] novo jogo pelos botões → mundo`);
+  const st0 = await ev(() => ({ slot: __state.slot, party: __state.party.map((m) => m.species), format: __state.format }));
+  log(st0.slot === 'save-1' && st0.party.length === 1 && st0.format === 'gen9anythinggoes', `[${label}] save-1, 1 Pokémon, formato AG (${JSON.stringify(st0)})`);
+  await sleep(1500);
+  await shot('1-mundo');
+
+  // PC: guardar e sacar
+  await ev(() => { __state.addMon({ species: 'Zigzagoon', level: 3 }); });
+  await tapBtn(page, 'start'); await until(() => active('Menu'), 3000); await sleep(300);
+  await tapBtn(page, 'down'); await sleep(150); await tapBtn(page, 'a'); await sleep(400);
+  log(String((await top())?.box || '').startsWith('CAIXA'), `[${label}] Start > PC abre a caixa`);
+  await tapBtn(page, 'down'); await sleep(150); await tapBtn(page, 'a'); await sleep(300); await tapBtn(page, 'a'); await sleep(400);
+  const afterDep = await ev(() => ({ p: __state.party.length, b: __state.box.length }));
+  log(afterDep.p === 1 && afterDep.b === 1, `[${label}] GUARDAR leva para a caixa (${JSON.stringify(afterDep)})`);
+  await shot('2-pc');
+  await tapBtn(page, 'right'); await sleep(200); await tapBtn(page, 'a'); await sleep(300); await tapBtn(page, 'a'); await sleep(400);
+  const afterWd = await ev(() => ({ p: __state.party.length, b: __state.box.length }));
+  log(afterWd.p === 2 && afterWd.b === 0, `[${label}] SACAR volta para a equipe (${JSON.stringify(afterWd)})`);
+  await tapBtn(page, 'b'); await sleep(400);
+
+  // Opções > RESOLUÇÃO: AUTO -> 1x -> AUTO
+  for (let i = 0; i < 4; i++) { await tapBtn(page, 'down'); await sleep(120); }
+  await tapBtn(page, 'a'); await sleep(400);
+  for (let i = 0; i < 3; i++) { await tapBtn(page, 'down'); await sleep(120); }
+  await tapBtn(page, 'right'); await sleep(500);
+  const one = await ev(() => ({ w: game.canvas.width, s: __state.settings.renderScale }));
+  log(one.s === 1 && one.w === 240, `[${label}] RESOLUÇÃO 1x → canvas 240px (${JSON.stringify(one)})`);
+  await tapBtn(page, 'left'); await sleep(500);
+  const auto = await ev(() => ({ w: game.canvas.width, s: __state.settings.renderScale, k: __renderScale.get() }));
+  log(auto.s === 'auto' && auto.w === 240 * auto.k, `[${label}] RESOLUÇÃO AUTO → ${auto.k}x`);
+  await tapBtn(page, 'b'); await sleep(300); await tapBtn(page, 'b'); await sleep(500);
+  log(await active('Overworld') && !(await active('Menu')), `[${label}] menu fecha e volta ao mundo`);
+
+  // batalha selvagem + FUGIR pelo menu
+  await ev(() => { window.__battleDebug = { forceRun: true }; game.scene.getScene('Overworld').launchBattle({ wild: { species: 'Zigzagoon', level: 3 } }); });
+  log(await until(() => active('Battle'), 8000), `[${label}] batalha abriu`);
+  await until(() => ev(() => window.__engine?.debug?.requests > 0), 20000);
+  await sleep(4500);
+  await shot('3-batalha');
+  await tapBtn(page, 'down'); await sleep(200); await tapBtn(page, 'right'); await sleep(200); await tapBtn(page, 'a');
+  for (let i = 0; i < 30 && !(await active('Overworld') && !(await active('Battle'))); i++) { await sleep(300); if (i % 3 === 2) await tapBtn(page, 'a'); }
+  const after = await ev(() => ({ lock: window.__lock?.holder ?? null, last: __state.battleLogs().at(-1)?.result, ow: game.scene.isActive('Overworld') }));
+  log(after.ow && after.lock === null && after.last === 'run', `[${label}] FUGIR volta ao mundo, solta a trava e grava o log (${JSON.stringify(after)})`);
+  await ev(() => { window.__battleDebug = {}; __state.save(); });
+
+  // recarrega: CONTINUAR → escolhe o SAVE 1 → mundo
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await until(() => active('Title'), 20000); await sleep(800);
+  await tapBtn(page, 'a'); await sleep(500); // CONTINUAR (cursor já está nele)
+  await tapBtn(page, 'a');
+  log(await until(() => active('Overworld'), 8000), `[${label}] CONTINUAR → slot → mundo`);
+  log(await ev(() => __state.party.length === 2 && __state.slot === 'save-1'), `[${label}] save carregado com a equipe certa`);
+  await shot('4-continuar');
+  log(errors.length === 0, `[${label}] sem erros de console` + (errors.length ? '\n    ' + errors.slice(0, 5).join('\n    ') : ''));
+  await ctx.close();
+}
+
 const MODES = [
   { name: 'ws', url: `http://127.0.0.1:${WS_PORT}/`, expect: 'ws' },                       // servidor Node (site + ws mesma porta)
   { name: 'estatico', url: `http://127.0.0.1:${STATIC_PORT}/`, expect: 'local' },          // hospedagem estática pura: cai no local
@@ -182,7 +258,8 @@ const MODES = [
 ];
 
 try {
-  for (const p of Object.keys(PROJECTS)) for (const m of MODES) await scenario(p, m);
+  await verticalSlice();
+  if (!process.env.E2E_SLICE_ONLY) for (const p of Object.keys(PROJECTS)) for (const m of MODES) await scenario(p, m);
 } catch (e) {
   log(false, 'exceção no e2e: ' + (e?.stack || e));
 } finally {

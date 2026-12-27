@@ -4,9 +4,11 @@ import { input } from '../input.js';
 import { state } from '@aventura/core/state/index.js';
 import { ListMenu, MsgBox, ScreenStack, panel, txt, yesNo, sfx } from '../ui/menus/kit.js';
 import { PartyScreen, BagScreen, PlayerScreen, OptionsScreen } from '../ui/menus/screens.js';
+import { PCScreen } from '../ui/menus/pc.js';
 
 const ENTRIES = [
   ['POKÉMON', 'Veja e organize seus Pokémon.'],
+  ['PC', 'Guarde e saque Pokémon da caixa.'],
   ['BOLSA', 'Seus itens. Use poções aqui.'],
   ['JOGADOR', 'Seu cartão de treinador.'],
   ['SALVAR', 'Grava o seu progresso.'],
@@ -37,10 +39,11 @@ class MainScreen {
   choose(i) {
     const { scene, ctx } = this;
     if (i === 0) ctx.stack.push(new PartyScreen(scene, ctx));
-    else if (i === 1) ctx.stack.push(new BagScreen(scene, ctx));
-    else if (i === 2) ctx.stack.push(new PlayerScreen(scene, ctx));
-    else if (i === 3) this.askSave();
-    else if (i === 4) ctx.stack.push(new OptionsScreen(scene, ctx));
+    else if (i === 1) ctx.stack.push(new PCScreen(scene, ctx));
+    else if (i === 2) ctx.stack.push(new BagScreen(scene, ctx));
+    else if (i === 3) ctx.stack.push(new PlayerScreen(scene, ctx));
+    else if (i === 4) this.askSave();
+    else if (i === 5) ctx.stack.push(new OptionsScreen(scene, ctx));
     else ctx.close();
   }
   askSave() {
@@ -73,12 +76,15 @@ export default class Menu extends Phaser.Scene {
     this.stack = new ScreenStack();
     const ctx = { stack: this.stack, close: () => this.close() };
     this.stack.push(new MainScreen(this, ctx));
-    this.events.once('shutdown', () => this.stack.clear());
+    this.restored = false;
+    this.events.on('save-restored', () => { this.restored = true; }); // backup restaurado: mapa/posição podem ter mudado
+    this.events.once('shutdown', () => { this.stack.clear(); this.events.off('save-restored'); });
   }
 
   close() {
     if (this.closing) return;
     this.closing = true;
+    if (this.restored) { this.scene.start('Overworld'); return; } // recria o mundo a partir do save restaurado
     this.scene.resume('Overworld');
     this.scene.stop();
   }
