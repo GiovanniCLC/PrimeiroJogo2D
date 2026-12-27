@@ -20,6 +20,7 @@ Branch: `sprint-01-refatoracao` · Versão: 0.5.0 · Data: 2026-12-27
 | US-020 | Falas num arquivo próprio (v0.5.1) | `tests/scrum/sprint-04/US-020-BDD.md` |
 | US-021 | Editor visual de mapas/NPCs/falas/personagens (v0.6.0) | `tests/scrum/sprint-04/US-021-BDD.md` |
 | US-022 | Tela admin de jogadores, como a do PokeRogue (v0.7.0) | `tests/scrum/sprint-04/US-022-BDD.md` |
+| US-023 | Jogar com controle nativo; celular desligado por enquanto (v0.7.1) | `tests/scrum/sprint-04/US-023-BDD.md` |
 
 ## Onde fica cada coisa
 - `packages/core/src/run/seed.js` · `apps/web/src/ui/menus/seed.js` (Título > SEED)

@@ -1,4 +1,4 @@
-// Entrada unificada: teclado + touch + Gamepad API. Dono: Mobile/Input.
+// Entrada unificada: teclado + controle (Gamepad API) + touch (desligado por enquanto, ver ui/touch.js). Dono: Mobile/Input.
 // API: isDown / justPressed / justReleased / press / release / endFrame (+ poll, haptics).
 import { audio } from './audio.js';
 
@@ -64,22 +64,82 @@ for (const type of ['keydown', 'pointerdown', 'pointerup', 'touchstart', 'touche
   window.addEventListener(type, fn, true);
 }
 
-// ---------- gamepad ----------
-const PAD_BUTTONS = { 0: 'a', 1: 'b', 2: 'b', 3: 'a', 4: 'l', 5: 'r', 6: 'l', 7: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-const AXIS = 0.5;
+// ---------- controle (Gamepad API) ----------
+// Funciona com controles de Xbox/PlayStation/Switch e genéricos USB/Bluetooth. Cada botão do GBA aceita várias "ligações":
+//   'b<i>' = botão i do controle; 'a<i>+' / 'a<i>-' = eixo i (analógico) para um lado; 'h<i>' = direcional "hat" (controles genéricos).
+// Layout XBOX: confirmar no botão de baixo. NINTENDO: confirmar no da direita (como no GBA/Switch).
+// O jogador pode remapear tudo em OPÇÕES > CONTROLE (salvo neste navegador).
+const PAD_KEY = 'aventura-controle-v1';
+export const PAD_LAYOUTS = ['xbox', 'nintendo'];
+const COMMON = {
+  up: ['b12', 'a1-', 'h9'], down: ['b13', 'a1+', 'h9'], left: ['b14', 'a0-', 'h9'], right: ['b15', 'a0+', 'h9'],
+  l: ['b4', 'b6'], r: ['b5', 'b7'], select: ['b8'], start: ['b9'],
+};
+export function defaultPadMap(layout = 'xbox') {
+  const face = layout === 'nintendo' ? { a: ['b1', 'b3'], b: ['b0', 'b2'] } : { a: ['b0', 'b3'], b: ['b1', 'b2'] };
+  return JSON.parse(JSON.stringify({ ...COMMON, ...face }));
+}
+let padCfg = { layout: 'xbox', custom: null };
+try { const j = JSON.parse(localStorage.getItem(PAD_KEY) || 'null'); if (j && PAD_LAYOUTS.includes(j.layout)) padCfg = { layout: j.layout, custom: j.custom || null }; } catch (_) { /* sem storage */ }
+let padMap = padCfg.custom || defaultPadMap(padCfg.layout);
+const savePadCfg = () => { try { localStorage.setItem(PAD_KEY, JSON.stringify(padCfg)); } catch (_) { /* ignore */ } };
+
+const AXIS = 0.5; // zona morta do analógico
+// hat de controle genérico (Chrome/Windows): um eixo com 8 posições; ~1.28 = solto
+const HAT = [['up'], ['up', 'right'], ['right'], ['down', 'right'], ['down'], ['down', 'left'], ['left'], ['up', 'left']];
+function hatDirs(v) {
+  if (typeof v !== 'number' || v < -1.05 || v > 1.05) return [];
+  return HAT[Math.round((v + 1) * 3.5) % 8];
+}
+function active(gp, bind, btn) {
+  const k = bind[0]; const i = parseInt(bind.slice(1), 10);
+  if (k === 'b') { const x = gp.buttons[i]; return !!x && (x.pressed || x.value > 0.6); }
+  if (k === 'a') { const v = gp.axes[i] || 0; return bind.endsWith('-') ? v < -AXIS : v > AXIS; }
+  if (k === 'h') return gp.mapping !== 'standard' && hatDirs(gp.axes[i]).includes(btn);
+  return false;
+}
+const listPads = () => {
+  if (typeof navigator.getGamepads !== 'function') return [];
+  try { return [...navigator.getGamepads()].filter((g) => g && g.connected); } catch (_) { return []; }
+};
+
+let padSuspended = false; // tela de remapear: o controle não aperta botões do jogo enquanto captura
+const padListeners = new Set();
+const knownPads = new Map();
+let audioChecked = false;
+function notifyPads() {
+  const now = new Map(listPads().map((g) => [g.index, g.id]));
+  for (const [i, id] of now) if (!knownPads.has(i)) padListeners.forEach((fn) => fn({ type: 'conectado', id }));
+  for (const [i, id] of knownPads) if (!now.has(i)) padListeners.forEach((fn) => fn({ type: 'desconectado', id }));
+  knownPads.clear(); for (const [i, id] of now) knownPads.set(i, id);
+}
+window.addEventListener('gamepadconnected', notifyPads);
+window.addEventListener('gamepaddisconnected', () => { notifyPads(); releaseAll('pad'); });
+
 function poll() {
-  if (typeof navigator.getGamepads !== 'function') return;
-  let pads;
-  try { pads = navigator.getGamepads(); } catch (_) { return; }
+  const pads = listPads();
+  if (pads.length !== knownPads.size) notifyPads();
   const want = new Set();
-  for (const gp of pads) {
-    if (!gp || !gp.connected) continue;
-    gp.buttons.forEach((btn, i) => { const b = PAD_BUTTONS[i]; if (b && (btn.pressed || btn.value > 0.6)) want.add(b); });
-    const ax = gp.axes[0] || 0; const ay = gp.axes[1] || 0;
-    if (ax < -AXIS) want.add('left'); else if (ax > AXIS) want.add('right');
-    if (ay < -AXIS) want.add('up'); else if (ay > AXIS) want.add('down');
+  if (!padSuspended) {
+    for (const gp of pads) for (const b of BUTTONS) if ((padMap[b] || []).some((bind) => active(gp, bind, b))) want.add(b);
   }
   for (const b of BUTTONS) setSource('pad', b, want.has(b));
+  // som: o navegador só libera o áudio com clique/tecla; tenta no 1º botão do controle e avisa se não deu
+  if (want.size && !audioChecked) {
+    audioChecked = true;
+    try { audio.unlock(); } catch (_) { /* ignore */ }
+    setTimeout(() => { if (audio.ctx?.state !== 'running') padListeners.forEach((fn) => fn({ type: 'som-bloqueado' })); }, 400);
+  }
+}
+
+/** ligações ativas agora em qualquer controle (para a tela de remapear) */
+function padRaw() {
+  const out = new Set();
+  for (const gp of listPads()) {
+    gp.buttons.forEach((x, i) => { if (x.pressed || x.value > 0.6) out.add(`b${i}`); });
+    gp.axes.forEach((v, i) => { if (gp.mapping !== 'standard' && i === 9) return; if (v < -0.7) out.add(`a${i}-`); else if (v > 0.7) out.add(`a${i}+`); });
+  }
+  return out;
 }
 
 export const input = {
@@ -91,6 +151,24 @@ export const input = {
   release: (b) => setSource('touch', b, false),
   endFrame() { pressed = new Set(); released = new Set(); },
   poll,
+  // controle
+  get pads() { return listPads().map((g) => ({ id: g.id, standard: g.mapping === 'standard' })); },
+  get padLayout() { return padCfg.layout; },
+  get padCustom() { return !!padCfg.custom; },
+  padMap: () => JSON.parse(JSON.stringify(padMap)),
+  setPadLayout(l) { if (!PAD_LAYOUTS.includes(l)) return; padCfg.layout = l; if (!padCfg.custom) padMap = defaultPadMap(l); savePadCfg(); },
+  /** liga um botão do GBA a uma entrada do controle (tira essa entrada dos outros botões; direções mantêm o analógico) */
+  bindPad(btn, bind) {
+    const m = padMap;
+    for (const k of BUTTONS) m[k] = (m[k] || []).filter((x) => x !== bind);
+    m[btn] = [bind, ...(['up', 'down', 'left', 'right'].includes(btn) ? m[btn].filter((x) => x[0] !== 'b') : [])];
+    padCfg.custom = m; savePadCfg();
+  },
+  resetPad() { padCfg.custom = null; padMap = defaultPadMap(padCfg.layout); savePadCfg(); },
+  padRaw,
+  set padSuspended(v) { padSuspended = !!v; if (v) releaseAll('pad'); },
+  get padSuspended() { return padSuspended; },
+  onPad(fn) { padListeners.add(fn); return () => padListeners.delete(fn); },
   get hapticsEnabled() { return hapticsOn; },
   setHapticsEnabled(v) {
     hapticsOn = !!v;
