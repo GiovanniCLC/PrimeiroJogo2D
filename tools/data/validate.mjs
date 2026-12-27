@@ -39,7 +39,9 @@ const warn = (m) => warns.push(m);
 
 const MAX_COLS = 28;
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const SPRITES = new Set(['npc_boy', 'npc_girl', 'npc_oldman', 'npc_nurse', 'npc_trainer']);
+// personagens: os do manifest de arte (inclui os criados no editor), menos os do jogador
+const ART = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../apps/web/public/assets/manifest.json'), 'utf8'));
+const SPRITES = new Set(ART.atlases.filter((a) => a.character && !a.key.startsWith('player')).map((a) => a.key));
 const toId = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // ----------------------------------------------------------------- falas

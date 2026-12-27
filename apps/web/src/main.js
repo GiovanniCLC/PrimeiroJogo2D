@@ -17,12 +17,14 @@ import { input } from './input.js';
 import { audio } from './audio.js';
 import { initTouchUI } from './ui/touch.js';
 import { discoverMods } from './mods.js';
+import { previewMod } from './editor/preview.js';
 
 registerServices({ input, audio });
 state.applySettings(); // agora com o áudio real registrado
 
 // Dados: base-showdown -> vanilla -> mods (validados; mod inválido é ignorado com aviso)
-const dataInfo = installGameData(buildGameData({ mods: discoverMods() }));
+const preview = previewMod(); // ?testar=<mapa> vindo do editor
+const dataInfo = installGameData(buildGameData({ mods: [...discoverMods(), ...(preview ? [preview] : [])] }));
 if (dataInfo.mods.length) console.info('[mods] ativos:', dataInfo.mods.map((m) => `${m.id}@${m.version}`).join(', '));
 if (dataInfo.warnings.length) console.warn('[dados] avisos:\n' + dataInfo.warnings.join('\n'));
 

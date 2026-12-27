@@ -31,6 +31,11 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
+## Editor visual (mapas, NPCs, falas, personagens)
+Com `npm start` rodando, abra **http://localhost:3001/editor.html**: pinte mapas, coloque NPCs/treinadores/placas/portas,
+edite falas e crie personagens trocando cores — com botão **Testar** (abre o jogo no mapa) e **Salvar** (grava os JSON e confere).
+Só funciona neste computador. Guia: [docs/EDITOR.md](docs/EDITOR.md).
+
 ## Falas (diálogos)
 Todas as falas (abertura, NPCs, placas, mensagens do mundo) ficam em **`packages/data-json/vanilla/dialogs.json`**.
 Depois de editar, rode `npm run check:data`. Guia: [docs/DIALOGOS.md](docs/DIALOGOS.md).
@@ -58,6 +63,7 @@ npm run test:battle   # batalha completa no Showdown (Node) + testes do motor
 npm run check:data    # valida os JSON de dados e os mods
 npm run check:lock    # confere vendor/showdown.lock.json com o que está instalado
 npm run test:e2e      # joga o jogo no navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
+npm run data:maps     # depois de criar um mapa à mão: atualiza a lista gerada de mapas
 npm run test:rota     # rota de teste: mesma seed => mesmo trace, igual ao golden (-- --update regrava)
 npm run replay -- log.json  # reexecuta logs de batalha e confere se batem
 ```

@@ -1,0 +1,40 @@
+{
+  "from": "v0.5.1",
+  "to": "v0.6.0",
+  "base_commit": "4216c1e",
+  "generated": "2026-12-27",
+  "moved": [],
+  "added": [
+    "apps/web/editor.html",
+    "apps/web/src/editor/chars.js",
+    "apps/web/src/editor/editor.css",
+    "apps/web/src/editor/keys.js",
+    "apps/web/src/editor/main.js",
+    "apps/web/src/editor/preview.js",
+    "apps/web/src/editor/text.js",
+    "docs/EDITOR.md",
+    "docs/changelog/decisions/ADR-0012.md",
+    "docs/changelog/diffs/v0.5.1-to-v0.6.0.json",
+    "docs/changelog/releases/v0.6.0.md",
+    "packages/data-json/src/maps.generated.js",
+    "server/editor-api.js",
+    "tests/scrum/sprint-04/US-021-BDD.md",
+    "tests/unit/editor.test.js",
+    "tools/data/maps-module.mjs"
+  ],
+  "removed": [],
+  "modified": [
+    "DEBT.md",
+    "README.md",
+    "apps/web/src/main.js",
+    "apps/web/src/scenes/Boot.js",
+    "docs/CONTRACT.md",
+    "docs/changelog/VERSION.json",
+    "docs/sprints/sprint-04.md",
+    "package.json",
+    "packages/data-json/src/index.js",
+    "server/server.js",
+    "tools/data/validate.mjs",
+    "vite.config.js"
+  ]
+}

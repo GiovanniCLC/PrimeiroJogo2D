@@ -5,6 +5,7 @@ import { SCHEMAS, validate, formatErrors } from '@aventura/data-json';
 import { SPRITE_MANIFEST_KEY } from '@aventura/battle-3d/2d/sprites.js';
 import { MODEL_MANIFEST_KEY } from '@aventura/battle-3d/2d/BattleScene.js';
 import { isTestRoute, startTestRoute } from '../testroute/index.js';
+import { previewParams, startPreview } from '../editor/preview.js';
 
 // Carrega a arte gerada por `python3 tools/art/generate.py` (public/assets/manifest.json),
 // registra texturas `tile_*` / `ui_*`, anims de personagens e texturas legadas player_*.
@@ -53,6 +54,7 @@ export default class Boot extends Phaser.Scene {
     if (errs.length) { console.warn('[Boot] models/manifest.json inválido; usando sprites 2D\n' + formatErrors(errs)); this.cache.json.remove(MODEL_MANIFEST_KEY); }
     // ?teste => rota de teste determinística (ADR-0010); senão, título
     if (isTestRoute()) startTestRoute(this);
+    else if (previewParams()) startPreview(this);
     else this.scene.start('Title');
   }
 

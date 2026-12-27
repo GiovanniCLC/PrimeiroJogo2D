@@ -31,6 +31,9 @@ APIs que mudaram na Sprint 1:
 - Sprint 4: seed da run em `core/run/seed.js` (`parseSeed`, `deriveSeeds`, `formatSeed`); `state.newGame(..., { runSeed, runSeedMode })`,
   `state.runSeed`/`runSeedMode` (no save), `state.settings.seedMode`/`seed`, `TEST_SLOT` ('save-9'); `engine.warmup()`.
   Falas: `core/data/dialogs.js` (`say(chave, vars)`, `line`, `DIALOGS`), dados em `vanilla/dialogs.json`; os mapas não têm texto (ADR-0011).
+  Editor (ADR-0012): `/editor.html` + API local `/api/editor/{data,map,dialogs,character,check}` (server/editor-api.js; loopback + header `x-editor: 1`);
+  `?testar=<mapa>&x&y` aplica o mapa do editor (localStorage `aventura.editor.preview`) como mod temporário; mapas via `maps.generated.js` (`npm run data:maps`);
+  personagens de NPC = `manifest.json` (character:true, menos player*).
   Rota de teste: `?teste` → `window.__testRoute.run(script?)` (ver docs/testing/ROTA-TESTE.md).
 - Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
 
