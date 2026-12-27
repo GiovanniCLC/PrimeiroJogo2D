@@ -1,0 +1,164 @@
+{
+  "$schema": "../schemas/encounters.schema.json",
+  "encounters": {
+    "rota1": {
+      "rate": 0.15,
+      "entries": [
+        {
+          "species": "Zigzagoon",
+          "min": 2,
+          "max": 4,
+          "weight": 30
+        },
+        {
+          "species": "Poochyena",
+          "min": 2,
+          "max": 4,
+          "weight": 25
+        },
+        {
+          "species": "Wurmple",
+          "min": 2,
+          "max": 3,
+          "weight": 25
+        },
+        {
+          "species": "Taillow",
+          "min": 3,
+          "max": 5,
+          "weight": 10
+        },
+        {
+          "species": "Wingull",
+          "min": 3,
+          "max": 5,
+          "weight": 5
+        },
+        {
+          "species": "Ralts",
+          "min": 4,
+          "max": 5,
+          "weight": 5
+        }
+      ]
+    },
+    "bosque": {
+      "rate": 0.18,
+      "entries": [
+        {
+          "species": "Seedot",
+          "min": 4,
+          "max": 7,
+          "weight": 20
+        },
+        {
+          "species": "Shroomish",
+          "min": 5,
+          "max": 8,
+          "weight": 18
+        },
+        {
+          "species": "Wurmple",
+          "min": 4,
+          "max": 6,
+          "weight": 12
+        },
+        {
+          "species": "Lotad",
+          "min": 4,
+          "max": 6,
+          "weight": 10
+        },
+        {
+          "species": "Surskit",
+          "min": 5,
+          "max": 7,
+          "weight": 10
+        },
+        {
+          "species": "Nincada",
+          "min": 5,
+          "max": 7,
+          "weight": 10
+        },
+        {
+          "species": "Ralts",
+          "min": 5,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "species": "Slakoth",
+          "min": 6,
+          "max": 8,
+          "weight": 6
+        },
+        {
+          "species": "Azurill",
+          "min": 4,
+          "max": 5,
+          "weight": 3
+        },
+        {
+          "species": "Marill",
+          "min": 6,
+          "max": 7,
+          "weight": 2
+        },
+        {
+          "species": "Pikachu",
+          "min": 6,
+          "max": 8,
+          "weight": 1
+        }
+      ]
+    },
+    "caverna": {
+      "rate": 0.2,
+      "entries": [
+        {
+          "species": "Zubat",
+          "min": 6,
+          "max": 9,
+          "weight": 35
+        },
+        {
+          "species": "Geodude",
+          "min": 6,
+          "max": 9,
+          "weight": 25
+        },
+        {
+          "species": "Whismur",
+          "min": 6,
+          "max": 8,
+          "weight": 12
+        },
+        {
+          "species": "Machop",
+          "min": 7,
+          "max": 10,
+          "weight": 10
+        },
+        {
+          "species": "Makuhita",
+          "min": 7,
+          "max": 9,
+          "weight": 8
+        },
+        {
+          "species": "Aron",
+          "min": 7,
+          "max": 10,
+          "weight": 6
+        },
+        {
+          "species": "Electrike",
+          "min": 7,
+          "max": 9,
+          "weight": 4
+        }
+      ]
+    }
+  }
+}

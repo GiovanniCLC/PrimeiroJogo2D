@@ -1,0 +1,14 @@
+{
+  "name": "@aventura/web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "App web (Phaser + Vite): monta as cenas, input, áudio, menus, PWA.",
+  "exports": {},
+  "dependencies": {
+    "@aventura/core": "0.2.0",
+    "@aventura/overworld-2d": "0.2.0",
+    "@aventura/battle-3d": "0.2.0",
+    "@aventura/data-json": "0.2.0"
+  }
+}

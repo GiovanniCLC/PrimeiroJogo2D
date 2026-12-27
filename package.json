@@ -1,8 +1,13 @@
 {
   "name": "gba-base",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "description": "Aventura GBA: overworld 2D + batalhas (Pokémon Showdown). Monorepo offline-first.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm:server\" \"npm:client\"",
     "client": "vite --host",
@@ -10,13 +15,20 @@
     "start": "node scripts/start.js",
     "build": "vite build",
     "preview": "vite preview --host",
-    "test:battle": "node server/test-battle.js && node tests/engine.test.js",
-    "test:e2e": "node tests/e2e.mjs"
+    "test": "node --test \"tests/unit/**/*.test.js\" \"tests/integration/**/*.test.js\" \"tests/regression/**/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.js\"",
+    "test:regression": "node --test \"tests/regression/**/*.test.js\"",
+    "test:battle": "node server/test-battle.js",
+    "test:e2e": "node tests/e2e/e2e.mjs",
+    "check:data": "node tools/data/validate.mjs",
+    "check:lock": "node --test tests/regression/showdown-lock.test.js",
+    "data:extract": "node tools/data/extract-showdown.mjs"
   },
   "dependencies": {
-    "@pkmn/sim": "^0.11.3",
-    "phaser": "^3.90.0",
-    "pokemon-showdown": "^0.11.11",
+    "@pkmn/sim": "0.11.3",
+    "phaser": "3.90.0",
+    "pokemon-showdown": "0.11.11",
     "ws": "^8.23.4"
   },
   "devDependencies": {

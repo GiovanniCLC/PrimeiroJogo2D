@@ -1,0 +1,13 @@
+{
+  "name": "@aventura/core",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor headless (sem DOM/Canvas/Three.js): estado/save, formatos, RNG, adapter do Showdown, invariantes.",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@aventura/data-json": "0.2.0"
+  }
+}

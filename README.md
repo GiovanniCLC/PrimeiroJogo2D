@@ -3,7 +3,7 @@
 Jogo em **Phaser 3 + Vite** (JS ESM, 240x160, UI em PT-BR) cujas batalhas rodam no simulador do
 Pokémon Showdown. Funciona no PC (teclado) e no celular (botões touch).
 
-O motor de batalha tem **dois backends** com a mesma API (`src/engine/index.js`):
+O motor de batalha tem **dois backends** com a mesma API (`packages/core/src/engine/index.js`):
 
 | Backend | Onde roda o simulador | Quando é usado |
 |---|---|---|
@@ -27,33 +27,37 @@ Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start �
 2. **Sem servidor (hospedagem estática):** rode `npm run build` e publique a pasta `dist/` no
    GitHub Pages, Netlify, etc. O jogo detecta que não há servidor e usa o simulador local no navegador.
 
+## Opções novas (menu Start → OPÇÕES)
+- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
+- **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
+- **FORMATO** (só com jogo em andamento): formato de batalha **deste save**. Padrão: Anything Goes (tudo liberado,
+  inclusive Mega Rayquaza). Ao trocar, o jogo faz backup e marca cada Pokémon como LEGAL / RESTRITO / AJUSTAR — nada é apagado.
+
 ## Testes
 ```bash
-npm run test:battle   # batalha completa no Showdown (Node) + testes do motor: HP persistente, cura, passar turno, LocalEngine
-npm run test:e2e      # Chrome headless (playwright-core), desktop 1280x720 e mobile 390x844
+npm test              # unit + integration + regression (node:test)
+npm run test:battle   # batalha completa no Showdown (Node) + testes do motor
+npm run check:data    # valida os JSON de dados e os mods
+npm run check:lock    # confere vendor/showdown.lock.json com o que está instalado
+npm run test:e2e      # navegador headless (CHROME_PATH, ou Chrome/Edge achado no Windows)
 ```
-O e2e usa `CHROME_PATH` (padrão `/usr/bin/google-chrome`), não baixa browsers, e salva prints em `/tmp/e2e-*.png`.
-
-## API do motor (resumo)
-```js
-import { engine } from './engine/index.js';
-await engine.connect();
-engine.onMessage((m) => {/* {type:'chunk', lines, request} | {type:'error', message} */});
-engine.startBattle({ playerTeam, opponentTeam, playerHp: [{ hp, status }, null] }); // gen3customgame
-engine.choose('move 1');  engine.healActive(20);  engine.passTurn();  engine.end();
-```
-Só `move 1-4` / `switch 1-6` são aceitos. Detalhes em `docs/CONTRACT.md`.
+Casos BDD (Dado/Quando/Então) em `tests/scrum/sprint-01/`.
 
 ## Estrutura
 ```
-server/   server.js (estático + WS /ws), session.js, teams.js, test-battle.js
-src/engine/   index.js (seleção de backend), core.js (batalha), ws.js, local.js
-src/          main.js, input.js, scenes/, state/, maps/, data/, world/, ui/, audio*
-tests/        engine.test.js (Node), e2e.mjs (playwright-core)
-scripts/      start.js
+apps/web/               página, cenas Boot/Title/Menu, input, áudio, touch, menus
+packages/core/          motor sem Phaser: engine (Showdown), formato, save, RNG, dados
+packages/overworld-2d/  mundo 2D, diálogos, câmera lógica e escala de render
+packages/battle-3d/     BattleStage (3D com fallback) e a batalha 2D atual
+packages/data-json/     dados em JSON + schemas (base-showdown → vanilla)
+mods/                   mods locais (manifest.json + override.json)
+server/                 server.js (estático + WS /ws), session.js, test-battle.js
+vendor/showdown.lock.json  versões travadas do Showdown
+docs/                   CONTRACT.md, TEAM.md, sprints/, changelog/ (versões, diffs, ADRs)
 ```
+Dívidas técnicas registradas em `DEBT.md`.
 
 ## Créditos e aviso
 Simulador: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) e [@pkmn/sim](https://github.com/pkmn/ps) (MIT).
 Arte e música do jogo são originais/procedurais. Nomes e sprites de Pokémon pertencem à Nintendo/Game Freak/Creatures;
-os sprites de batalha são carregados em tempo de execução de play.pokemonshowdown.com. Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.
+os sprites de batalha vêm de `apps/web/public/assets/sprites/` quando existirem lá e, senão, de play.pokemonshowdown.com em tempo de execução (ADR-0003). Projeto de estudo/pessoal, sem fins comerciais — não distribua comercialmente.

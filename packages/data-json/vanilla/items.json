@@ -1,0 +1,59 @@
+{
+  "$schema": "../schemas/items.schema.json",
+  "items": {
+    "potion": {
+      "name": "Poção",
+      "type": "heal",
+      "heal": 20,
+      "price": 300,
+      "sell": 150,
+      "desc": "Restaura 20 PS de um Pokémon."
+    },
+    "superpotion": {
+      "name": "Super Poção",
+      "type": "heal",
+      "heal": 50,
+      "price": 700,
+      "sell": 350,
+      "desc": "Restaura 50 PS de um Pokémon."
+    },
+    "hyperpotion": {
+      "name": "Hiper Poção",
+      "type": "heal",
+      "heal": 200,
+      "price": 1200,
+      "sell": 600,
+      "desc": "Restaura 200 PS de um Pokémon."
+    },
+    "pokeball": {
+      "name": "Poké Bola",
+      "type": "ball",
+      "ball": 1,
+      "price": 200,
+      "sell": 100,
+      "desc": "Captura Pokémon selvagens."
+    },
+    "greatball": {
+      "name": "Great Ball",
+      "type": "ball",
+      "ball": 1.5,
+      "price": 600,
+      "sell": 300,
+      "desc": "Bola melhor que a Poké Bola."
+    },
+    "ultraball": {
+      "name": "Ultra Ball",
+      "type": "ball",
+      "ball": 2,
+      "price": 1200,
+      "sell": 600,
+      "desc": "Bola de alto desempenho."
+    }
+  },
+  "shopStock": [
+    "pokeball",
+    "greatball",
+    "potion",
+    "superpotion"
+  ]
+}

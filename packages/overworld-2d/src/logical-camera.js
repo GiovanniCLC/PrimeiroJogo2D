@@ -1,0 +1,74 @@
+// Parte PURA da resolução de render (sem Phaser): cálculo do fator k e câmera lógica.
+// Testada em tests/unit/render-scale.test.js. Explicação completa: render-scale.js e ADR-0002.
+import { GBA_W, GBA_H } from '@aventura/core/constants.js';
+
+export const MIN_SCALE = 1;
+export const MAX_SCALE = 6;
+
+export const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+/**
+ * Converte a configuração ('auto' | 1..6) no fator k.
+ * Auto = pixels físicos disponíveis para a tela do jogo (tamanho CSS x devicePixelRatio) / 240x160,
+ * arredondado para baixo (o layout de desktop já usa escala inteira em pixels físicos => 1:1).
+ */
+export function resolveScale(setting, { width = GBA_W, height = GBA_H, dpr = 1 } = {}) {
+  if (setting !== 'auto' && Number.isFinite(Number(setting))) return clamp(Math.round(Number(setting)), MIN_SCALE, MAX_SCALE);
+  const fit = Math.min(width / GBA_W, height / GBA_H) * (dpr || 1);
+  return clamp(Math.floor(fit + 0.01), MIN_SCALE, MAX_SCALE);
+}
+
+/** Câmera "lógica": zoom k ancorado no canto, follow/limites em unidades lógicas. */
+export function setupCamera(cam, k) {
+  cam.setOrigin(0, 0);
+  cam.setZoom(k);
+  if (cam.__logicalCamera) return cam;
+  cam.__logicalCamera = true;
+  const basePreRender = cam.preRender;
+  cam.preRender = function preRenderLogical() {
+    const zx = this.zoomX || 1;
+    const zy = this.zoomY || 1;
+    const vw = this.width / zx; // largura visível em unidades lógicas (240 quando o canvas é 240k)
+    const vh = this.height / zy;
+    let sx = this.scrollX;
+    let sy = this.scrollY;
+    const follow = this._follow;
+    if (follow && !this.panEffect.isRunning) {
+      const fx = follow.x - this.followOffset.x;
+      const fy = follow.y - this.followOffset.y;
+      sx += (fx - vw / 2 - sx) * this.lerp.x;
+      sy += (fy - vh / 2 - sy) * this.lerp.y;
+    }
+    if (this.useBounds) {
+      const b = this._bounds;
+      sx = clamp(sx, b.x, Math.max(b.x, b.x + b.width - vw));
+      sy = clamp(sy, b.y, Math.max(b.y, b.y + b.height - vh));
+    }
+    if (this.roundPixels) { // encaixa no pixel FÍSICO (1/k lógico): rolagem suave sem "tremer"
+      sx = Math.floor(sx * zx) / zx;
+      sy = Math.floor(sy * zy) / zy;
+    }
+    this.scrollX = sx;
+    this.scrollY = sy;
+    // o preRender original não deve refazer follow/limites (ele supõe origem central)
+    const savedFollow = this._follow;
+    const savedBounds = this.useBounds;
+    const savedRound = this.roundPixels;
+    this._follow = null;
+    this.useBounds = false;
+    this.roundPixels = false;
+    try {
+      basePreRender.call(this);
+    } finally {
+      this._follow = savedFollow;
+      this.useBounds = savedBounds;
+      this.roundPixels = savedRound;
+    }
+    this.renderRoundPixels = savedRound && Number.isInteger(zx) && Number.isInteger(zy);
+    // worldView/midPoint corretos para culling e getWorldPoint (o original desloca por width*0.5)
+    this.worldView.setTo(sx, sy, vw, vh);
+    this.midPoint.set(sx + vw / 2, sy + vh / 2);
+  };
+  return cam;
+}
+

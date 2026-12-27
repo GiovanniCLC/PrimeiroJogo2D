@@ -11,3 +11,17 @@
 | 7 | Áudio | Músicas chiptune e efeitos sonoros sintetizados com WebAudio | `src/audio.js` |
 | 8 | Level design / Roteiro | Mapas, encontros, espécies, itens, falas em PT-BR | `src/maps/`, `src/data/` |
 | — | Produtor (Claude) | Contrato, integração, QA final em desktop e mobile, entrega | `docs/` |
+
+## Tags do Prompt Mestre (a partir da Sprint 1)
+| Tag | Papel | Onde atua |
+|---|---|---|
+| [PO] | Dono do produto: escopo, aceite, aprovação de sprint | `docs/sprints/` |
+| [GD] | Game design: formatos, AG, regras de spawn/NPC | `packages/core/src/format/` |
+| [ARCH] | Arquitetura e ADRs | `docs/changelog/decisions/` |
+| [DEV-CORE] | Motor headless: engine, save, RNG, formato | `packages/core/` |
+| [DEV-2D] | Overworld, câmera e escala de render | `packages/overworld-2d/`, `apps/web/` |
+| [DEV-3D] | Batalha 3D e fallback 2D | `packages/battle-3d/` |
+| [ASSET] | Dados JSON, sprites, modelos, mods | `packages/data-json/`, `apps/web/public/assets/`, `mods/` |
+| [QA] | Testes, BDD, regressão | `tests/` |
+| [DEVOPS] | Build, scripts, lock do Showdown | `package.json`, `scripts/`, `vendor/` |
+| [SEC] | Validação de entradas (formato, seed, mods) | `server/`, `packages/core/src/engine/core.js` |

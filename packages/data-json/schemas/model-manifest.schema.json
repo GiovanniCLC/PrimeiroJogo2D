@@ -1,0 +1,41 @@
+{
+  "title": "Manifesto de modelos 3D",
+  "type": "object",
+  "required": [
+    "models"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "models": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9]+$": {
+          "type": "object",
+          "required": [
+            "glb"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "glb": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scale": {
+              "type": "number"
+            },
+            "yOffset": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

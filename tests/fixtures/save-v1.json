@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "savedAt": 1798300000000,
+  "party": [
+    { "species": "Torchic", "level": 7, "exp": 343, "hp": 18, "maxHp": 25, "moves": ["Scratch", "Growl", "Focus Energy"], "ability": "Blaze", "status": null, "nickname": "Brasa" },
+    { "species": "Zigzagoon", "level": 4, "exp": 64, "hp": null, "maxHp": null, "moves": ["Tackle", "Growl"], "ability": "Pickup", "status": "par" }
+  ],
+  "bag": { "potion": 2, "pokeball": 4 },
+  "money": 820,
+  "flags": { "rival_lab": true, "npc_item_1": true },
+  "player": { "map": "rota1", "x": 10, "y": 12, "facing": "up" },
+  "lastHeal": { "map": "vila_aurora", "x": 12, "y": 9 },
+  "playerName": "ANA",
+  "playTime": 1234
+}

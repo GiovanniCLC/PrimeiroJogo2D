@@ -1,0 +1,12 @@
+{
+  "name": "@aventura/data-json",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Dados do jogo em JSON legível + schemas + validador.",
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./*"
+  },
+  "dependencies": {}
+}

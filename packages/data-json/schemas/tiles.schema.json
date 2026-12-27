@@ -1,0 +1,41 @@
+{
+  "title": "Tiles",
+  "type": "object",
+  "required": [
+    "tiles"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "tiles": {
+      "type": "object",
+      "patternProperties": {
+        "^.$": {
+          "type": "object",
+          "required": [
+            "texture",
+            "solid"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "texture": {
+              "type": "string",
+              "minLength": 1
+            },
+            "solid": {
+              "type": "boolean"
+            },
+            "encounter": {
+              "type": "boolean"
+            },
+            "warp": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

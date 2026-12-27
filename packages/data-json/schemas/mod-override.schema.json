@@ -1,0 +1,33 @@
+{
+  "title": "override.json de um mod",
+  "description": "Merge profundo sobre base-showdown+vanilla. null apaga a chave.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "species": {
+      "type": "object"
+    },
+    "items": {
+      "type": "object"
+    },
+    "shopStock": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "encounters": {
+      "type": "object"
+    },
+    "tiles": {
+      "type": "object"
+    },
+    "maps": {
+      "type": "object"
+    }
+  }
+}

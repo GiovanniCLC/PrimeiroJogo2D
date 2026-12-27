@@ -1,0 +1,4 @@
+{
+  "$comment": "Sprites 2D locais (offline-first, ADR-0003). Liste aqui os ids (toId) que existem em <set>/<id>.png. Vazio = usa remoto (se ligado) ou placeholder.",
+  "sets": { "gen3": [], "gen3-back": [] }
+}
