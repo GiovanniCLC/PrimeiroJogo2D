@@ -5,6 +5,9 @@ import { audio } from '../audio.js';
 import { GBA_W, GBA_H } from '@aventura/core/constants.js';
 
 const ASPECT = GBA_W / GBA_H; // 3:2
+// Celular/tablet: DESLIGADO por enquanto (decisão do PO, 2026-12-27; DEBT-013). O código fica pronto:
+// para ligar de novo, troque para true (ou abra com ?touch=1 para testar).
+export const MOBILE_ENABLED = false;
 const SVG = {
   fs: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   fsExit: '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
@@ -70,7 +73,8 @@ export function initTouchUI({ onLayout } = {}) {
   muteBtn.addEventListener('click', () => { muted = !muted; try { localStorage.setItem('gba-muted', muted ? '1' : '0'); } catch (_) { /* ignore */ } applyMute(); });
 
   // ---------- layout ----------
-  let touchUI = window.matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+  const touchAllowed = MOBILE_ENABLED || params.get('touch') === '1';
+  let touchUI = touchAllowed && (MOBILE_ENABLED ? window.matchMedia('(pointer: coarse)').matches : true);
   const probe = el('div'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
   app.appendChild(probe);
 
@@ -108,7 +112,7 @@ export function initTouchUI({ onLayout } = {}) {
     st.setProperty('--u', `${u}px`); st.setProperty('--ctop', `${ctop}px`); st.setProperty('--cpad', `${cpad}px`);
     if (onLayout) onLayout({ mode, sx, sy, sw, sh });
   }
-  const enableTouchUI = () => { if (!touchUI) { touchUI = true; layout(); } };
+  const enableTouchUI = () => { if (touchAllowed && !touchUI) { touchUI = true; layout(); } };
   window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouchUI(); }, { capture: true, passive: true });
   window.addEventListener('touchstart', enableTouchUI, { capture: true, passive: true });
   window.addEventListener('resize', layout);
@@ -116,6 +120,18 @@ export function initTouchUI({ onLayout } = {}) {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(app);
   layout();
+
+  // ---------- avisos do controle ----------
+  const toast = el('div'); toast.id = 'padtoast'; toast.hidden = true; app.appendChild(toast);
+  let toastTimer = null;
+  const showToast = (msg, ms = 3500) => { toast.textContent = msg; toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, ms); };
+  const padName = (id) => String(id || 'controle').replace(/\s*\(.*$/, '').slice(0, 40) || 'controle';
+  input.onPad((e) => {
+    if (e.type === 'conectado') showToast(`🎮 Controle conectado: ${padName(e.id)}`);
+    else if (e.type === 'desconectado') showToast('🎮 Controle desconectado');
+    else if (e.type === 'som-bloqueado') showToast('🔇 Clique uma vez na janela do jogo para ligar o som (o navegador exige).', 6000);
+  });
+  window.__padToast = showToast;
 
   // ---------- ponteiros (multi-touch) ----------
   const pointers = new Map(); // id -> { dpad: bool, btn: string|null }

@@ -1,7 +1,8 @@
 # GBA Base — jogo 2D estilo GBA com batalhas do Pokémon Showdown
 
 Jogo em **Phaser 3 + Vite** (JS ESM, 240x160, UI em PT-BR) cujas batalhas rodam no simulador do
-Pokémon Showdown. Funciona no PC (teclado) e no celular (botões touch).
+Pokémon Showdown. Joga-se no PC com **controle** (Xbox, PlayStation, Switch ou USB genérico) ou teclado.
+O celular (botões de toque) está **desligado por enquanto** (DEBT-013).
 
 O motor de batalha tem **dois backends** com a mesma API (`packages/core/src/engine/index.js`):
 
@@ -21,9 +22,24 @@ npm run dev        # desenvolvimento: servidor (3001) + vite com hot reload (htt
 Variáveis: `PORT` (padrão 3001), `HOST` (padrão 0.0.0.0; use 127.0.0.1 para só local).
 Teclado: setas/WASD andam · Z/Espaço = A · X/Backspace = B · Enter = Start · Shift = Select · Q/E = L/R.
 
-## Jogar no celular
-1. **Mesma rede Wi-Fi:** rode `npm start` (ou `npm run dev`). O terminal imprime as URLs de LAN
-   (ex.: `http://192.168.0.10:3001`). Abra no navegador do celular. Se não abrir, libere a porta no firewall.
+## Jogar com controle
+Ligue o controle (USB ou Bluetooth) e **aperte qualquer botão**: o navegador só mostra o controle depois disso.
+Aparece o aviso "🎮 Controle conectado".
+
+| GBA | Controle (layout XBOX, padrão) | Layout NINTENDO |
+|---|---|---|
+| Andar | direcional ou analógico esquerdo | igual |
+| A (confirmar) | A / × (baixo) ou Y / △ | botão da direita (A do Switch) |
+| B (voltar) | B / ○ (direita) ou X / □ | botão de baixo |
+| L / R | LB / RB (ou gatilhos) | igual |
+| START / SELECT | Start (Menu) / Back (View) | igual |
+
+- **OPÇÕES → CONTROLE:** ◄► troca XBOX/NINTENDO; **A** abre a tela para **remapear** cada botão. Serve para controles genéricos, cujos botões vêm fora de ordem. Fica salvo neste navegador.
+- Controles genéricos com direcional "hat" também funcionam.
+- **Som:** o navegador só libera o áudio depois de um clique ou tecla. Se você abrir o jogo só com o controle, aparece um aviso pedindo um clique na janela.
+
+## Hospedar sem servidor
+1. **Celular:** desligado por enquanto. Para religar, veja DEBT-013 (`MOBILE_ENABLED` em `apps/web/src/ui/touch.js`, ou `?touch=1` para testar).
 2. **Sem servidor (hospedagem estática):** rode `npm run build` e publique a pasta `dist/` no
    GitHub Pages, Netlify, etc. O jogo detecta que não há servidor e usa o simulador local no navegador.
 

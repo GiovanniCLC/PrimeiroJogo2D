@@ -103,6 +103,9 @@ input.justReleased('a')
 Teclado (PC): setas/WASD = direções · Z/Espaço = A · X/Backspace = B · Enter = Start · Shift = Select · Q/E = L/R.
 **Nenhuma cena usa `this.input.keyboard` do Phaser**; só `input`. `main.js` chama `input.endFrame()` em `game.events.on('poststep')`.
 Primeiro gesto do usuário chama `audio.unlock()`.
+Controle (v0.7.1): `input.poll()` a cada `prestep`; mapa em localStorage `aventura-controle-v1` (`{layout:'xbox'|'nintendo', custom}`).
+API: `pads`, `padLayout`, `setPadLayout(l)`, `padMap()`, `bindPad(btn, 'b3'|'a1+'|'h9')`, `resetPad()`, `padRaw()`, `padSuspended`, `onPad(fn)` (eventos `conectado`, `desconectado`, `som-bloqueado`).
+Toque: desligado (`MOBILE_ENABLED=false` em `ui/touch.js`; `?touch=1` liga para teste; DEBT-013).
 
 ## Áudio — `apps/web/src/audio.js` (dono: Áudio)
 ```js

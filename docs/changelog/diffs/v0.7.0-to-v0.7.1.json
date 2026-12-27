@@ -1,0 +1,27 @@
+{
+  "from": "v0.7.0",
+  "to": "v0.7.1",
+  "base_commit": "7be815d",
+  "generated": "2026-12-27",
+  "moved": [],
+  "added": [
+    "apps/web/src/ui/menus/controller.js",
+    "docs/changelog/diffs/v0.7.0-to-v0.7.1.json",
+    "docs/changelog/releases/v0.7.1.md",
+    "tests/scrum/sprint-04/US-023-BDD.md",
+    "tests/unit/gamepad.test.js"
+  ],
+  "removed": [],
+  "modified": [
+    "DEBT.md",
+    "README.md",
+    "apps/web/src/editor/admin.js",
+    "apps/web/src/input.js",
+    "apps/web/src/ui/menus/screens.js",
+    "apps/web/src/ui/touch.css",
+    "apps/web/src/ui/touch.js",
+    "docs/changelog/VERSION.json",
+    "docs/sprints/sprint-04.md",
+    "package.json"
+  ]
+}

@@ -72,8 +72,8 @@ export class AdminTab {
     return h('div', { style: 'margin-top:12px' },
       h('div', {}, 'Jogador: ', h('b', {}, p.apelido || p.nomes?.[0] || short(p.id)), ' · ', h('code', {}, p.id)),
       ...links.map((l, i) => h('div', { class: 'row', style: 'margin-top:6px' }, h('input', { type: 'text', value: l, readonly: true, style: 'width:560px' }),
-        h('button', { onclick: () => navigator.clipboard?.writeText(l) }, 'Copiar'), h('span', { class: 'hint' }, i === 0 ? 'neste computador' : 'na rede (celular)'))),
-      addr.soLocal ? h('div', { class: 'warn', style: 'margin-top:6px' }, '⚠ O servidor está aceitando só este computador (HOST=127.0.0.1). Para usar o link no celular, rode com HOST=0.0.0.0.') : null,
+        h('button', { onclick: () => navigator.clipboard?.writeText(l) }, 'Copiar'), h('span', { class: 'hint' }, i === 0 ? 'neste computador' : 'na rede (outro aparelho)'))),
+      addr.soLocal ? h('div', { class: 'warn', style: 'margin-top:6px' }, '⚠ O servidor está aceitando só este computador (HOST=127.0.0.1). Para usar o link em outro aparelho, rode com HOST=0.0.0.0.') : null,
       h('div', { class: 'hint', style: 'margin-top:6px' }, 'Atenção: o aparelho que abrir o link troca os saves dele pelos deste perfil.'));
   }
 
