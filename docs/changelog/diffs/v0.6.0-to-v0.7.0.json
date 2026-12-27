@@ -1,0 +1,36 @@
+{
+  "from": "v0.6.0",
+  "to": "v0.7.0",
+  "base_commit": "cdc9b88",
+  "generated": "2026-12-27",
+  "moved": [],
+  "added": [
+    "apps/web/src/editor/admin.js",
+    "apps/web/src/profile.js",
+    "docs/changelog/decisions/ADR-0013.md",
+    "docs/changelog/diffs/v0.6.0-to-v0.7.0.json",
+    "docs/changelog/releases/v0.7.0.md",
+    "server/players-api.js",
+    "tests/scrum/sprint-04/US-022-BDD.md",
+    "tests/unit/players.test.js",
+    "tests/unit/profile.test.js"
+  ],
+  "removed": [],
+  "modified": [
+    ".gitignore",
+    "DEBT.md",
+    "README.md",
+    "apps/web/src/editor/editor.css",
+    "apps/web/src/editor/main.js",
+    "apps/web/src/main.js",
+    "apps/web/src/ui/menus/screens.js",
+    "docs/CONTRACT.md",
+    "docs/EDITOR.md",
+    "docs/changelog/VERSION.json",
+    "docs/sprints/sprint-04.md",
+    "package.json",
+    "server/editor-api.js",
+    "server/server.js",
+    "vite.config.js"
+  ]
+}

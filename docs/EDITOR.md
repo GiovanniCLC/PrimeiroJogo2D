@@ -75,3 +75,29 @@ Variáveis de ambiente:
 - `EDITOR=0`: desliga a API.
 - `EDITOR_REBUILD=0`: não reconstrói o jogo ao salvar.
 - `EDITOR_DATA_ROOT=<pasta>`: grava numa cópia dos dados (usado nos testes).
+
+## Aba "Admin" (jogadores)
+É a mesma ideia da tela admin do PokeRogue, adaptada ao Aventura GBA. Quem está **neste computador** é o admin.
+
+**De onde vêm os jogadores:** cada navegador que joga com o servidor rodando ganha um **ID de jogador**.
+- Depois de cada save, uma cópia vai para `SavesDosJogadores/<id>.json`. Essa pasta fica fora do git, e a cópia anterior é guardada como backup.
+- Se o navegador perder os saves (limpeza, outro perfil), eles voltam sozinhos ao abrir o jogo.
+- O ID aparece no jogo em **Start → JOGADOR → ID DO JOGADOR** (os 8 primeiros caracteres).
+- Sem servidor (site estático, offline), nada disso acontece e o jogo funciona igual.
+
+| Modo | O que faz |
+|---|---|
+| 🔍 **Buscar jogador** | Busca por apelido, nome no jogo ou começo do ID (vazio = todos). A lista mostra equipe, saves, Pokédex, tempo, último jogo e cadastro. Clique para abrir o painel. |
+| 🔗 **Vincular aparelho** | Gera um link `…/?vincular=<id>`. Abrindo o link em outro aparelho, ele passa a usar esse perfil (os saves vêm junto). Bom para continuar no celular o jogo do PC. Para o celular, o servidor precisa rodar com `HOST=0.0.0.0`. |
+
+**Painel do jogador:**
+- apelido (só o admin vê);
+- ID, nomes nos saves, último jogo, cadastro e aparelho;
+- **Estatísticas**: cada save, com formato, tempo, dinheiro, local, seed, equipe, caixa, bolsa e eventos;
+- **Pokédex**: espécies que ele tem, entre as do jogo;
+- **⬇ Baixar** o perfil em JSON;
+- **↶ Restaurar backup**: volta ao envio anterior, e dá para desfazer;
+- **🗑 Apagar**: move para `SavesDosJogadores/_lixeira`, nada some de verdade.
+
+O perfil guarda só os saves e as configurações do jogo, a data e o navegador usado. Nenhuma outra informação do navegador é enviada.
+Para desligar os perfis: `JOGADORES=0`. Para usar outra pasta: `JOGADORES_DIR=<pasta>`.

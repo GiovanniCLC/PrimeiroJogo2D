@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { BattleSession } from './session.js';
 import { handleEditor } from './editor-api.js';
+import { handlePlayers, playersDir } from './players-api.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = process.env.DIST_DIR ? path.resolve(process.env.DIST_DIR) : path.join(ROOT, 'dist'); // DIST_DIR: usado nos testes
@@ -22,6 +23,7 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
+  if (handlePlayers(req, res)) return; // /api/jogadores/* (perfis: saves copiados para SavesDosJogadores)
   if (handleEditor(req, res)) return; // /api/editor/* (só localhost)
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   let rel;
@@ -95,6 +97,7 @@ server.listen(PORT, HOST, () => {
   const hasDist = fs.existsSync(path.join(DIST, 'index.html'));
   console.log(`[server] Showdown sim + site em http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (WebSocket em /ws)`);
   if (process.env.EDITOR !== '0') console.log(`[server] Editor de mapas/falas/personagens: http://localhost:${PORT}/editor.html  (só neste computador)`);
+  if (process.env.JOGADORES !== '0') console.log(`[server] Perfis dos jogadores em: ${playersDir()}`);
   if (!hasDist) console.log('[server] Aviso: dist/ não encontrado — rode "npm run build" (ou use "npm start").');
   if (HOST === '0.0.0.0' || HOST === '::') {
     const urls = lanUrls();

@@ -6,6 +6,7 @@ import { SCHEMAS, validate, formatErrors } from '@aventura/data-json';
 import { wrapText, pagesToText, pageWarnings } from './text.js';
 import { PREVIEW_KEY } from './keys.js';
 import { CharacterTab } from './chars.js';
+import { AdminTab } from './admin.js';
 
 const T = 16;
 const DIRS = ['down', 'up', 'left', 'right'];
@@ -66,7 +67,7 @@ function shell() {
   const header = h('header', {}, h('h1', {}, 'Editor · Aventura GBA'), tabs, h('div', { class: 'grow' }),
     h('a', { href: 'index.html', target: '_blank', style: 'color:var(--soft)' }, 'abrir o jogo ↗'));
   const main = h('main');
-  for (const [id, label] of [['mapas', 'Mapas e NPCs'], ['falas', 'Falas'], ['chars', 'Personagens']]) {
+  for (const [id, label] of [['mapas', 'Mapas e NPCs'], ['falas', 'Falas'], ['chars', 'Personagens'], ['admin', 'Admin']]) {
     views[id] = h('section', { class: 'view', id: `v-${id}` });
     main.append(views[id]);
     tabs.append(h('button', { 'data-tab': id, onclick: () => showTab(id) }, label));
@@ -78,6 +79,7 @@ function showTab(id) {
   document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === id));
   if (id === 'falas') renderFalas();
   if (id === 'chars') charTab.render(views.chars);
+  if (id === 'admin') adminTab.render(views.admin);
   if (id === 'mapas') draw();
 }
 const say = (msg, cls = '') => { status.replaceChildren(h('span', { class: cls }, msg)); };
@@ -788,6 +790,8 @@ const charTab = new CharacterTab({
     renderPanel(); draw();
   },
 });
+
+const adminTab = new AdminTab({ api, h, field, say, get data() { return S.data; } });
 
 async function boot() {
   shell();

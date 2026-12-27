@@ -18,6 +18,8 @@ export default defineConfig({
       '/ws': { target: `ws://127.0.0.1:${WS_PORT}`, ws: true, changeOrigin: true },
       // editor (/editor.html) grava os dados via server/editor-api.js. O dev server aceita a rede (celular),
       // então o proxy só repassa /api de quem está NESTE computador (senão chegaria ao servidor como loopback).
+      // perfis dos jogadores: qualquer aparelho da rede (celular) pode sincronizar o próprio save
+      '/api/jogadores': { target: `http://127.0.0.1:${WS_PORT}` },
       '/api': { target: `http://127.0.0.1:${WS_PORT}`, bypass: (req) => (LOOPBACK.has(req.socket.remoteAddress) ? undefined : false) },
     },
   },

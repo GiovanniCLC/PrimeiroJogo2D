@@ -34,6 +34,8 @@ APIs que mudaram na Sprint 1:
   Editor (ADR-0012): `/editor.html` + API local `/api/editor/{data,map,dialogs,character,check}` (server/editor-api.js; loopback + header `x-editor: 1`);
   `?testar=<mapa>&x&y` aplica o mapa do editor (localStorage `aventura.editor.preview`) como mod temporário; mapas via `maps.generated.js` (`npm run data:maps`);
   personagens de NPC = `manifest.json` (character:true, menos player*).
+  Jogadores (ADR-0013): `GET /api/jogadores/novo`, `GET|PUT /api/jogadores/<id>` (server/players-api.js → SavesDosJogadores/); no jogo `apps/web/src/profile.js`
+  (`initProfile`, `getPlayerId`, `?vincular=<id>`); admin em `/api/editor/admin/{busca,jogador,baixar,enderecos,apelido,restaurar,apagar}`.
   Rota de teste: `?teste` → `window.__testRoute.run(script?)` (ver docs/testing/ROTA-TESTE.md).
 - Câmera: sempre origem (0,0) e zoom = escala de render; posições continuam em pixels lógicos 240x160 (ADR-0002).
 

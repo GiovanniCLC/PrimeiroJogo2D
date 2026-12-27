@@ -3,11 +3,13 @@
 // consegue mandar esse cabeçalho sem CORS, e o servidor não responde CORS). Só grava numa lista fixa de
 // arquivos/pastas de dados. Desligue com EDITOR=0.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SCHEMAS, validate, formatErrors } from '@aventura/data-json';
 import { writeMapsModule } from '../tools/data/maps-module.mjs';
+import { searchProfiles, readProfile, summarize, setNickname, restoreBackup, trashProfile } from './players-api.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let VAN; let ASSETS; let DATA_ROOT;
@@ -175,6 +177,18 @@ const ROUTES = {
   'POST /api/editor/dialogs': async (b) => ({ ...saveDialogs(b), ...(await runCheck()), rebuild: scheduleRebuild() }),
   'POST /api/editor/character': async (b) => ({ ...saveCharacter(b), rebuild: scheduleRebuild() }),
   'GET /api/editor/check': async () => runCheck(),
+  // Admin (ADR-0013): jogadores — buscar, painel, apelido, backup, lixeira, baixar
+  'GET /api/editor/admin/busca': async (_, q) => ({ jogadores: searchProfiles(q.get('q') || '') }),
+  'GET /api/editor/admin/jogador': async (_, q) => { const p = readProfile(q.get('id')); if (!p) throw fail(404, 'jogador não encontrado'); return summarize(p); },
+  'GET /api/editor/admin/baixar': async (_, q) => { const p = readProfile(q.get('id')); if (!p) throw fail(404, 'jogador não encontrado'); return p; },
+  'GET /api/editor/admin/enderecos': async () => {
+    const port = Number(process.env.PORT || 3001); const host = process.env.HOST || '0.0.0.0';
+    const lan = Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${port}`);
+    return { local: `http://localhost:${port}`, rede: host === '0.0.0.0' || host === '::' ? lan : [], soLocal: !(host === '0.0.0.0' || host === '::') };
+  },
+  'POST /api/editor/admin/apelido': async (b) => setNickname(b.id, b.apelido),
+  'POST /api/editor/admin/restaurar': async (b) => restoreBackup(b.id),
+  'POST /api/editor/admin/apagar': async (b) => trashProfile(b.id),
 };
 
 /** devolve true se o pedido era do editor (respondido aqui) */
@@ -186,7 +200,7 @@ export function handleEditor(req, res) {
   const route = ROUTES[`${req.method} ${url.pathname}`];
   if (!route) { send(404, { error: 'rota do editor desconhecida' }); return true; }
   (req.method === 'POST' ? readBody(req) : Promise.resolve({}))
-    .then((b) => route(b))
+    .then((b) => route(b, url.searchParams))
     .then((r) => send(200, r))
     .catch((e) => { if (!e.status) console.error('[editor]', e); send(e.status || 500, { error: e.message }); });
   return true;

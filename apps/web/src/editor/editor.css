@@ -52,3 +52,13 @@ h4 { margin: 14px 0 6px; font-size: 13px; color: var(--acc); }
 #v-chars canvas { image-rendering: pixelated; background: repeating-conic-gradient(#2a2c4a 0 25%, #222440 0 50%) 0 0/16px 16px; border-radius: 6px; }
 dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--acc); border-radius: 10px; min-width: 340px; }
 dialog::backdrop { background: #0008; }
+.tbl { border-collapse: collapse; width: 100%; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th { color: var(--soft); font-weight: normal; font-size: 12px; }
+.tbl tr.click { cursor: pointer; } .tbl tr.click:hover { background: #2a2c4a; }
+code { font: 12px ui-monospace, Consolas, monospace; background: #111226; padding: 1px 5px; border-radius: 4px; }
+.dexgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.dex { text-align: center; padding: 6px; border-radius: 8px; background: #1a1b30; font-size: 12px; color: var(--soft); }
+.dex.on { background: #26304a; color: var(--ink); }
+#v-admin { overflow: auto; padding: 16px; }
+#v-admin.on, #v-falas.on, #v-chars.on { display: block; }

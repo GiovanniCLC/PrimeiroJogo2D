@@ -35,6 +35,8 @@ No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 Com `npm start` rodando, abra **http://localhost:3001/editor.html**: pinte mapas, coloque NPCs/treinadores/placas/portas,
 edite falas e crie personagens trocando cores — com botão **Testar** (abre o jogo no mapa) e **Salvar** (grava os JSON e confere).
 Só funciona neste computador. Guia: [docs/EDITOR.md](docs/EDITOR.md).
+A aba **Admin** (como a do PokeRogue) busca jogadores, mostra painel/estatísticas/Pokédex e gera link para **vincular** outro aparelho.
+Os saves de cada navegador são copiados em `SavesDosJogadores/` (fora do git) e voltam sozinhos se o navegador perdê-los.
 
 ## Falas (diálogos)
 Todas as falas (abertura, NPCs, placas, mensagens do mundo) ficam em **`packages/data-json/vanilla/dialogs.json`**.

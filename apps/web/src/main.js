@@ -18,9 +18,13 @@ import { audio } from './audio.js';
 import { initTouchUI } from './ui/touch.js';
 import { discoverMods } from './mods.js';
 import { previewMod } from './editor/preview.js';
+import { initProfile } from './profile.js';
 
 registerServices({ input, audio });
 state.applySettings(); // agora com o áudio real registrado
+// perfil no servidor (SavesDosJogadores): restaura saves perdidos / ?vincular=<id>; sem servidor, segue offline
+const profile = await initProfile();
+if (profile.restaurado || profile.vinculado) console.info('[perfil]', profile.vinculado ? 'aparelho vinculado ao perfil' : 'saves restaurados do servidor', profile.id);
 
 // Dados: base-showdown -> vanilla -> mods (validados; mod inválido é ignorado com aviso)
 const preview = previewMod(); // ?testar=<mapa> vindo do editor

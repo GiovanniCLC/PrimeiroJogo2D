@@ -1,5 +1,6 @@
 // Telas do menu Start (dono: Sistemas): Pokémon, Resumo, Bolsa, Jogador, Opções.
 import { input } from '../../input.js';
+import { getPlayerId } from '../../profile.js';
 import { state, expForLevel, maxHpOf, curHpOf, RENDER_SCALES } from '@aventura/core/state/index.js';
 import { policy, ensurePolicyReady, FORMATS, getFormat } from '@aventura/core/format/index.js';
 import { formatSeed } from '@aventura/core/run/seed.js';
@@ -232,9 +233,10 @@ export class PlayerScreen extends Screen {
       ['POKÉMON', `${state.party.length}`],
       ['LOCAL', state.mapName()],
       ['SEED DA RUN', state.runSeed ? `${formatSeed(state.runSeed)} ${state.runSeedMode === 'fixed' ? '(FIXA)' : '(SORTEADA)'}` : '—'],
+      ['ID DO JOGADOR', getPlayerId() ? getPlayerId().slice(0, 8).toUpperCase() : 'offline'],
     ];
     rows.forEach(([k, v], i) => {
-      const y = 30 + i * 18;
+      const y = 29 + i * 16;
       this.add(txt(scene, 28, y, k, { color: COL.blue }));
       const vt = this.add(txt(scene, 214, y, String(v), {}).setOrigin(1, 0));
       if (i === 2) this.timeTxt = vt;
