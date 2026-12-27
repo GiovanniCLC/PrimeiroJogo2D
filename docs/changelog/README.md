@@ -1,0 +1,35 @@
+# Versionamento
+
+O projeto usa **SemVer** (`MAJOR.MINOR.PATCH`). Antes da 1.0:
+- **MINOR** (0.**7**.0) = sprint ou recurso novo;
+- **PATCH** (0.7.**1**) = ajuste ou recurso pequeno.
+
+## Onde a versão fica registrada
+A cada versão, estes registros precisam bater:
+
+| Onde | O quê |
+|---|---|
+| `package.json` → `version` | versão atual |
+| `docs/changelog/VERSION.json` | `current`, `previous` e a lista `releases` |
+| `docs/changelog/releases/vX.Y.Z.md` | o que mudou (notas da versão) |
+| `docs/changelog/diffs/vA-to-vB.json` | arquivos adicionados, alterados e removidos |
+| `docs/changelog/decisions/ADR-*.md` | decisões de arquitetura da versão |
+| **tag git `vX.Y.Z`** | aponta para o commit da versão, também no GitHub |
+
+## Branches
+- `main`: sempre a versão mais nova que já passou nos testes.
+- `sprint-01-refatoracao`: onde o trabalho é feito. Quando uma versão fecha (testes, check:data e e2e passando),
+  a `main` avança para o mesmo commit, cria-se a tag `vX.Y.Z` e tudo é enviado (`git push origin main sprint-01-refatoracao --tags`).
+
+## Tags existentes
+| Tag | Commit | Resumo |
+|---|---|---|
+| v0.1.0 | 76f12f1 | base do jogo (Phaser + Showdown) |
+| v0.2.0 | 79b8251 | Sprint 1: monorepo, dados JSON/mods, sprites gen3 locais |
+| v0.3.0 | 2a447b3 | Sprint 2: PC, 3 saves, replay, e2e |
+| v0.4.0 | 14eb316 | Sprint 3: batalha 3D |
+| v0.5.0 | 7628609 | Sprint 4: seed da run, rota de teste |
+| v0.5.1 | 4216c1e | falas em dialogs.json |
+| v0.6.0 | cdc9b88 | editor visual |
+| v0.7.0 | 7be815d | admin de jogadores |
+| v0.7.1 | (este commit) | controle nativo; celular desligado |
