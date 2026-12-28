@@ -1,5 +1,7 @@
 # Arte externa (substitui a arte gerada por código)
 
+**Guia completo: `docs/ARTE.md`.** Atalho: `npm run art:modelos` exporta a arte atual como modelos prontos para redesenhar.
+
 Coloque aqui PNGs desenhados no Aseprite/LibreSprite ou baixados (ex.: itch.io, com licença que permita) e descreva a grade em `custom.json`.
 Recarregue o jogo: o que estiver listado aqui substitui a arte gerada por código, e o resto continua igual.
 
@@ -16,4 +18,4 @@ Recarregue o jogo: o que estiver listado aqui substitui a arte gerada por códig
   { "png": "heroi.png", "grid": [16, 32], "character": "player" }
 ] }
 ```
-Os nomes (`tile_floor`, `tile_tree_v0`...) são os de `apps/web/public/assets/tiles.json`. Use `npm run art -- --preview <pasta>` para ver todos.
+Os nomes (`tile_floor`, `tile_tree_v0`...) são os de `apps/web/public/assets/tiles.json`. A lista completa está em `docs/ARTE.md`.

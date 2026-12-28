@@ -54,7 +54,7 @@ Mapas e personagens no estilo "vila aconchegante": cores quentes, sombras puxada
   quem passa atrás de uma árvore some atrás da copa. O capim alto cobre os pés e cada personagem tem sombra.
 - **Luz do dia** pelo relógio: manhã, tarde, entardecer e noite (interiores não mudam; `?hora=noite` força).
 - **Arte externa:** PNGs do Aseprite/LibreSprite/itch.io em `apps/web/public/assets/custom/` substituem a arte gerada sem mexer no código
-  (veja o LEIA-ME.md dessa pasta). A arte gerada por código é placeholder.
+  Guia passo a passo em [docs/ARTE.md](docs/ARTE.md) (`npm run art:modelos` exporta modelos prontos). A arte gerada por código é placeholder.
 - Título, batalha e menus ainda são 240x160, mostrados numa janela no centro com o mesmo pixel (a interface 16:9 vem depois, DEBT-015).
 Caminhos, água, grama alta, floresta, telhados e cercas ligam sozinhos com os vizinhos (bordas automáticas, ADR-0014).
 Toda a arte é original e gerada por código: `npm run art` (em `tools/art/generate.mjs`; com `--preview <pasta>` grava folhas ampliadas para conferir).

@@ -1,0 +1,28 @@
+{
+  "from": "v0.8.3",
+  "to": "v0.8.4",
+  "base_commit": "8d27aa1",
+  "generated": "2026-12-28",
+  "moved": [],
+  "added": [
+    "docs/ARTE.md",
+    "docs/changelog/diffs/v0.8.3-to-v0.8.4.json",
+    "docs/changelog/releases/v0.8.4.md"
+  ],
+  "removed": [],
+  "modified": [
+    ".gitignore",
+    "README.md",
+    "apps/web/public/assets/custom/LEIA-ME.md",
+    "apps/web/src/scenes/Boot.js",
+    "docs/changelog/README.md",
+    "docs/changelog/VERSION.json",
+    "docs/changelog/decisions/ADR-0016.md",
+    "package.json",
+    "packages/overworld-2d/src/autotile.js",
+    "packages/overworld-2d/src/custom-art.js",
+    "tests/scrum/sprint-04/US-028-BDD.md",
+    "tests/unit/pipeline-16x9.test.js",
+    "tools/art/generate.mjs"
+  ]
+}

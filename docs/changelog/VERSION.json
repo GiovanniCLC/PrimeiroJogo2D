@@ -1,6 +1,6 @@
 {
-  "current": "0.8.3",
-  "previous": "0.8.2",
+  "current": "0.8.4",
+  "previous": "0.8.3",
   "sprint": 4,
   "date": "2026-12-28",
   "branch": "sprint-01-refatoracao",
@@ -117,6 +117,14 @@
       "version": "0.8.3",
       "notes": "releases/v0.8.3.md",
       "diffFrom": "diffs/v0.8.2-to-v0.8.3.json",
+      "decisions": [
+        "ADR-0016"
+      ]
+    },
+    {
+      "version": "0.8.4",
+      "notes": "releases/v0.8.4.md",
+      "diffFrom": "diffs/v0.8.3-to-v0.8.4.json",
       "decisions": [
         "ADR-0016"
       ]

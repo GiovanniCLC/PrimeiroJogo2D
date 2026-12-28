@@ -15,6 +15,21 @@
 const DIRS = ['down', 'up', 'left', 'right'];
 const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 0);
 
+const FAMILY = /^(.*?)(?:_(?:n|v)\d+)?(?:_1)?$/;
+/** nome base de um quadro: tile_path_n5_1 -> tile_path; tile_floor_v3 -> tile_floor; tile_water_1 -> tile_water */
+export const familyOf = (name) => name.match(FAMILY)[1];
+
+/**
+ * Quadros GERADOS que devem sair quando a arte externa troca a base da família: se você desenhou `tile_floor`
+ * (ou qualquer quadro da família) e não desenhou `tile_floor_v3`, a variação gerada some e o jogo usa o seu quadro.
+ * Vale para bordas (_n0.._n15), variações (_v0.._v7) e 2º quadro de animação (_1).
+ */
+export function staleGenerated(customNames, existingNames) {
+  const mine = new Set(customNames);
+  const families = new Set([...mine].map(familyOf));
+  return existingNames.filter((n) => !mine.has(n) && n !== familyOf(n) && families.has(familyOf(n)));
+}
+
 /**
  * Converte custom.json em recortes: [{ png, name, x, y, w, h }] para tiles/objetos e
  * [{ png, character, frames: { down_0: {x,y,w,h}, ... } }] para personagens. Erros viram avisos (nunca trava o jogo).

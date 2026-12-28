@@ -44,6 +44,7 @@ export function textureFor(grid, x, y, tiles, has) {
   let n = 0;
   while (n < MAX_VARIANTS && has(`${base}_v${n}`)) n++;
   if (!n) return base;
+  if (n === 1) return `${base}_v0`; // só uma variação (ex.: arte externa com um quadro): sempre ela
   // a variação 0 (lisa) aparece mais: o chão não fica "poluído"
   const r = posHash(x, y);
   return `${base}_v${r < 0.45 ? 0 : 1 + Math.floor(((r - 0.45) / 0.55) * (n - 1))}`;

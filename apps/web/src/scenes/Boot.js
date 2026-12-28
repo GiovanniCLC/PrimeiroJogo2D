@@ -6,7 +6,7 @@ import { SPRITE_MANIFEST_KEY } from '@aventura/battle-3d/2d/sprites.js';
 import { MODEL_MANIFEST_KEY } from '@aventura/battle-3d/2d/BattleScene.js';
 import { isTestRoute, startTestRoute } from '../testroute/index.js';
 import { previewParams, startPreview } from '../editor/preview.js';
-import { parseCustomArt } from '@aventura/overworld-2d/custom-art.js';
+import { parseCustomArt, staleGenerated } from '@aventura/overworld-2d/custom-art.js';
 
 // Carrega a arte (public/assets/manifest.json): a gerada por código (`npm run art`, placeholders) e, POR CIMA,
 // a arte externa de assets/custom/custom.json (PNG do Aseprite/itch.io em grade 16x16 / 16x32, ADR-0016).
@@ -75,6 +75,8 @@ export default class Boot extends Phaser.Scene {
     const art = this.customArt;
     if (!art) return;
     const src = (png) => (this.textures.exists(`custom:${png}`) ? this.textures.get(`custom:${png}`).getSourceImage() : null);
+    // bordas/variações/animação GERADAS de uma família que você redesenhou saem: o jogo cai no seu quadro base
+    for (const k of staleGenerated(art.cuts.map((c) => c.name), this.textures.getTextureKeys())) this.textures.remove(k);
     for (const c of art.cuts) {
       const img = src(c.png);
       if (!img || c.x + c.w > img.width || c.y + c.h > img.height) { console.warn('[arte externa] fora da imagem:', c.name, c.png); continue; }

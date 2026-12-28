@@ -5,7 +5,7 @@ import { SCREEN_W, SCREEN_H, GBA_W, GBA_H, UI_WINDOW, TILE } from '@aventura/cor
 import { MAX_SCALE } from '@aventura/overworld-2d/logical-camera.js';
 import { setupCamera } from '@aventura/overworld-2d/logical-camera.js';
 import { daylight, periodAt } from '@aventura/overworld-2d/daylight.js';
-import { parseCustomArt } from '@aventura/overworld-2d/custom-art.js';
+import { parseCustomArt, familyOf, staleGenerated } from '@aventura/overworld-2d/custom-art.js';
 import { TILES } from '@aventura/core/data/registry.js';
 import { build } from '../../tools/art/generate.mjs';
 
@@ -85,4 +85,36 @@ test('TC-S04-107 paleta: nenhum pixel preto puro (#000000) ou branco puro (#FFFF
   for (const [k, p] of Object.entries({ ...tiles, ...objs })) scan(k, p);
   for (const c of chars) scan(c.spec.key, c.sheet);
   assert.deepEqual(bad, []);
+});
+
+test('TC-S04-109 arte externa substitui a família inteira: bordas/variações/animação geradas que você não desenhou saem', () => {
+  assert.equal(familyOf('tile_path_n5_1'), 'tile_path');
+  assert.equal(familyOf('tile_floor_v3'), 'tile_floor');
+  assert.equal(familyOf('tile_water_1'), 'tile_water');
+  assert.equal(familyOf('tile_tall_over'), 'tile_tall_over');
+  const existing = ['tile_floor', 'tile_floor_v0', 'tile_floor_v1', 'tile_floor_v2', 'tile_path', 'tile_path_n5', 'tile_water', 'tile_water_1', 'tile_water_n3', 'tile_water_n3_1', 'tile_tree', 'tile_tree_v0'];
+  assert.deepEqual(staleGenerated(['tile_floor', 'tile_floor_v1', 'tile_water'], existing).sort(),
+    ['tile_floor_v0', 'tile_floor_v2', 'tile_water_1', 'tile_water_n3', 'tile_water_n3_1'].sort());
+  assert.deepEqual(staleGenerated([], existing), [], 'sem arte externa nada sai');
+});
+
+test('TC-S04-110 com uma única variação (_v0) o tile sempre usa ela (antes pedia _v1, que não existe)', async () => {
+  const { textureFor } = await import('@aventura/overworld-2d/autotile.js');
+  const tiles = { '#': { texture: 'tile_tree' } };
+  const grid = ['####', '####'];
+  const has = (k) => k === 'tile_tree_v0';
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) assert.equal(textureFor(grid, x, y, tiles, has), 'tile_tree_v0');
+});
+
+test('TC-S04-111 npm run art:modelos: o custom.json exportado aponta cada quadro para o mesmo recorte da arte atual', async () => {
+  const { modelManifest } = await import('../../tools/art/generate.mjs');
+  const b = build();
+  const { cuts, characters, warnings } = parseCustomArt(modelManifest(b));
+  assert.deepEqual(warnings, []);
+  assert.equal(cuts.length, Object.keys(b.tiles).length + Object.keys(b.objs).length, 'todo quadro tem recorte');
+  for (const c of cuts) {
+    const f = (c.png === 'tiles.png' ? b.atlas : b.objAtlas).json.frames[c.name].frame;
+    assert.deepEqual([c.x, c.y, c.w, c.h], [f.x, f.y, f.w, f.h], c.name);
+  }
+  assert.deepEqual(characters.map((c) => c.character), b.chars.map((c) => c.spec.key));
 });

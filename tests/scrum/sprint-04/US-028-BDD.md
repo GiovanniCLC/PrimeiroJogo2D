@@ -58,3 +58,24 @@ Os casos de arte completa (TC-S04-092) e do render (TC-S04-076, TC-S04-077) fora
 - **Quando** olho o mapa, abro um diálogo e o menu, e forço `?hora=noite`
 - **Então** as copas se sobrepõem em camadas, os personagens têm sombra, o diálogo fica no rodapé, o menu numa janela central sem esticar, e a noite fica azulada
 - **Automação:** manual no navegador (conferido em 2026-12-28); o e2e cobre andar, portas e batalhas na tela nova
+
+## v0.8.4 — guia de arte própria (docs/ARTE.md)
+
+### TC-S04-109 — Arte externa substitui a família inteira
+- **Dado** arte externa só para `tile_floor`, `tile_floor_v1` e `tile_water`
+- **Quando** o Boot aplica a arte
+- **Então** as variações, bordas e animações GERADAS dessas famílias que não foram desenhadas saem (`tile_floor_v0`, `tile_floor_v2`, `tile_water_1`, `tile_water_n3`, `tile_water_n3_1`), e o jogo usa os quadros do usuário
+- **Automação:** tests/unit/pipeline-16x9.test.js
+
+### TC-S04-110 — Uma única variação
+- **Dado** só `tile_tree_v0` existe
+- **Quando** o mapa escolhe a textura das árvores
+- **Então** todas usam `tile_tree_v0` (antes pedia `_v1`, que não existe, e caía na arte gerada)
+- **Automação:** tests/unit/pipeline-16x9.test.js
+
+### TC-S04-111 — Modelos para redesenhar
+- **Dado** `npm run art:modelos`
+- **Quando** o custom.json exportado é lido
+- **Então** não há avisos, todo quadro tem recorte igual ao da arte atual e os 7 personagens estão lá
+- **E** (manual, 2026-12-28) copiando a pasta para `assets/custom/`, o jogo carrega 272 recortes e 7 personagens e fica idêntico
+- **Automação:** tests/unit/pipeline-16x9.test.js

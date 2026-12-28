@@ -38,4 +38,5 @@ A cada versão, estes registros precisam bater:
 | v0.8.0 | fa2bd7d | mapa e personagens no estilo "vila aconchegante" (ADR-0014) |
 | v0.8.1 | ba45d2a | velocidade 1x..16x pela barra do RetroHub |
 | v0.8.2 | 71a94dc | gráficos com o dobro de detalhe: tiles 32x32, personagens 32x64 (ADR-0015) |
-| v0.8.3 | (este commit) | direção de arte: tela 480x270 pixel-perfect, 16x16/16x32, Y-sorting, sombras, luz do dia, arte externa (ADR-0016) |
+| v0.8.3 | 8d27aa1 | direção de arte: tela 480x270 pixel-perfect, 16x16/16x32, Y-sorting, sombras, luz do dia, arte externa (ADR-0016) |
+| v0.8.4 | (este commit) | use a sua própria arte: guia docs/ARTE.md, `npm run art:modelos`, troca de família inteira |
