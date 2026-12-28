@@ -19,6 +19,7 @@ import { initTouchUI } from './ui/touch.js';
 import { discoverMods } from './mods.js';
 import { previewMod } from './editor/preview.js';
 import { initProfile } from './profile.js';
+import { installGameSpeed, speedFromMessage } from './speed.js';
 
 registerServices({ input, audio });
 state.applySettings(); // agora com o áudio real registrado
@@ -76,6 +77,13 @@ state.onSettingsChange((key) => { if (key === 'renderScale') applyRenderScale(ga
 game.events.on('prestep', () => input.poll());
 game.events.on('poststep', () => input.endFrame());
 
+// Velocidade pedida pelo RetroHub (iframe pai): 1x/2x/4x/8x/16x.
+const gameSpeed = installGameSpeed(game, { before: () => input.poll(), after: () => input.endFrame() });
+window.addEventListener('message', (e) => {
+  const k = speedFromMessage(e, window.parent !== window ? window.parent : null);
+  if (k) gameSpeed.set(k);
+});
+
 // útil para depurar no console do navegador / testes e2e
 Object.assign(window, {
   game,
@@ -85,6 +93,7 @@ Object.assign(window, {
   __lock: transitionLock,
   __renderScale: { get: getRenderScale, apply: (k) => applyRenderScale(game, k), auto: autoScale },
   __data: dataInfo,
+  __speed: gameSpeed,
 });
 
 // Pausa quando a aba fica oculta; retoma ao voltar.

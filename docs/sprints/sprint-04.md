@@ -23,6 +23,7 @@ Branch: `sprint-01-refatoracao` · Versão: 0.5.0 · Data: 2026-12-27
 | US-023 | Jogar com controle nativo; celular desligado por enquanto (v0.7.1) | `tests/scrum/sprint-04/US-023-BDD.md` |
 | US-024 | Resoluções até 1920x1280 e escolha do visual dos Pokémon (gen1..gen5, 3D) (v0.7.3) | `tests/scrum/sprint-04/US-024-BDD.md` |
 | US-025 | Mapa e personagens no estilo "vila aconchegante" (bordas automáticas, 16x32, Vila Aurora nova) (v0.8.0) | `tests/scrum/sprint-04/US-025-BDD.md` |
+| US-026 | Velocidade do jogo pela barra do RetroHub (1x/2x/4x/8x/16x) (v0.8.1) | `tests/scrum/sprint-04/US-026-BDD.md` |
 
 ## Onde fica cada coisa
 - `packages/core/src/run/seed.js` · `apps/web/src/ui/menus/seed.js` (Título > SEED)

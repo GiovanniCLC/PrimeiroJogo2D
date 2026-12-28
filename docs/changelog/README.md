@@ -35,4 +35,5 @@ A cada versão, estes registros precisam bater:
 | v0.7.1 | debf0a4 | controle nativo; celular desligado |
 | v0.7.2 | 73c72fc | Pokémon nítidos na batalha 3D (palco na resolução real) |
 | v0.7.3 | 3df95a6 | resoluções até 1920x1280; visual dos Pokémon (gen1..gen5, 3D) |
-| v0.8.0 | (este commit) | mapa e personagens no estilo "vila aconchegante" (ADR-0014) |
+| v0.8.0 | fa2bd7d | mapa e personagens no estilo "vila aconchegante" (ADR-0014) |
+| v0.8.1 | (este commit) | velocidade 1x..16x pela barra do RetroHub |

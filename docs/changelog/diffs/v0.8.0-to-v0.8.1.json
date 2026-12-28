@@ -1,0 +1,22 @@
+{
+  "from": "v0.8.0",
+  "to": "v0.8.1",
+  "base_commit": "fa2bd7d",
+  "generated": "2026-12-28",
+  "moved": [],
+  "added": [
+    "apps/web/src/speed.js",
+    "docs/changelog/diffs/v0.8.0-to-v0.8.1.json",
+    "docs/changelog/releases/v0.8.1.md",
+    "tests/scrum/sprint-04/US-026-BDD.md",
+    "tests/unit/game-speed.test.js"
+  ],
+  "removed": [],
+  "modified": [
+    "apps/web/src/main.js",
+    "docs/changelog/README.md",
+    "docs/changelog/VERSION.json",
+    "docs/sprints/sprint-04.md",
+    "package.json"
+  ]
+}
