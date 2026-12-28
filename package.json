@@ -1,6 +1,6 @@
 {
   "name": "gba-base",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "type": "module",
   "description": "Aventura GBA: overworld 2D + batalhas (Pokémon Showdown). Monorepo offline-first.",

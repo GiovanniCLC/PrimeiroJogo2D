@@ -95,10 +95,8 @@ export class Stage3D {
    */
   constructor({ quality = 2, doc = globalThis.document, layout = DEFAULT_LAYOUT } = {}) {
     this.layout = layout;
-    this.quality = Math.max(1, Math.min(4, Math.round(quality)));
     this.canvas = doc.createElement('canvas');
-    this.canvas.width = layout.width * this.quality;
-    this.canvas.height = layout.height * this.quality;
+    this.setQuality(quality);
     const opts = { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, depth: true };
     this.gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
     if (!this.gl) throw new Error('WebGL indisponível');
@@ -114,6 +112,16 @@ export class Stage3D {
   }
 
   get active() { return !this.disposed && !this.lost && !this.gl.isContextLost(); }
+
+  /** troca os pixels físicos por pixel lógico (1..6) sem perder o que está em cena. Retorna true se mudou. */
+  setQuality(quality) {
+    const q = Math.max(1, Math.min(6, Math.round(quality) || 1));
+    if (q === this.quality) return false;
+    this.quality = q;
+    this.canvas.width = this.layout.width * q;
+    this.canvas.height = this.layout.height * q;
+    return true;
+  }
 
   // ------------------------------------------------------------ recursos GL
   initGL() {

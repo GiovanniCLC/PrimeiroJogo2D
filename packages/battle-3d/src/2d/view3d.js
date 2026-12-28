@@ -73,6 +73,15 @@ export class Battle3DView {
     try { this.onFallback?.(on); } catch (e) { console.error(e); }
   }
 
+  /** resolução de render mudou no meio da batalha: redimensiona o palco e a textura */
+  setQuality(q) {
+    if (this.stage.disposed || !this.stage.setQuality(q)) return;
+    if (this.scene.textures.exists(TEX_KEY)) this.scene.textures.remove(TEX_KEY);
+    this.texture = this.scene.textures.addImage(TEX_KEY, this.canvas);
+    this.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.image?.setTexture(TEX_KEY).setDisplaySize(240, 160);
+  }
+
   intro() { this.stage.intro(); }
   shake() { this.stage.shake(); }
   focus(side) { this.stage.focus(side); }

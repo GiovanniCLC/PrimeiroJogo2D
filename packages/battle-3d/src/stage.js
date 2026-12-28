@@ -121,3 +121,12 @@ export function detectWebGL(doc = globalThis.document) {
     return !!(c && (c.getContext('webgl2') || c.getContext('webgl')));
   } catch { return false; }
 }
+
+/**
+ * Pixels físicos por pixel lógico do palco 3D = escala atual do canvas do jogo (240k x 160k), 1..6.
+ * Lê o tamanho do canvas, não o zoom da câmera: no create() da cena a câmera ainda tem zoom 1
+ * (vira lógica só no primeiro PRE_RENDER) e o palco nascia com 240x160 pixels.
+ */
+export function render3DQuality(game, logicalWidth = 240) {
+  return Math.max(1, Math.min(6, Math.round((game?.scale?.width || logicalWidth) / logicalWidth) || 1));
+}

@@ -1,8 +1,8 @@
 {
-  "current": "0.7.1",
-  "previous": "0.7.0",
+  "current": "0.7.2",
+  "previous": "0.7.1",
   "sprint": 4,
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "branch": "sprint-01-refatoracao",
   "showdownLock": "vendor/showdown.lock.json",
   "saveVersion": 2,
@@ -78,6 +78,12 @@
       "version": "0.7.1",
       "notes": "releases/v0.7.1.md",
       "diffFrom": "diffs/v0.7.0-to-v0.7.1.json",
+      "decisions": []
+    },
+    {
+      "version": "0.7.2",
+      "notes": "releases/v0.7.2.md",
+      "diffFrom": "diffs/v0.7.1-to-v0.7.2.json",
       "decisions": []
     }
   ]

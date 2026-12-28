@@ -16,7 +16,7 @@ import { PartyScreen } from './party.js';
 import { wipeIn, wipeOut } from './transition.js';
 import { ensureMonTexture, ensureBallTexture } from './sprites.js';
 import { moveTypePt } from './moves.js';
-import { BattleStage, detectWebGL } from '../stage.js';
+import { BattleStage, detectWebGL, render3DQuality } from '../stage.js';
 import { Battle3DView, can3D } from './view3d.js';
 
 export const MODEL_MANIFEST_KEY = 'model_manifest';
@@ -95,8 +95,14 @@ export default class Battle extends Phaser.Scene {
   make3D() {
     if (state.settings.battle3d === false || this.game.renderer?.type !== Phaser.WEBGL || !can3D()) return null;
     try {
-      const quality = Math.max(1, Math.min(4, Math.ceil(this.cameras.main.zoom || 1)));
-      return new Battle3DView(this, { pos: POS, depth: 3, quality, onFallback: (on) => this.platforms2d?.setVisible(on) });
+      // qualidade = resolução de render atual (canvas 240k x 160k). Não usar cameras.main.zoom aqui:
+      // a câmera só vira "lógica" (zoom k) no primeiro PRE_RENDER, então no create() o zoom ainda é 1
+      // e o palco 3D nascia com 240x160 pixels (modelos do 3DS borrados/pixelados).
+      const view = new Battle3DView(this, { pos: POS, depth: 3, quality: render3DQuality(this.game), onFallback: (on) => this.platforms2d?.setVisible(on) });
+      const onScale = () => view.setQuality(render3DQuality(this.game));
+      this.game.events.on('renderscale', onScale);
+      this.events.once('shutdown', () => this.game.events.off('renderscale', onScale));
+      return view;
     } catch (e) {
       console.warn('[Battle] 3D indisponível, usando 2D', e);
       return null;

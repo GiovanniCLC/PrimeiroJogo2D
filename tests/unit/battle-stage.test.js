@@ -1,7 +1,7 @@
 // TC-S01-070..073: smoke do palco de batalha 3D — fallback automático para sprite 2D.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BattleStage, FALLBACK_REASONS as R } from '@aventura/battle-3d/stage.js';
+import { BattleStage, FALLBACK_REASONS as R, render3DQuality } from '@aventura/battle-3d/stage.js';
 import { SCHEMAS, validate } from '@aventura/data-json';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,4 +52,12 @@ test('TC-S01-073 manifesto de modelos do app é válido (Sprint 1: vazio => tudo
   const file = path.join(ROOT, 'apps/web/public/assets/models/manifest.json');
   const mm = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(validate(mm, SCHEMAS.modelManifest).length, 0);
+});
+
+test('TC-S04-076 palco 3D usa a resolução de render do canvas (não o zoom da câmera, que no create() ainda é 1)', () => {
+  assert.equal(render3DQuality({ scale: { width: 240 } }), 1);
+  assert.equal(render3DQuality({ scale: { width: 720 } }), 3);
+  assert.equal(render3DQuality({ scale: { width: 1440 } }), 6);
+  assert.equal(render3DQuality({ scale: { width: 2400 } }), 6); // teto
+  assert.equal(render3DQuality(null), 1);
 });
