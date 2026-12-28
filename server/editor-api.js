@@ -108,21 +108,21 @@ export function saveDialogs({ dialogs }) {
   return {};
 }
 
-/** confere um PNG em base64: assinatura e tamanho 48x64 (3 quadros x 4 direções de 16px) */
+/** confere um PNG em base64: assinatura e tamanho 96x256 (32x64), 48x128 (16x32) ou o antigo 48x64 (16x16) */
 export function checkCharacterPng(b64) {
   const buf = Buffer.from(String(b64 || ''), 'base64');
   if (buf.length < 33 || buf.length > 64 * 1024) throw fail(400, 'PNG vazio ou grande demais');
   if (buf.readUInt32BE(0) !== 0x89504e47 || buf.toString('ascii', 12, 16) !== 'IHDR') throw fail(400, 'não é um PNG');
   const w = buf.readUInt32BE(16); const h = buf.readUInt32BE(20);
-  if (w !== 48 || (h !== 64 && h !== 128)) throw fail(400, `o personagem precisa ter 48x128 px (16x32 por quadro) ou 48x64 (16x16) (veio ${w}x${h})`);
+  if (!((w === 48 && (h === 64 || h === 128)) || (w === 96 && h === 256))) throw fail(400, `o personagem precisa ter 96x256 px (32x64 por quadro), 48x128 (16x32) ou 48x64 (16x16) (veio ${w}x${h})`);
   return buf;
 }
 
 /** quadros de uma folha 3 colunas (parado, passo 1, passo 2) x 4 linhas (baixo, cima, esquerda, direita) */
-export function characterFrames(fh = 32) {
+export function characterFrames(fh = 32, fw = 16) {
   const frames = {};
   ['down', 'up', 'left', 'right'].forEach((d, row) => [0, 1, 2].forEach((col) => {
-    frames[`${d}_${col}`] = { frame: { x: col * 16, y: row * fh, w: 16, h: fh }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: 16, h: fh }, sourceSize: { w: 16, h: fh } };
+    frames[`${d}_${col}`] = { frame: { x: col * fw, y: row * fh, w: fw, h: fh }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: fw, h: fh }, sourceSize: { w: fw, h: fh } };
   }));
   return { frames };
 }
@@ -135,7 +135,7 @@ export function saveCharacter({ id, base, png }) {
   const existing = manifest.atlases.find((a) => a.key === id);
   if (existing && !existing.custom) throw fail(400, `${id} é um personagem do jogo; escolha outro nome`);
   const buf = checkCharacterPng(png);
-  const frames = characterFrames(buf.readUInt32BE(20) / 4);
+  const frames = characterFrames(buf.readUInt32BE(20) / 4, buf.readUInt32BE(16) / 3);
   frames.meta = { app: 'editor', image: `${id}.png`, base };
   fs.writeFileSync(P.charPng(id), buf);
   writeJson(P.charJson(id), frames);

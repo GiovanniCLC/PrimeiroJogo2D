@@ -1,5 +1,5 @@
 // Aba "Personagens" do editor: cria um personagem novo trocando as cores de um que já existe
-// (sem precisar desenhar), ou importando um PNG 48x128 (3 quadros x 4 direções de 16x32; o antigo 48x64 de 16x16 também vale).
+// (sem precisar desenhar), ou importando um PNG 96x256 (3 quadros x 4 direções de 32x64, o tamanho do jogo); 48x128 (16x32) e 48x64 (16x16) também valem.
 // Grava apps/web/public/assets/characters/<id>.png/.json e registra no manifest.json (server/editor-api.js).
 const DIRS = ['down', 'up', 'left', 'right'];
 const hex = (r, g, b) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
@@ -65,8 +65,8 @@ export class CharacterTab {
     this.base ||= chars[0]?.key;
     const name = h('input', { type: 'text', placeholder: 'ex.: npc_pescador', size: 18, value: this.name || '' });
     name.addEventListener('input', () => { this.name = name.value; });
-    this.sheet = h('canvas', { width: 48, height: 128, style: 'width:144px;height:384px' });
-    this.walk = h('canvas', { width: 16, height: 32, style: 'width:96px;height:192px' });
+    this.sheet = h('canvas', { width: 96, height: 256, style: 'width:144px;height:384px' });
+    this.walk = h('canvas', { width: 32, height: 64, style: 'width:96px;height:192px' });
     this.sw = h('div', { class: 'swatches' });
     const file = h('input', { type: 'file', accept: 'image/png' });
     file.addEventListener('change', () => this.importPng(file.files[0]));
@@ -85,7 +85,7 @@ export class CharacterTab {
             h('button', { onclick: () => this.randomize() }, '🎲 Cores aleatórias'),
             h('button', { onclick: () => { this.map = {}; this.paint(); this.renderSwatches(); } }, 'Voltar às cores originais')))),
       h('h4', {}, 'Ou importe um desenho seu'),
-      h('p', { class: 'hint' }, 'PNG de 48x128: 3 colunas (passos) x 4 linhas (baixo, cima, esquerda, direita), quadros de 16x32, fundo transparente. (48x64 com quadros 16x16 também funciona.)'),
+      h('p', { class: 'hint' }, 'PNG de 96x256: 3 colunas (passos) x 4 linhas (baixo, cima, esquerda, direita), quadros de 32x64, fundo transparente. (48x128 com quadros 16x32 e 48x64 com 16x16 também funcionam.)'),
       file,
       h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'primary', onclick: () => this.save() }, '💾 Salvar personagem')),
       this.msg = h('div', { class: 'hint' })));
@@ -102,11 +102,12 @@ export class CharacterTab {
   }
 
   useImage(img, frames) {
-    this.sw_h = img.height; // 64 (16x16) ou 128 (16x32)
-    const cv = document.createElement('canvas'); cv.width = 48; cv.height = img.height;
+    this.sw_h = img.height; // 64 (16x16), 128 (16x32) ou 256 (32x64)
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
     const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
-    this.src = g.getImageData(0, 0, 48, img.height);
-    this.sheet.width = 48; this.sheet.height = img.height;
+    this.src = g.getImageData(0, 0, img.width, img.height);
+    this.sheet.width = img.width; this.sheet.height = img.height;
+    this.sheet.style.width = `${img.width * (144 / img.width)}px`; this.sheet.style.height = `${img.height * (144 / img.width)}px`;
     this.frames = frames;
     this.colors = paletteOf(this.src.data);
     this.paint(); this.renderSwatches();
@@ -117,24 +118,25 @@ export class CharacterTab {
     const url = URL.createObjectURL(f);
     const img = await this.ctx.loadImg(url);
     URL.revokeObjectURL(url);
-    if (img.width !== 48 || (img.height !== 128 && img.height !== 64)) { alert(`O PNG precisa ter 48x128 (ou 48x64) — o seu tem ${img.width}x${img.height}.`); return; }
-    const fh = img.height / 4;
+    const okSize = (img.width === 48 && (img.height === 128 || img.height === 64)) || (img.width === 96 && img.height === 256);
+    if (!okSize) { alert(`O PNG precisa ter 96x256 (ou 48x128 / 48x64) — o seu tem ${img.width}x${img.height}.`); return; }
+    const fh = img.height / 4; const fw = img.width / 3;
     const frames = {};
-    DIRS.forEach((d, row) => [0, 1, 2].forEach((col) => { frames[`${d}_${col}`] = { frame: { x: col * 16, y: row * fh, w: 16, h: fh } }; }));
+    DIRS.forEach((d, row) => [0, 1, 2].forEach((col) => { frames[`${d}_${col}`] = { frame: { x: col * fw, y: row * fh, w: fw, h: fh } }; }));
     this.map = {}; this.imported = true;
     this.useImage(img, frames);
     this.msg.textContent = 'Desenho importado. Dê um nome e salve.';
   }
 
   current() {
-    const out = new ImageData(recolor(this.src.data, this.map), 48, this.src.height);
+    const out = new ImageData(recolor(this.src.data, this.map), this.src.width, this.src.height);
     return out;
   }
 
   paint() {
     if (!this.src) return;
     const g = this.sheet.getContext('2d');
-    g.clearRect(0, 0, 48, this.src.height); g.putImageData(this.current(), 0, 0);
+    g.clearRect(0, 0, this.src.width, this.src.height); g.putImageData(this.current(), 0, 0);
   }
 
   drawWalk() {
@@ -142,7 +144,9 @@ export class CharacterTab {
     const f = this.frames[`${this.dir}_${[0, 1, 0, 2][Math.floor(this.t / 10) % 4]}`]?.frame;
     if (!f) return;
     const g = this.walk.getContext('2d'); g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, 16, 32); g.drawImage(this.sheet, f.x, f.y, f.w, f.h, 0, 32 - f.h, 16, f.h);
+    // quadro na largura da prévia (32); 16x16/16x32 antigos são ampliados, pés embaixo
+    const k = 32 / f.w;
+    g.clearRect(0, 0, 32, 64); g.drawImage(this.sheet, f.x, f.y, f.w, f.h, 0, 64 - f.h * k, 32, f.h * k);
   }
 
   renderSwatches() {

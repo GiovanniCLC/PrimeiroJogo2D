@@ -127,9 +127,11 @@ export default class Overworld extends Phaser.Scene {
     if (ch === this.player && state.player) state.player.facing = dir;
     const [tex, frame] = this.charFrame(ch.key, dir, n);
     ch.sprite.setTexture(tex, frame);
-    // pés na base do tile, qualquer que seja a altura do quadro (16x16 antigo ou 16x32)
+    // largura do quadro = 1 tile (16 antigo ou 32 com o dobro de detalhe); pés na base do tile, qualquer altura
+    const w = ch.sprite.frame?.width || TILE;
     const h = ch.sprite.frame?.height || TILE;
-    if (ch.sprite.originY !== 1 - TILE / 2 / h) ch.sprite.setOrigin(0.5, 1 - TILE / 2 / h);
+    if (ch.sprite.scaleX !== TILE / w) ch.sprite.setScale(TILE / w);
+    if (ch.sprite.originY !== 1 - w / 2 / h) ch.sprite.setOrigin(0.5, 1 - w / 2 / h);
   }
 
   playWalk(ch) {
@@ -161,6 +163,12 @@ export default class Overworld extends Phaser.Scene {
     return TILES[c] || TILES['.'] || { solid: false };
   }
 
+  /** pixels de arte por pixel do jogo: 1 (tiles 16x16) ou 2 (32x32, ADR-0015) */
+  artScale() {
+    const f = this.textures.exists('tile_floor') ? this.textures.get('tile_floor').get() : null;
+    return f && f.width > TILE ? Math.round(f.width / TILE) : 1;
+  }
+
   tileTexture(c) {
     const def = this.tileDef(c);
     if (this.textures.exists(def.texture)) return def.texture;
@@ -170,9 +178,10 @@ export default class Overworld extends Phaser.Scene {
       for (const ch of def.texture || c) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
       const col = Phaser.Display.Color.HSVToRGB((hsh % 360) / 360, 0.45, def.solid ? 0.55 : 0.8).color;
       const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(col).fillRect(0, 0, TILE, TILE);
-      g.lineStyle(1, 0x000000, 0.25).strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.generateTexture(name, TILE, TILE);
+      const s = TILE * this.artScale();
+      g.fillStyle(col).fillRect(0, 0, s, s);
+      g.lineStyle(1, 0x000000, 0.25).strokeRect(0.5, 0.5, s - 1, s - 1);
+      g.generateTexture(name, s, s);
       g.destroy();
     }
     return name;
@@ -196,8 +205,10 @@ export default class Overworld extends Phaser.Scene {
     this.mh = this.grid.length;
     this.mw = this.grid[0].length;
 
-    // assa o mapa inteiro em uma RenderTexture
-    const rt = this.add.renderTexture(0, 0, this.mw * TILE, this.mh * TILE).setOrigin(0, 0).setDepth(-100);
+    // assa o mapa inteiro em uma RenderTexture na resolução da arte (A px por pixel do jogo) e mostra em escala 1/A
+    const A = this.artScale();
+    this.tileArt = TILE * A;
+    const rt = this.add.renderTexture(0, 0, this.mw * this.tileArt, this.mh * this.tileArt).setOrigin(0, 0).setDepth(-100).setScale(1 / A);
     rt.beginDraw();
     for (let ty = 0; ty < this.mh; ty++) {
       for (let tx = 0; tx < this.mw; tx++) {
@@ -205,7 +216,7 @@ export default class Overworld extends Phaser.Scene {
         // borda automática / variação por posição (autotile.js); sem a arte, cai na textura base ou placeholder
         const auto = TILES[c] ? textureFor(this.grid, tx, ty, TILES, (k) => this.textures.exists(k)) : null;
         const tex = auto && this.textures.exists(auto) ? auto : this.tileTexture(c);
-        rt.batchDraw(tex, tx * TILE, ty * TILE);
+        rt.batchDraw(tex, tx * this.tileArt, ty * this.tileArt);
         if (this.textures.exists(`${tex}_1`)) this.animTiles.push({ x: tx, y: ty, tex });
       }
     }
@@ -279,7 +290,7 @@ export default class Overworld extends Phaser.Scene {
     this.tileFrame ^= 1;
     this.rt.beginDraw();
     for (const t of this.animTiles) {
-      this.rt.batchDraw(this.tileFrame ? `${t.tex}_1` : t.tex, t.x * TILE, t.y * TILE);
+      this.rt.batchDraw(this.tileFrame ? `${t.tex}_1` : t.tex, t.x * this.tileArt, t.y * this.tileArt);
     }
     this.rt.endDraw();
   }

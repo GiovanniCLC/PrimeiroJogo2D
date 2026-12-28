@@ -88,6 +88,8 @@ test('TC-S04-054 personagem novo: PNG 48x64 conferido e registrado no manifest',
   assert.ok(loadAll().characters.some((c) => c.key === 'npc_pescador'));
   saveCharacter({ id: 'npc_alto', base: 'npc_boy', png: png(48, 128).toString('base64') });
   assert.equal(read('apps/web/public/assets/characters/npc_alto.json').frames.down_0.frame.h, 32, 'TC-S04-094 folha 16x32');
+  saveCharacter({ id: 'npc_grande', base: 'npc_boy', png: png(96, 256).toString('base64') });
+  assert.deepEqual(read('apps/web/public/assets/characters/npc_grande.json').frames.right_2.frame, { x: 64, y: 192, w: 32, h: 64 }, 'TC-S04-094 folha 32x64');
 });
 
 test('TC-S04-055 API só atende este computador com o cabeçalho do editor', () => {

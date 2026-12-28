@@ -47,8 +47,10 @@ Aparece o aviso "🎮 Controle conectado".
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
-## Visual do mundo (v0.8.0)
-Mapas e personagens no estilo "vila aconchegante": cores quentes, contorno marrom, grama com tufos, casas de madeira e personagens 16x32.
+## Visual do mundo (v0.8.0, detalhe dobrado na v0.8.2)
+Mapas e personagens no estilo "vila aconchegante": cores quentes, contorno marrom, grama com tufos, casas de madeira.
+Desde a v0.8.2 a arte tem **o dobro de detalhe** (tiles 32x32, personagens 32x64), mostrada na mesma área de sempre:
+a jogabilidade continua a de GBA (ADR-0015). Para ver o detalhe, use RESOLUÇÃO 2x ou mais (o "auto" já faz isso).
 Caminhos, água, grama alta, floresta, telhados e cercas ligam sozinhos com os vizinhos (bordas automáticas, ADR-0014).
 Toda a arte é original e gerada por código: `npm run art` (em `tools/art/generate.mjs`; com `--preview <pasta>` grava folhas ampliadas para conferir).
 

@@ -115,12 +115,13 @@ export default class Boot extends Phaser.Scene {
       let h = 0;
       for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const c = document.createElement('canvas');
-      c.width = c.height = TILE;
+      const s = this.textures.exists('tile_floor') ? this.textures.get('tile_floor').get().width : TILE; // 16 ou 32 (ADR-0015)
+      c.width = c.height = s;
       const x = c.getContext('2d');
-      x.fillStyle = `hsl(${h % 360},50%,55%)`; x.fillRect(0, 0, TILE, TILE);
+      x.fillStyle = `hsl(${h % 360},50%,55%)`; x.fillRect(0, 0, s, s);
       x.fillStyle = 'rgba(0,0,0,0.25)';
-      for (let i = 0; i < TILE; i += 4) x.fillRect(i, i, 2, 2);
-      x.strokeStyle = '#1f2a2e'; x.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      for (let i = 0; i < s; i += 4) x.fillRect(i, i, 2, 2);
+      x.strokeStyle = '#1f2a2e'; x.strokeRect(0.5, 0.5, s - 1, s - 1);
       this.textures.addCanvas(name, c);
       console.warn('[Boot] placeholder em runtime para', name);
     }

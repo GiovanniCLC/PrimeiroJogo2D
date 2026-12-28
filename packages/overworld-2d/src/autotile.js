@@ -2,6 +2,8 @@
 // Um tile com "autotile": "<grupo>" em tiles.json escolhe a textura <base>_n<máscara> conforme os vizinhos:
 //   máscara = N1 + E2 + S4 + W8, bit ligado = vizinho do mesmo grupo (fora do mapa conta como igual,
 //   para a floresta/água da borda do mapa continuar "para fora").
+// "autotileSelf": true => o PRÓPRIO tile escolhe a borda olhando só vizinhos com a mesma letra (ex.: a ponte
+// é do grupo da água, para a água não desenhar margem nela, mas o corrimão só vai nas bordas de fora da ponte).
 // Tiles sem grupo podem ter variações decorativas <base>_v0.._v7 (ex.: grama com tufos/flores),
 // escolhidas por posição: o mesmo mapa sempre sai igual.
 
@@ -10,12 +12,14 @@ const MAX_VARIANTS = 8;
 
 /** máscara de vizinhos do tile (x,y) ou null se o tile não tem grupo */
 export function maskAt(grid, x, y, tiles) {
-  const g = tiles[grid[y]?.[x]]?.autotile;
+  const c = grid[y]?.[x];
+  const g = tiles[c]?.autotile;
   if (!g) return null;
+  const self = !!tiles[c].autotileSelf;
   const same = (xx, yy) => {
     const row = grid[yy];
     if (!row || xx < 0 || xx >= row.length) return true;
-    return tiles[row[xx]]?.autotile === g;
+    return self ? row[xx] === c : tiles[row[xx]]?.autotile === g;
   };
   return (same(x, y - 1) ? 1 : 0) | (same(x + 1, y) ? 2 : 0) | (same(x, y + 1) ? 4 : 0) | (same(x - 1, y) ? 8 : 0);
 }

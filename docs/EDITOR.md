@@ -49,9 +49,9 @@ Variáveis: `{nome}` (jogador), `{especie}`, `{tipo}` e `{item}`.
 
 Ele já aparece na lista **Aparência** dos NPCs.
 
-Quem desenha pode **importar um PNG** de 48x128: 3 passos × 4 direções (baixo, cima, esquerda, direita), quadros de 16x32 (o tamanho dos personagens do jogo desde a v0.8.0). O formato antigo, 48x64 com quadros 16x16, também funciona.
+Quem desenha pode **importar um PNG** de 96x256: 3 passos × 4 direções (baixo, cima, esquerda, direita), quadros de 32x64 (o tamanho dos personagens do jogo desde a v0.8.2). Os formatos 48x128 (16x32) e 48x64 (16x16) também funcionam.
 
-Os caminhos, a água, a grama alta, a floresta, os telhados, as paredes e as cercas **ligam sozinhos** com os vizinhos (bordas automáticas, ADR-0014): é só pintar o tile. Tiles novos para decorar: Terra arada, Plantação, Arbusto e Ponte (a ponte vai por cima da água).
+Os caminhos, a água, a grama alta, a floresta, os telhados, as paredes e as cercas **ligam sozinhos** com os vizinhos (bordas automáticas, ADR-0014): é só pintar o tile. Tiles novos para decorar: Terra arada, Plantação, Arbusto, Ponte (a ponte vai por cima da água e põe corrimão só nas bordas de fora) e Pedra caverna.
 
 ## O que o editor grava (os mesmos arquivos de antes)
 | O quê | Arquivo |

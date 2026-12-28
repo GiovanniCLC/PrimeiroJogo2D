@@ -36,6 +36,10 @@
               "type": "string",
               "minLength": 1,
               "description": "grupo de borda automática: vizinhos do mesmo grupo se ligam (textura_n<máscara>, N1 E2 S4 W8)"
+            },
+            "autotileSelf": {
+              "type": "boolean",
+              "description": "a borda deste tile olha só vizinhos com a mesma letra (o grupo continua valendo para os outros; ex.: ponte no grupo da água)"
             }
           }
         }

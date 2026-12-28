@@ -17,7 +17,7 @@ const TILE_PT = {
   '.': 'Chão', '#': 'Árvore', g: 'Grama alta', '~': 'Água', '=': 'Caminho', H: 'Casa', D: 'Porta', F: 'Cerca', f: 'Flores',
   R: 'Telhado', B: 'Parede', S: 'Placa', C: 'Barranco', r: 'Pedra', i: 'Piso interno', w: 'Parede interna', c: 'Balcão',
   m: 'Tapete saída', T: 'Mesa', b: 'Cama', k: 'Estante', p: 'Planta', h: 'Máq. de cura', x: 'Chão caverna', X: 'Parede caverna', q: 'Poeira',
-  u: 'Terra arada', v: 'Plantação', Y: 'Arbusto', P: 'Ponte',
+  u: 'Terra arada', v: 'Plantação', Y: 'Arbusto', P: 'Ponte', o: 'Pedra caverna',
 };
 const MUSIC_PT = { title: 'título', town: 'cidade', route: 'rota', indoor: 'interior', battle: 'batalha', victory: 'vitória', cave: 'caverna' };
 const ROLES = [['talk', 'Conversa'], ['healer', 'Cura os Pokémon'], ['item', 'Dá um item'], ['shop', 'Loja'], ['trainer', 'Treinador (batalha)']];

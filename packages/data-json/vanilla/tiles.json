@@ -134,7 +134,12 @@
     "P": {
       "texture": "tile_bridge",
       "solid": false,
-      "autotile": "water"
+      "autotile": "water",
+      "autotileSelf": true
+    },
+    "o": {
+      "texture": "tile_cave_rock",
+      "solid": true
     }
   }
 }
