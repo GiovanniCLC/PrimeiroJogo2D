@@ -10,6 +10,7 @@ import { policy } from '@aventura/core/format/index.js';
 import { transitionLock } from '@aventura/core/battle/transition-lock.js';
 import { engine } from '@aventura/core/engine/index.js';
 import { TILES } from './tiles.js';
+import { textureFor } from './autotile.js';
 import { DialogBox } from './dialog.js';
 
 const DIRS = {
@@ -126,6 +127,9 @@ export default class Overworld extends Phaser.Scene {
     if (ch === this.player && state.player) state.player.facing = dir;
     const [tex, frame] = this.charFrame(ch.key, dir, n);
     ch.sprite.setTexture(tex, frame);
+    // pés na base do tile, qualquer que seja a altura do quadro (16x16 antigo ou 16x32)
+    const h = ch.sprite.frame?.height || TILE;
+    if (ch.sprite.originY !== 1 - TILE / 2 / h) ch.sprite.setOrigin(0.5, 1 - TILE / 2 / h);
   }
 
   playWalk(ch) {
@@ -198,7 +202,9 @@ export default class Overworld extends Phaser.Scene {
     for (let ty = 0; ty < this.mh; ty++) {
       for (let tx = 0; tx < this.mw; tx++) {
         const c = this.grid[ty][tx];
-        const tex = this.tileTexture(c);
+        // borda automática / variação por posição (autotile.js); sem a arte, cai na textura base ou placeholder
+        const auto = TILES[c] ? textureFor(this.grid, tx, ty, TILES, (k) => this.textures.exists(k)) : null;
+        const tex = auto && this.textures.exists(auto) ? auto : this.tileTexture(c);
         rt.batchDraw(tex, tx * TILE, ty * TILE);
         if (this.textures.exists(`${tex}_1`)) this.animTiles.push({ x: tx, y: ty, tex });
       }
@@ -215,7 +221,8 @@ export default class Overworld extends Phaser.Scene {
       this.npcs.push(ch);
     }
 
-    // jogador
+    // jogador (save antigo num lugar que virou árvore/casa depois de uma mudança no mapa => chão livre mais perto)
+    ({ x, y } = this.freeSpot(x, y));
     const pl = this.player;
     pl.gx = x; pl.gy = y;
     pl.sprite.anims.stop();
@@ -330,6 +337,23 @@ export default class Overworld extends Phaser.Scene {
       return;
     }
     this.tryMove(dir, 0);
+  }
+
+  /** (x,y) se der para ficar ali; senão o tile livre mais próximo (busca em largura) */
+  freeSpot(x, y) {
+    const ok = (xx, yy) => xx >= 0 && yy >= 0 && xx < this.mw && yy < this.mh && !this.tileDef(this.tileAt(xx, yy)).solid && !this.npcAt(xx, yy);
+    if (ok(x, y)) return { x, y };
+    const seen = new Set([`${x},${y}`]);
+    const q = [[Math.max(0, Math.min(this.mw - 1, x)), Math.max(0, Math.min(this.mh - 1, y))]];
+    while (q.length) {
+      const [cx, cy] = q.shift();
+      if (ok(cx, cy)) return { x: cx, y: cy };
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const k = `${cx + dx},${cy + dy}`;
+        if (!seen.has(k) && cx + dx >= 0 && cy + dy >= 0 && cx + dx < this.mw && cy + dy < this.mh) { seen.add(k); q.push([cx + dx, cy + dy]); }
+      }
+    }
+    return { x, y };
   }
 
   blocked(x, y) {
@@ -569,7 +593,8 @@ export default class Overworld extends Phaser.Scene {
     this.stopWalk(this.player);
     audio.sfx('select');
     this.bubble?.destroy();
-    this.bubble = this.add.text(npc.sprite.x, npc.sprite.y - 9, '!', {
+    const top = npc.sprite.y - npc.sprite.displayHeight * npc.sprite.originY;
+    this.bubble = this.add.text(npc.sprite.x, top - 1, '!', {
       fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#d02020', backgroundColor: '#ffffff', padding: { x: 2, y: 0 },
     }).setOrigin(0.5, 1).setDepth(950);
     this.time.delayedCall(650, () => {

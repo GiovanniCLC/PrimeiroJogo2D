@@ -47,6 +47,11 @@ Aparece o aviso "🎮 Controle conectado".
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
+## Visual do mundo (v0.8.0)
+Mapas e personagens no estilo "vila aconchegante": cores quentes, contorno marrom, grama com tufos, casas de madeira e personagens 16x32.
+Caminhos, água, grama alta, floresta, telhados e cercas ligam sozinhos com os vizinhos (bordas automáticas, ADR-0014).
+Toda a arte é original e gerada por código: `npm run art` (em `tools/art/generate.mjs`; com `--preview <pasta>` grava folhas ampliadas para conferir).
+
 ## Editor visual (mapas, NPCs, falas, personagens)
 Com `npm start` rodando, abra **http://localhost:3001/editor.html**: pinte mapas, coloque NPCs/treinadores/placas/portas,
 edite falas e crie personagens trocando cores — com botão **Testar** (abre o jogo no mapa) e **Salvar** (grava os JSON e confere).

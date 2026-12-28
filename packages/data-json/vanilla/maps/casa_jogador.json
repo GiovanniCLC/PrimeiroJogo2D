@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/map.schema.json",
-  "_comment": "Interior da casa do jogador. Mapa inicial do novo jogo (start = ao lado da cama). Saída: tapete 'm' em (5,8) -> vila_aurora, em frente à porta da casa (7,7).",
+  "_comment": "Interior da casa do jogador. Mapa inicial do novo jogo (start = ao lado da cama). Saída: tapete 'm' em (5,8) -> vila_aurora, em frente à porta da casa (6,8).",
   "id": "casa_jogador",
   "name": "Sua Casa",
   "music": "indoor",
@@ -25,8 +25,8 @@
       "x": 5,
       "y": 8,
       "to": "vila_aurora",
-      "tx": 7,
-      "ty": 7,
+      "tx": 6,
+      "ty": 8,
       "facing": "down"
     }
   ],

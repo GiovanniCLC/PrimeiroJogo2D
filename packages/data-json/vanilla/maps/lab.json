@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/map.schema.json",
-  "_comment": "Laboratório do Prof. Cedro (interior). O Prof. entrega 5 Poké Bolas uma vez (role:'item', count:5, flag = id 'prof_cedro'). Saída: tapete (6,9) -> vila_aurora (22,15) (em frente à porta do lab).",
+  "_comment": "Laboratório do Prof. Cedro (interior). O Prof. entrega 5 Poké Bolas uma vez (role:'item', count:5, flag = id 'prof_cedro'). Saída: tapete (6,9) -> vila_aurora (25,15) (em frente à porta do lab).",
   "id": "lab",
   "name": "Lab. do Prof. Cedro",
   "music": "indoor",
@@ -22,7 +22,7 @@
       "x": 6,
       "y": 9,
       "to": "vila_aurora",
-      "tx": 22,
+      "tx": 25,
       "ty": 15,
       "facing": "down"
     }

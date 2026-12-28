@@ -5,7 +5,7 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -13,11 +13,11 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "down_1": {
@@ -25,7 +25,7 @@
     "x": 16,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -33,11 +33,11 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "down_2": {
@@ -45,7 +45,7 @@
     "x": 32,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -53,19 +53,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "up_0": {
    "frame": {
     "x": 0,
-    "y": 16,
+    "y": 32,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -73,19 +73,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "up_1": {
    "frame": {
     "x": 16,
-    "y": 16,
+    "y": 32,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -93,19 +93,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "up_2": {
    "frame": {
     "x": 32,
-    "y": 16,
+    "y": 32,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -113,19 +113,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "left_0": {
    "frame": {
     "x": 0,
-    "y": 32,
+    "y": 64,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -133,19 +133,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "left_1": {
    "frame": {
     "x": 16,
-    "y": 32,
+    "y": 64,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -153,19 +153,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "left_2": {
    "frame": {
     "x": 32,
-    "y": 32,
+    "y": 64,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -173,19 +173,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "right_0": {
    "frame": {
     "x": 0,
-    "y": 48,
+    "y": 96,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -193,19 +193,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "right_1": {
    "frame": {
     "x": 16,
-    "y": 48,
+    "y": 96,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -213,19 +213,19 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   },
   "right_2": {
    "frame": {
     "x": 32,
-    "y": 48,
+    "y": 96,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
@@ -233,21 +233,20 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 16
+    "h": 32
    },
    "sourceSize": {
     "w": 16,
-    "h": 16
+    "h": 32
    }
   }
  },
  "meta": {
-  "app": "tools/art/generate.py",
+  "app": "tools/art/generate.mjs",
   "image": "player.png",
-  "format": "RGBA8888",
   "size": {
    "w": 48,
-   "h": 64
+   "h": 128
   },
   "scale": "1"
  }

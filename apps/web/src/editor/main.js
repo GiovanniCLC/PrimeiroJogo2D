@@ -7,6 +7,7 @@ import { wrapText, pagesToText, pageWarnings } from './text.js';
 import { PREVIEW_KEY } from './keys.js';
 import { CharacterTab } from './chars.js';
 import { AdminTab } from './admin.js';
+import { textureFor } from '@aventura/overworld-2d/autotile.js';
 
 const T = 16;
 const DIRS = ['down', 'up', 'left', 'right'];
@@ -16,6 +17,7 @@ const TILE_PT = {
   '.': 'Chão', '#': 'Árvore', g: 'Grama alta', '~': 'Água', '=': 'Caminho', H: 'Casa', D: 'Porta', F: 'Cerca', f: 'Flores',
   R: 'Telhado', B: 'Parede', S: 'Placa', C: 'Barranco', r: 'Pedra', i: 'Piso interno', w: 'Parede interna', c: 'Balcão',
   m: 'Tapete saída', T: 'Mesa', b: 'Cama', k: 'Estante', p: 'Planta', h: 'Máq. de cura', x: 'Chão caverna', X: 'Parede caverna', q: 'Poeira',
+  u: 'Terra arada', v: 'Plantação', Y: 'Arbusto', P: 'Ponte',
 };
 const MUSIC_PT = { title: 'título', town: 'cidade', route: 'rota', indoor: 'interior', battle: 'batalha', victory: 'vitória', cave: 'caverna' };
 const ROLES = [['talk', 'Conversa'], ['healer', 'Cura os Pokémon'], ['item', 'Dá um item'], ['shop', 'Loja'], ['trainer', 'Treinador (batalha)']];
@@ -102,16 +104,18 @@ async function charArt(c, force) {
 const tileDef = (ch) => S.data.tiles[ch];
 const isSolid = (ch) => !!tileDef(ch)?.solid;
 
-function drawTile(ctx, ch, x, y, size = T) {
+function drawTile(ctx, ch, x, y, size = T, tex = null) {
   const def = tileDef(ch);
-  const f = def && S.tiles.atlas.frames[def.texture]?.frame;
+  const f = def && (S.tiles.atlas.frames[tex]?.frame || S.tiles.atlas.frames[def.texture]?.frame);
   if (f) ctx.drawImage(S.tiles.img, f.x, f.y, f.w, f.h, x, y, size, size);
   else { ctx.fillStyle = '#f0f'; ctx.fillRect(x, y, size, size); }
 }
-function drawChar(ctx, key, facing, x, y, size = T) {
+/** fit=true: cabe inteiro no quadrado (miniaturas); senão, pés na base do tile e o resto sobe (16x32) */
+function drawChar(ctx, key, facing, x, y, size = T, fit = false) {
   const c = S.chars[key];
   const f = c?.frames[`${facing}_0`]?.frame;
-  if (f) ctx.drawImage(c.img, f.x, f.y, f.w, f.h, x, y, size, size);
+  if (f && fit && f.h > f.w) { const w = (size * f.w) / f.h; ctx.drawImage(c.img, f.x, f.y, f.w, f.h, x + (size - w) / 2, y, w, size); } else
+  if (f) { const h = (size * f.h) / f.w; ctx.drawImage(c.img, f.x, f.y, f.w, f.h, x, y + size - h, size, h); }
   else { ctx.fillStyle = '#e44'; ctx.fillRect(x + 3, y + 3, size - 6, size - 6); }
 }
 
@@ -344,7 +348,9 @@ function draw() {
   if (canvas.width !== w * T || canvas.height !== hh * T) { canvas.width = w * T; canvas.height = hh * T; }
   canvas.style.width = `${w * T * S.zoom}px`; canvas.style.height = `${hh * T * S.zoom}px`;
   ctx.imageSmoothingEnabled = false;
-  for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) drawTile(ctx, tileAt(x, y), x * T, y * T);
+  const grid = S.map.rows;
+  const has = (k) => !!S.tiles.atlas.frames[k];
+  for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) drawTile(ctx, tileAt(x, y), x * T, y * T, T, textureFor(grid, x, y, S.data.tiles, has));
   if (drag?.t === 'rect') {
     ctx.fillStyle = 'rgba(240,192,64,.35)';
     ctx.fillRect(Math.min(drag.x0, drag.x1) * T, Math.min(drag.y0, drag.y1) * T, (Math.abs(drag.x1 - drag.x0) + 1) * T, (Math.abs(drag.y1 - drag.y0) + 1) * T);
@@ -402,7 +408,7 @@ function renderPanel() {
 function charPicker(value, onchange) {
   const wrap = h('div', { class: 'row' });
   const prev = h('canvas', { width: T, height: T, style: 'width:48px;height:48px;image-rendering:pixelated;background:#0e0e1c;border-radius:6px' });
-  const paint = (k) => { const c = prev.getContext('2d'); c.clearRect(0, 0, T, T); drawChar(c, k, 'down', 0, 0); };
+  const paint = (k) => { const c = prev.getContext('2d'); c.clearRect(0, 0, T, T); drawChar(c, k, 'down', 0, 0, T, true); };
   paint(value);
   wrap.append(prev, select(S.data.characters.map((c) => [c.key, `${c.key}${c.custom ? ' (criado)' : ''}`]), value, (k) => { paint(k); onchange(k); }));
   return wrap;

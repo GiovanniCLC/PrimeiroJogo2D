@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/map.schema.json",
-  "_comment": "Casa do vizinho (interior). Saída: tapete (5,7) -> porta da casa em vila_aurora (24,6).",
+  "_comment": "Casa do vizinho (interior). Saída: tapete (5,7) -> em frente à porta da casa em vila_aurora (26,8).",
   "id": "casa_vizinha",
   "name": "Casa do Tobias",
   "music": "indoor",
@@ -20,8 +20,8 @@
       "x": 5,
       "y": 7,
       "to": "vila_aurora",
-      "tx": 24,
-      "ty": 7,
+      "tx": 26,
+      "ty": 8,
       "facing": "down"
     }
   ],

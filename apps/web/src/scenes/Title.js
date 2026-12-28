@@ -122,7 +122,7 @@ class Intro {
   makeProf(x, y) {
     const { scene } = this;
     if (scene.textures.exists('npc_oldman')) {
-      try { const im = scene.add.image(x, y, 'npc_oldman', 'down_0').setScale(5); this.root.add(im); return im; } catch { /* usa desenho */ }
+      try { const im = scene.add.image(x, y, 'npc_oldman', 'down_0'); im.setScale(Math.max(1, Math.floor(80 / (im.height || 16)))); this.root.add(im); return im; } catch { /* usa desenho */ }
     }
     const g = scene.add.graphics(); this.root.add(g);
     g.fillStyle(0x000000, 0.2).fillEllipse(x, y + 34, 44, 10);

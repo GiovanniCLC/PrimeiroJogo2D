@@ -114,8 +114,17 @@ export function checkCharacterPng(b64) {
   if (buf.length < 33 || buf.length > 64 * 1024) throw fail(400, 'PNG vazio ou grande demais');
   if (buf.readUInt32BE(0) !== 0x89504e47 || buf.toString('ascii', 12, 16) !== 'IHDR') throw fail(400, 'não é um PNG');
   const w = buf.readUInt32BE(16); const h = buf.readUInt32BE(20);
-  if (w !== 48 || h !== 64) throw fail(400, `o personagem precisa ter 48x64 px (veio ${w}x${h})`);
+  if (w !== 48 || (h !== 64 && h !== 128)) throw fail(400, `o personagem precisa ter 48x128 px (16x32 por quadro) ou 48x64 (16x16) (veio ${w}x${h})`);
   return buf;
+}
+
+/** quadros de uma folha 3 colunas (parado, passo 1, passo 2) x 4 linhas (baixo, cima, esquerda, direita) */
+export function characterFrames(fh = 32) {
+  const frames = {};
+  ['down', 'up', 'left', 'right'].forEach((d, row) => [0, 1, 2].forEach((col) => {
+    frames[`${d}_${col}`] = { frame: { x: col * 16, y: row * fh, w: 16, h: fh }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: 16, h: fh }, sourceSize: { w: 16, h: fh } };
+  }));
+  return { frames };
 }
 
 export function saveCharacter({ id, base, png }) {
@@ -126,8 +135,8 @@ export function saveCharacter({ id, base, png }) {
   const existing = manifest.atlases.find((a) => a.key === id);
   if (existing && !existing.custom) throw fail(400, `${id} é um personagem do jogo; escolha outro nome`);
   const buf = checkCharacterPng(png);
-  const frames = readJson(path.join(ASSETS, baseEntry.json));
-  frames.meta = { ...frames.meta, app: 'editor', image: `${id}.png` };
+  const frames = characterFrames(buf.readUInt32BE(20) / 4);
+  frames.meta = { app: 'editor', image: `${id}.png`, base };
   fs.writeFileSync(P.charPng(id), buf);
   writeJson(P.charJson(id), frames);
   if (!existing) {

@@ -101,8 +101,8 @@ export default class Boot extends Phaser.Scene {
       if (this.textures.exists(name)) continue;
       const f = tex.get(`${d}_0`);
       const c = document.createElement('canvas');
-      c.width = c.height = TILE;
-      c.getContext('2d').drawImage(src, f.cutX, f.cutY, TILE, TILE, 0, 0, TILE, TILE);
+      c.width = f.cutWidth; c.height = f.cutHeight; // 16x16 antigo ou 16x32
+      c.getContext('2d').drawImage(src, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
       this.textures.addCanvas(name, c);
     }
   }

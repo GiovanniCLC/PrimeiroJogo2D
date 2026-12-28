@@ -31,6 +31,11 @@
             },
             "warp": {
               "type": "boolean"
+            },
+            "autotile": {
+              "type": "string",
+              "minLength": 1,
+              "description": "grupo de borda automática: vizinhos do mesmo grupo se ligam (textura_n<máscara>, N1 E2 S4 W8)"
             }
           }
         }

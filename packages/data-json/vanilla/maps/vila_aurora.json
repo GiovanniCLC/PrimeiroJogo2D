@@ -1,35 +1,37 @@
 {
   "$schema": "../../schemas/map.schema.json",
-  "_comment": "Vila Aurora (cidade inicial 32x24). Saída ao norte (2 tiles) -> rota1. Saída leste: bloqueada por cerca (obras) — sem destino. Portas: casa do jogador (7,6), casa vizinha (24,6), Centro de Cura (8,14), Laboratório (22,14).",
+  "_comment": "Vila Aurora (cidade inicial 34x26, estilo vila de fazenda). Saída ao norte (15..16,0) -> rota1. Rio de oeste a leste com ponte no caminho; horta e plantação cercadas. Estrada do leste (sul, depois da ponte) fechada por cerca (obras). Portas: casa do jogador (6,7), casa vizinha (26,7), Centro de Cura (6,14), Laboratório (25,14).",
   "id": "vila_aurora",
   "name": "Vila Aurora",
   "music": "town",
   "encounters": null,
   "rows": [
-    "###############==###############",
-    "###############==###############",
-    "####...###.##.S==#####.#..#...##",
-    "###.##..##.fff.==.fff...#..#.###",
-    "###..RRRRR.....==#..#.RRRRR..###",
-    "###.#RRRRR.....==.....RRRRR.####",
-    "####.HHDHH.....==.....HHDHH..###",
-    "##..F..=.S.....==.......=..F..##",
-    "##..FFF==================FFF..##",
-    "##.fff.........==.........fff###",
-    "##...........ff==ff.........####",
-    "##.#.........ff==ffRRRRRRR...###",
-    "####.RRRRRRR.ff==ffRRRRRRR.#..##",
-    "####.RRRRRRR.ff==ffRRRRRRR.#.###",
-    "##.##BBBDBBB...==..BBBDBBB..#.##",
-    "####....=.S....==...S.=.....#.##",
-    "##..ffff===============......###",
-    "###.ffff....ff..........ffffS###",
-    "###...........~~~~......ffff==F#",
-    "##.#......r#~~~~~~~~..#.....==F#",
-    "###.####....~~~~~~~~.r..###.#.##",
-    "##..#.##.r.#~~~~~~~~.#..########",
-    "################################",
-    "################################"
+    "###############==#################",
+    "###############==#################",
+    "####......##..S==...##.......#####",
+    "###.RRRRR....r.==.ff....RRRRR.####",
+    "##.fRRRRR.FFFFF==.....Y.RRRRR..###",
+    "##..RRRRR.FvvvF==..Y....RRRRR...##",
+    "##..BHBHB.FuvuF==.......BHBHBff.##",
+    "##..HBDBH.FFFFF==.f...ffHBDBH...##",
+    "##....=.Sff....==.........=.....##",
+    "##...=======================....##",
+    "###............==..............###",
+    "###RRRRRRR..fff==.fffRRRRRRRRR.###",
+    "###RRRRRRR..fY.==..YfRRRRRRRRR.###",
+    "##.BHBHBHB..f..==...fBHBHBHBHB..##",
+    "##.HBBDBBH.....==....HBHBDBHBHY.##",
+    "##.Y..=..Sf....==...ff..S=......##",
+    "###..=======================...###",
+    "###....~~~~~~..PP............r.###",
+    "###~~~~~~~~~~~~PP~~~~~~~~~~~~~~###",
+    "##~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~##",
+    "##..FFFFFFFF...==....~~~~~~..F..##",
+    "##..FvvvvvvFY..==============F..##",
+    "###.FuuuuuuF......ff...Y..r.SF.###",
+    "#####........##....##........#####",
+    "##################################",
+    "##################################"
   ],
   "warps": [
     {
@@ -49,23 +51,23 @@
       "facing": "up"
     },
     {
-      "x": 7,
-      "y": 6,
+      "x": 6,
+      "y": 7,
       "to": "casa_jogador",
       "tx": 5,
       "ty": 7,
       "facing": "up"
     },
     {
-      "x": 24,
-      "y": 6,
+      "x": 26,
+      "y": 7,
       "to": "casa_vizinha",
       "tx": 5,
       "ty": 6,
       "facing": "up"
     },
     {
-      "x": 8,
+      "x": 6,
       "y": 14,
       "to": "centro_cura",
       "tx": 4,
@@ -73,7 +75,7 @@
       "facing": "up"
     },
     {
-      "x": 22,
+      "x": 25,
       "y": 14,
       "to": "lab",
       "tx": 6,
@@ -85,28 +87,28 @@
     {
       "id": "vila_menino",
       "x": 12,
-      "y": 8,
+      "y": 10,
       "sprite": "npc_boy",
       "facing": "down"
     },
     {
       "id": "vila_menina",
-      "x": 11,
-      "y": 18,
+      "x": 5,
+      "y": 17,
       "sprite": "npc_girl",
-      "facing": "right"
+      "facing": "down"
     },
     {
       "id": "vila_vovo",
-      "x": 17,
-      "y": 12,
+      "x": 18,
+      "y": 13,
       "sprite": "npc_oldman",
       "facing": "left"
     },
     {
       "id": "vila_crianca",
       "x": 27,
-      "y": 19,
+      "y": 20,
       "sprite": "npc_boy",
       "facing": "right"
     }
@@ -117,20 +119,20 @@
       "y": 2
     },
     {
-      "x": 9,
-      "y": 7
+      "x": 8,
+      "y": 8
     },
     {
-      "x": 20,
+      "x": 24,
       "y": 15
     },
     {
-      "x": 10,
+      "x": 9,
       "y": 15
     },
     {
       "x": 28,
-      "y": 17
+      "y": 22
     }
   ]
 }

@@ -360,7 +360,8 @@ export default class Battle extends Phaser.Scene {
     const tex = side === 'p2' ? 'npc_trainer' : 'player';
     const frame = side === 'p2' ? 'down_0' : 'up_0';
     if (!this.textures.exists(tex) || !this.textures.get(tex).has(frame)) return null;
-    const s = this.add.image(POS[side].x, POS[side].y, tex, frame).setOrigin(0.5, 1).setScale(4).setDepth(4);
+    const s = this.add.image(POS[side].x, POS[side].y, tex, frame).setOrigin(0.5, 1).setDepth(4);
+    s.setScale(Math.max(1, Math.round(64 / (s.height || 16)))); // ~64px de altura: 16x16 => 4x, 16x32 => 2x
     s.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.trainerSprites[side] = s;
     return s;

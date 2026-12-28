@@ -7,32 +7,39 @@
     },
     "#": {
       "texture": "tile_tree",
-      "solid": true
+      "solid": true,
+      "autotile": "tree"
     },
     "g": {
       "texture": "tile_tall",
       "solid": false,
-      "encounter": true
+      "encounter": true,
+      "autotile": "tall"
     },
     "~": {
       "texture": "tile_water",
-      "solid": true
+      "solid": true,
+      "autotile": "water"
     },
     "=": {
       "texture": "tile_path",
-      "solid": false
+      "solid": false,
+      "autotile": "path"
     },
     "H": {
       "texture": "tile_house",
-      "solid": true
+      "solid": true,
+      "autotile": "wall"
     },
     "D": {
       "texture": "tile_door",
-      "solid": false
+      "solid": false,
+      "autotile": "wall"
     },
     "F": {
       "texture": "tile_fence",
-      "solid": true
+      "solid": true,
+      "autotile": "fence"
     },
     "f": {
       "texture": "tile_flowers",
@@ -40,11 +47,13 @@
     },
     "R": {
       "texture": "tile_roof",
-      "solid": true
+      "solid": true,
+      "autotile": "roof"
     },
     "B": {
       "texture": "tile_wall",
-      "solid": true
+      "solid": true,
+      "autotile": "wall"
     },
     "S": {
       "texture": "tile_sign",
@@ -52,7 +61,8 @@
     },
     "C": {
       "texture": "tile_cliff",
-      "solid": true
+      "solid": true,
+      "autotile": "cliff"
     },
     "r": {
       "texture": "tile_rock",
@@ -64,7 +74,8 @@
     },
     "w": {
       "texture": "tile_indoor_wall",
-      "solid": true
+      "solid": true,
+      "autotile": "indoor_wall"
     },
     "c": {
       "texture": "tile_counter",
@@ -100,12 +111,30 @@
     },
     "X": {
       "texture": "tile_cave_wall",
-      "solid": true
+      "solid": true,
+      "autotile": "cave_wall"
     },
     "q": {
       "texture": "tile_cave_dust",
       "solid": false,
       "encounter": true
+    },
+    "u": {
+      "texture": "tile_soil",
+      "solid": false
+    },
+    "v": {
+      "texture": "tile_crops",
+      "solid": true
+    },
+    "Y": {
+      "texture": "tile_bush",
+      "solid": true
+    },
+    "P": {
+      "texture": "tile_bridge",
+      "solid": false,
+      "autotile": "water"
     }
   }
 }
