@@ -107,8 +107,13 @@ const isSolid = (ch) => !!tileDef(ch)?.solid;
 function drawTile(ctx, ch, x, y, size = T, tex = null) {
   const def = tileDef(ch);
   const f = def && (S.tiles.atlas.frames[tex]?.frame || S.tiles.atlas.frames[def.texture]?.frame);
+  const o = !f && def && S.tiles.objImg && (S.tiles.objAtlas.frames[tex]?.frame || S.tiles.objAtlas.frames[def.texture]?.frame);
   if (f) ctx.drawImage(S.tiles.img, f.x, f.y, f.w, f.h, x, y, size, size);
-  else { ctx.fillStyle = '#f0f'; ctx.fillRect(x, y, size, size); }
+  else if (o) { // objeto alto (árvore): chão embaixo e o objeto inteiro reduzido ao quadrado
+    const g = def.under && S.tiles.atlas.frames[def.under]?.frame;
+    if (g) ctx.drawImage(S.tiles.img, g.x, g.y, g.w, g.h, x, y, size, size);
+    ctx.drawImage(S.tiles.objImg, o.x, o.y, o.w, o.h, x, y, size, size);
+  } else { ctx.fillStyle = '#f0f'; ctx.fillRect(x, y, size, size); }
 }
 /** fit=true: cabe inteiro no quadrado (miniaturas); senão, pés na base do tile e o resto sobe (16x32) */
 function drawChar(ctx, key, facing, x, y, size = T, fit = false) {
@@ -804,7 +809,9 @@ async function boot() {
   say('carregando...');
   try {
     const [img, atlas] = await Promise.all([loadImg('assets/tiles.png'), fetch('assets/tiles.json').then((r) => r.json())]);
-    S.tiles = { img, atlas };
+    // objetos altos (árvores 32x32, ADR-0016) ficam num atlas próprio; sem ele o editor continua funcionando
+    const objs = await Promise.all([loadImg('assets/objects.png'), fetch('assets/objects.json').then((r) => r.json())]).catch(() => [null, { frames: {} }]);
+    S.tiles = { img, atlas, objImg: objs[0], objAtlas: objs[1] };
     await loadData();
   } catch (e) {
     root.replaceChildren(h('div', { class: 'card', style: 'margin:40px auto' }, h('h3', { class: 'bad' }, 'Não consegui abrir o editor'),

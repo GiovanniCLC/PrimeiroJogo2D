@@ -1,7 +1,9 @@
-// Resolução de RENDER independente da resolução LÓGICA (240x160). ADR-0002.
+// Resolução de RENDER independente da resolução LÓGICA (480x270, ADR-0016). ADR-0002.
 //
 // Como funciona:
-//   - o canvas do Phaser passa a ter 240k x 160k pixels (k = 1..8, ou "auto");
+//   - o canvas do Phaser passa a ter 480k x 270k pixels (k = 1..4, ou "auto"), sempre escala inteira;
+//   - cenas "largas" (static layout = 'wide', ex.: Overworld) usam a tela inteira; as outras (título, batalha, menus,
+//     ainda desenhadas em 240x160) ganham uma câmera-JANELA no centro (UI_WINDOW) com o mesmo zoom k: mesmo pixel, sem esticar;
 //   - toda câmera recebe zoom k com ORIGEM (0,0). Com a origem no canto, a matriz da câmera vira
 //     uma escala pura S(k): um objeto em (x,y) lógico cai em (k*x, k*y) no canvas. Por isso objetos
 //     com setScrollFactor(0) (diálogo, banner de mapa, menus) e cenas sem follow continuam no lugar;
@@ -13,7 +15,7 @@
 //   - Sprites/tiles continuam pixel art (pixelArt:true => filtro NEAREST); gráficos vetoriais
 //     (molduras, barras de HP) ficam nítidos porque são desenhados já na escala do canvas.
 import Phaser from 'phaser';
-import { GBA_W, GBA_H } from '@aventura/core/constants.js';
+import { SCREEN_W, SCREEN_H, UI_WINDOW } from '@aventura/core/constants.js';
 import { MIN_SCALE, MAX_SCALE, clamp, resolveScale, setupCamera } from './logical-camera.js';
 
 export { MIN_SCALE, MAX_SCALE, resolveScale, setupCamera };
@@ -44,11 +46,20 @@ function walkTexts(list, k) {
   }
 }
 
+const isWide = (scene) => scene?.constructor?.layout === 'wide';
+/** câmera principal de cena antiga = janela 240x160 no centro; demais câmeras na tela toda */
+function placeCamera(scene, cam, k) {
+  if (cam === scene.cameras.main && !isWide(scene)) {
+    const w = UI_WINDOW;
+    if (cam.x !== w.x * k || cam.y !== w.y * k || cam.width !== w.w * k || cam.height !== w.h * k) cam.setViewport(w.x * k, w.y * k, w.w * k, w.h * k);
+  } else if (cam.x === 0 && cam.y === 0 && (cam.width !== SCREEN_W * k || cam.height !== SCREEN_H * k)) cam.setSize(SCREEN_W * k, SCREEN_H * k);
+}
+
 /** Aplica k a uma cena já criada (câmeras + textos existentes). */
 export function applyToScene(scene, k = current) {
   const cams = scene?.cameras?.cameras;
   if (!cams) return;
-  for (const cam of cams) setupCamera(cam, k);
+  for (const cam of cams) { placeCamera(scene, cam, k); setupCamera(cam, k); }
   if (scene.children?.list) walkTexts(scene.children.list, k);
 }
 
@@ -57,16 +68,11 @@ export function applyRenderScale(game, k) {
   k = clamp(Math.round(k) || 1, MIN_SCALE, MAX_SCALE);
   const changed = k !== current;
   current = k;
-  if (game.scale.width !== GBA_W * k || game.scale.height !== GBA_H * k) {
-    game.scale.setGameSize(GBA_W * k, GBA_H * k);
+  if (game.scale.width !== SCREEN_W * k || game.scale.height !== SCREEN_H * k) {
+    game.scale.setGameSize(SCREEN_W * k, SCREEN_H * k);
   }
   for (const scene of game.scene.scenes) {
-    if (scene.sys.settings.status >= Phaser.Scenes.CREATING && scene.sys.settings.status < Phaser.Scenes.SHUTDOWN) {
-      for (const cam of scene.cameras.cameras) {
-        if (cam.x === 0 && cam.y === 0) cam.setSize(GBA_W * k, GBA_H * k);
-      }
-      applyToScene(scene, k);
-    }
+    if (scene.sys.settings.status >= Phaser.Scenes.CREATING && scene.sys.settings.status < Phaser.Scenes.SHUTDOWN) applyToScene(scene, k);
   }
   if (changed) game.events.emit('renderscale', k);
   return k;
@@ -86,6 +92,7 @@ export function installRenderScale(game, k) {
       const st = scene.sys.settings.status;
       if (st < Phaser.Scenes.LOADING || st >= Phaser.Scenes.SHUTDOWN) continue;
       for (const cam of scene.cameras.cameras) {
+        placeCamera(scene, cam, current);
         if (!cam.__logicalCamera || cam.zoomX !== current || cam.zoomY !== current) setupCamera(cam, current);
       }
     }
@@ -95,4 +102,4 @@ export function installRenderScale(game, k) {
 }
 
 /** Tamanho físico em que um k cabe: útil para o rótulo "AUTO (3x)" nas opções. */
-export const describeScale = (k) => `${GBA_W * k}x${GBA_H * k}`;
+export const describeScale = (k) => `${SCREEN_W * k}x${SCREEN_H * k}`;

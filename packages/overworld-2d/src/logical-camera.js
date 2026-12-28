@@ -1,20 +1,20 @@
 // Parte PURA da resolução de render (sem Phaser): cálculo do fator k e câmera lógica.
 // Testada em tests/unit/render-scale.test.js. Explicação completa: render-scale.js e ADR-0002.
-import { GBA_W, GBA_H } from '@aventura/core/constants.js';
+import { SCREEN_W, SCREEN_H } from '@aventura/core/constants.js';
 
 export const MIN_SCALE = 1;
-export const MAX_SCALE = 8; // 8x = 1920x1280 (1920 de largura)
+export const MAX_SCALE = 4; // 4x = 1920x1080
 
 export const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 /**
  * Converte a configuração ('auto' | 1..8) no fator k.
- * Auto = pixels físicos disponíveis para a tela do jogo (tamanho CSS x devicePixelRatio) / 240x160,
+ * Auto = pixels físicos disponíveis para a tela do jogo (tamanho CSS x devicePixelRatio) / 480x270,
  * arredondado para baixo (o layout de desktop já usa escala inteira em pixels físicos => 1:1).
  */
-export function resolveScale(setting, { width = GBA_W, height = GBA_H, dpr = 1 } = {}) {
+export function resolveScale(setting, { width = SCREEN_W, height = SCREEN_H, dpr = 1 } = {}) {
   if (setting !== 'auto' && Number.isFinite(Number(setting))) return clamp(Math.round(Number(setting)), MIN_SCALE, MAX_SCALE);
-  const fit = Math.min(width / GBA_W, height / GBA_H) * (dpr || 1);
+  const fit = Math.min(width / SCREEN_W, height / SCREEN_H) * (dpr || 1);
   return clamp(Math.floor(fit + 0.01), MIN_SCALE, MAX_SCALE);
 }
 
@@ -28,7 +28,7 @@ export function setupCamera(cam, k) {
   cam.preRender = function preRenderLogical() {
     const zx = this.zoomX || 1;
     const zy = this.zoomY || 1;
-    const vw = this.width / zx; // largura visível em unidades lógicas (240 quando o canvas é 240k)
+    const vw = this.width / zx; // largura visível em unidades lógicas (480 na tela cheia, 240 na janela das cenas antigas)
     const vh = this.height / zy;
     let sx = this.scrollX;
     let sy = this.scrollY;
@@ -44,9 +44,9 @@ export function setupCamera(cam, k) {
       sx = clamp(sx, b.x, Math.max(b.x, b.x + b.width - vw));
       sy = clamp(sy, b.y, Math.max(b.y, b.y + b.height - vh));
     }
-    if (this.roundPixels) { // encaixa no pixel FÍSICO (1/k lógico): rolagem suave sem "tremer"
-      sx = Math.floor(sx * zx) / zx;
-      sy = Math.floor(sy * zy) / zy;
+    if (this.roundPixels) { // pixel-perfect: a câmera só para em pixel LÓGICO inteiro (o grid da arte), nunca no meio
+      sx = Math.round(sx);
+      sy = Math.round(sy);
     }
     this.scrollX = sx;
     this.scrollY = sy;

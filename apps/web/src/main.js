@@ -1,6 +1,6 @@
 // App web: liga plataforma (input/áudio/DOM) aos pacotes headless e aos renderers.
 import Phaser from 'phaser';
-import { GBA_W, GBA_H } from '@aventura/core/constants.js';
+import { SCREEN_W, SCREEN_H } from '@aventura/core/constants.js';
 import { registerServices } from '@aventura/core/services.js';
 import { state } from '@aventura/core/state/index.js';
 import { engine } from '@aventura/core/engine/index.js';
@@ -60,8 +60,8 @@ const k0 = wantedScale();
 game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'screen',
-  width: GBA_W * k0,
-  height: GBA_H * k0,
+  width: SCREEN_W * k0,
+  height: SCREEN_H * k0,
   backgroundColor: '#000000',
   pixelArt: true,
   roundPixels: true,

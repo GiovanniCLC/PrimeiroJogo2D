@@ -244,10 +244,10 @@ async function verticalSlice() {
   for (let i = 0; i < 3; i++) { await tapBtn(page, 'down'); await sleep(120); }
   await tapBtn(page, 'right'); await sleep(500);
   const one = await ev(() => ({ w: game.canvas.width, s: __state.settings.renderScale }));
-  log(one.s === 1 && one.w === 240, `[${label}] RESOLUÇÃO 1x → canvas 240px (${JSON.stringify(one)})`);
+  log(one.s === 1 && one.w === 480, `[${label}] RESOLUÇÃO 1x → canvas 480px (tela 16:9, ADR-0016) (${JSON.stringify(one)})`);
   await tapBtn(page, 'left'); await sleep(500);
   const auto = await ev(() => ({ w: game.canvas.width, s: __state.settings.renderScale, k: __renderScale.get() }));
-  log(auto.s === 'auto' && auto.w === 240 * auto.k, `[${label}] RESOLUÇÃO AUTO → ${auto.k}x`);
+  log(auto.s === 'auto' && auto.w === 480 * auto.k, `[${label}] RESOLUÇÃO AUTO → ${auto.k}x`);
   await tapBtn(page, 'b'); await sleep(300); await tapBtn(page, 'b'); await sleep(500);
   log(await active('Overworld') && !(await active('Menu')), `[${label}] menu fecha e volta ao mundo`);
 

@@ -103,11 +103,11 @@ function parseCondition(cond) {
 }
 
 // seedMode: 'random' | 'fixed' e seed (1..99999999): como o NOVO JOGO sorteia a run (ADR-0010)
-// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..8 (240x160 .. 1920x1280) (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009) · spriteStyle: visual dos Pokémon (sprite-styles.js)
-export const RENDER_SCALES = ['auto', 1, 2, 3, 4, 5, 6, 7, 8];
+// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..4 (480x270 .. 1920x1080) (ADR-0002/0016) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009) · spriteStyle: visual dos Pokémon (sprite-styles.js)
+export const RENDER_SCALES = ['auto', 1, 2, 3, 4];
 const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true, spriteStyle: DEFAULT_SPRITE_STYLE, seedMode: 'random', seed: DEFAULT_TEST_SEED };
 const settingsListeners = new Set();
-const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes(Number(v)) ? Number(v) : 'auto');
+const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes(Number(v)) ? Number(v) : Number(v) > 4 ? 4 : 'auto'); // 5..8 antigos (240x160) => 4 = 1920x1080
 
 function rngState(r) { return r.state >>> 0; }
 

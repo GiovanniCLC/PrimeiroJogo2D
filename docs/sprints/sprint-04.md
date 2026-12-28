@@ -25,6 +25,7 @@ Branch: `sprint-01-refatoracao` · Versão: 0.5.0 · Data: 2026-12-27
 | US-025 | Mapa e personagens no estilo "vila aconchegante" (bordas automáticas, 16x32, Vila Aurora nova) (v0.8.0) | `tests/scrum/sprint-04/US-025-BDD.md` |
 | US-026 | Velocidade do jogo pela barra do RetroHub (1x/2x/4x/8x/16x) (v0.8.1) | `tests/scrum/sprint-04/US-026-BDD.md` |
 | US-027 | Gráficos com o dobro de detalhe: tiles 32x32 e personagens 32x64, mesma jogabilidade (v0.8.2) | `tests/scrum/sprint-04/US-027-BDD.md` |
+| US-028 | Direção de arte: tela 480x270 pixel-perfect, 16x16/16x32, Y-sorting, sombras, luz do dia, arte externa com fallback (v0.8.3) | `tests/scrum/sprint-04/US-028-BDD.md` |
 
 ## Onde fica cada coisa
 - `packages/core/src/run/seed.js` · `apps/web/src/ui/menus/seed.js` (Título > SEED)

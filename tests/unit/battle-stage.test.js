@@ -55,10 +55,9 @@ test('TC-S01-073 manifesto de modelos do app é válido (Sprint 1: vazio => tudo
 });
 
 test('TC-S04-076 palco 3D usa a resolução de render do canvas (não o zoom da câmera, que no create() ainda é 1)', () => {
-  assert.equal(render3DQuality({ scale: { width: 240 } }), 1);
-  assert.equal(render3DQuality({ scale: { width: 720 } }), 3);
-  assert.equal(render3DQuality({ scale: { width: 1440 } }), 6);
-  assert.equal(render3DQuality({ scale: { width: 1920 } }), 8); // 1920x1280
-  assert.equal(render3DQuality({ scale: { width: 2400 } }), 8); // teto
+  assert.equal(render3DQuality({ scale: { width: 480 } }), 1);
+  assert.equal(render3DQuality({ scale: { width: 1440 } }), 3);
+  assert.equal(render3DQuality({ scale: { width: 1920 } }), 4); // 1920x1080
+  assert.equal(render3DQuality({ scale: { width: 3840 } }), 4); // teto
   assert.equal(render3DQuality(null), 1);
 });

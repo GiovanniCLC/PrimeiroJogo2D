@@ -145,6 +145,6 @@ export function detectWebGL(doc = globalThis.document) {
  * Lê o tamanho do canvas, não o zoom da câmera: no create() da cena a câmera ainda tem zoom 1
  * (vira lógica só no primeiro PRE_RENDER) e o palco nascia com 240x160 pixels.
  */
-export function render3DQuality(game, logicalWidth = 240) {
-  return Math.max(1, Math.min(8, Math.round((game?.scale?.width || logicalWidth) / logicalWidth) || 1));
+export function render3DQuality(game, logicalWidth = 480) {
+  return Math.max(1, Math.min(4, Math.round((game?.scale?.width || logicalWidth) / logicalWidth) || 1));
 }

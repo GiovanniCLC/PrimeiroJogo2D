@@ -31,25 +31,31 @@ test('TC-S04-091 textura escolhida: borda -> variação por posição -> base', 
   assert.equal(textureFor(['.'], 0, 0, tiles, has), textureFor(['.'], 0, 0, tiles, has), 'determinístico');
 });
 
-test('TC-S04-092 arte gerada cobre todos os tiles (16 bordas por grupo), tiles 32x32 e personagens 32x64 (ADR-0015)', () => {
-  const { tiles: frames, chars } = build();
+test('TC-S04-092 arte gerada cobre todos os tiles (16 bordas por grupo), tiles 16x16, objetos altos e personagens 16x32 (ADR-0016)', () => {
+  const { tiles, objs, chars } = build();
+  const frames = { ...tiles, ...objs };
   const missing = [];
   for (const def of Object.values(TILES)) {
     if (!frames[def.texture]) missing.push(def.texture);
+    for (const k of ['under', 'over']) if (def[k] && !frames[def[k]]) missing.push(def[k]);
     const has16 = Object.keys(frames).some((k) => k.startsWith(`${def.texture}_n`));
     if (def.autotile && has16) for (let m = 0; m < 16; m++) if (!frames[`${def.texture}_n${m}`]) missing.push(`${def.texture}_n${m}`);
   }
   assert.deepEqual(missing, []);
   for (const k of ['tile_water', 'tile_tall', 'tile_flowers']) assert.ok(frames[`${k}_1`], `${k} animado`);
   assert.ok(frames.tile_water_n5_1, 'borda animada também');
-  for (const [name, p] of Object.entries(frames)) assert.ok(p.w === 32 && p.h === 32, `${name} é 32x32`);
+  for (const [name, p] of Object.entries(tiles)) assert.ok(p.w === 16 && p.h === 16, `${name} é 16x16`);
+  for (const [name, p] of Object.entries(objs)) assert.ok(p.w % 16 === 0 && p.h % 16 === 0, `${name} cabe na grade de 16`);
+  assert.ok(frames.tile_tree_v3 && objs.tile_tree.h === 32, 'árvore é objeto alto (32 px) com variações');
   for (const c of chars) {
-    assert.equal(c.sheet.w, 96); assert.equal(c.sheet.h, 256);
-    assert.deepEqual(c.json.frames.right_2.frame, { x: 64, y: 192, w: 32, h: 64 });
+    assert.equal(c.sheet.w, 48); assert.equal(c.sheet.h, 128);
+    assert.deepEqual(c.json.frames.right_2.frame, { x: 32, y: 96, w: 16, h: 32 });
   }
   // o que está no disco é o que o gerador produz (ninguém esqueceu de rodar npm run art)
   const atlas = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/web/public/assets/tiles.json'), 'utf8'));
-  assert.deepEqual(Object.keys(atlas.frames).sort(), Object.keys(frames).sort());
+  assert.deepEqual(Object.keys(atlas.frames).sort(), Object.keys(tiles).sort());
+  const objAtlas = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/web/public/assets/objects.json'), 'utf8'));
+  assert.deepEqual(Object.keys(objAtlas.frames).sort(), Object.keys(objs).sort());
   for (const c of chars) assert.ok(fs.readFileSync(path.join(ROOT, 'apps/web/public/assets/characters', `${c.spec.key}.png`)).equals(c.sheet.png()), `${c.spec.key}.png atualizado`);
 });
 

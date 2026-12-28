@@ -49,7 +49,8 @@ Variáveis: `{nome}` (jogador), `{especie}`, `{tipo}` e `{item}`.
 
 Ele já aparece na lista **Aparência** dos NPCs.
 
-Quem desenha pode **importar um PNG** de 96x256: 3 passos × 4 direções (baixo, cima, esquerda, direita), quadros de 32x64 (o tamanho dos personagens do jogo desde a v0.8.2). Os formatos 48x128 (16x32) e 48x64 (16x16) também funcionam.
+Quem desenha pode **importar um PNG** de 48x128: 3 passos × 4 direções (baixo, cima, esquerda, direita), quadros de 16x32 (o tamanho dos personagens do jogo desde a v0.8.3, ADR-0016). Os formatos 96x256 (32x64) e 48x64 (16x16) também funcionam.
+Para trocar QUALQUER arte (tiles, árvores, personagens) por PNGs do Aseprite/LibreSprite/itch.io sem o editor, veja `apps/web/public/assets/custom/LEIA-ME.md`.
 
 Os caminhos, a água, a grama alta, a floresta, os telhados, as paredes e as cercas **ligam sozinhos** com os vizinhos (bordas automáticas, ADR-0014): é só pintar o tile. Tiles novos para decorar: Terra arada, Plantação, Arbusto, Ponte (a ponte vai por cima da água e põe corrimão só nas bordas de fora) e Pedra caverna.
 

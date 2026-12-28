@@ -1,17 +1,19 @@
 // DialogBox estilo GBA — dono: Overworld. API do contrato: say(), choice(), active, update().
-import { GBA_W } from '@aventura/core/constants.js';
+import { GBA_W, SCREEN_W, SCREEN_H } from '@aventura/core/constants.js';
 import { input, audio } from '@aventura/core/services.js';
 import { state } from '@aventura/core/state/index.js';
 
+// caixa de 240 de largura no rodapé da tela 16:9, centralizada (ADR-0016; a interface 16:9 completa vem depois)
 const W = GBA_W;
-const BOX_Y = 112;
+const OX = (SCREEN_W - GBA_W) / 2;
+const BOX_Y = SCREEN_H - 48 - 4;
 const BOX_H = 48;
-const TEXT_X = 13;
-const TEXT_Y = 121;
+const TEXT_X = OX + 13;
+const TEXT_Y = BOX_Y + 9;
 const WRAP_PX = 212;
 const LINES_PER_PAGE = 2;
 const CPS_BY_SPEED = [22, 42, 90]; // caracteres por segundo (Opções: lenta, média, rápida)
-const DEPTH = 1000;
+const DEPTH = 10000; // acima da luz do dia (8000) e do banner do mapa (9000)
 const FONT = { fontFamily: 'monospace', fontSize: '8px', color: '#303030', lineSpacing: 6 };
 
 export class DialogBox {
@@ -33,16 +35,16 @@ export class DialogBox {
     const s = this.scene;
     const g = s.add.graphics().setScrollFactor(0).setDepth(DEPTH);
     // moldura da caixa
-    g.fillStyle(0x384868).fillRect(1, BOX_Y + 1, W - 2, BOX_H - 2);
-    g.fillStyle(0xf8f8f8).fillRect(3, BOX_Y + 3, W - 6, BOX_H - 6);
-    g.lineStyle(1, 0xa0a8c8).strokeRect(4.5, BOX_Y + 4.5, W - 9, BOX_H - 9);
+    g.fillStyle(0x384868).fillRect(OX + 1, BOX_Y + 1, W - 2, BOX_H - 2);
+    g.fillStyle(0xf8f8f8).fillRect(OX + 3, BOX_Y + 3, W - 6, BOX_H - 6);
+    g.lineStyle(1, 0xa0a8c8).strokeRect(OX + 4.5, BOX_Y + 4.5, W - 9, BOX_H - 9);
     this.frame = g;
     this.text = s.add.text(TEXT_X, TEXT_Y, '', FONT).setScrollFactor(0).setDepth(DEPTH + 1);
     this.measure = s.add.text(0, 0, '', { ...FONT, wordWrap: { width: WRAP_PX, useAdvancedWrap: true } }).setVisible(false);
     if (s.textures.exists('ui_arrow')) {
-      this.arrow = s.add.image(W - 14, BOX_Y + BOX_H - 12, 'ui_arrow');
+      this.arrow = s.add.image(OX + W - 14, BOX_Y + BOX_H - 12, 'ui_arrow');
     } else {
-      this.arrow = s.add.text(W - 17, BOX_Y + BOX_H - 17, 'v', { ...FONT, color: '#d03030' });
+      this.arrow = s.add.text(OX + W - 17, BOX_Y + BOX_H - 17, 'v', { ...FONT, color: '#d03030' });
     }
     this.arrow.setScrollFactor(0).setDepth(DEPTH + 1).setVisible(false);
     s.tweens.add({ targets: this.arrow, alpha: { from: 1, to: 0.15 }, duration: 380, yoyo: true, repeat: -1 });
@@ -100,7 +102,7 @@ export class DialogBox {
     const longest = Math.max(...options.map((o) => o.length));
     const w = Math.max(30, longest * 5 + 20);
     const h = options.length * 13 + 8;
-    const x = W - w - 2;
+    const x = OX + W - w - 2;
     const y = BOX_Y - h - 1;
     this.cbox.clear();
     this.cbox.fillStyle(0x384868).fillRect(x, y, w, h);

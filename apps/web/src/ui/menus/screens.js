@@ -263,7 +263,7 @@ const HINTS = [
   'Volume da música e dos efeitos.',
   'Silencia todo o som.',
   'Velocidade em que o texto aparece.',
-  'De 240x160 (GBA) até 1920x1280. Mais alto = Pokémon mais nítidos.',
+  'De 480x270 até 1920x1080 (escala inteira). Mais alto = mais nítido.',
   'Visual dos Pokémon na batalha. ◄►: escolher. A: aplicar (reinicia o jogo).',
   'Baixa sprites do Showdown pela internet. Desligado: só sprites locais (offline).',
   'Palco 3D com Pokémon animados. Desligado (ou sem WebGL): batalha 2D clássica.',

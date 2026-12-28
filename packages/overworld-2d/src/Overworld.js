@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { say } from '@aventura/core/data/dialogs.js';
-import { GBA_W, GBA_H, TILE } from '@aventura/core/constants.js';
+import { SCREEN_W, SCREEN_H, TILE } from '@aventura/core/constants.js';
 import { getMap, MAPS } from '@aventura/core/data/registry.js';
 import { ENCOUNTERS, rollFromEntries } from '@aventura/core/data/encounters.js';
 import { ITEMS } from '@aventura/core/data/items.js';
@@ -11,6 +11,9 @@ import { transitionLock } from '@aventura/core/battle/transition-lock.js';
 import { engine } from '@aventura/core/engine/index.js';
 import { TILES } from './tiles.js';
 import { textureFor } from './autotile.js';
+import { daylight } from './daylight.js';
+
+const SHADOW_COLOR = 0x2a1e30; // roxo bem escuro (sombra com hue shift, nunca preto puro)
 import { DialogBox } from './dialog.js';
 
 const DIRS = {
@@ -35,10 +38,15 @@ const fallbackMap = () => ['vila_aurora', 'rota1'].map(getMap).find(Boolean) || 
 export default class Overworld extends Phaser.Scene {
   constructor() { super('Overworld'); }
 
+  /** usa a tela 16:9 inteira (render-scale.js); as cenas antigas ficam numa janela 240x160 */
+  static layout = 'wide';
+
   create() {
     // DEBT-008: prepara o simulador (servidor ou @pkmn/sim local) enquanto o jogador anda
     this.time.delayedCall(1500, () => engine.warmup());
     this.dlg = new DialogBox(this);
+    this.chars = new Set();
+    this.events.on('postupdate', () => this.syncShadows());
     this.npcs = [];
     this.mapObjs = [];
     this.animTiles = [];
@@ -55,6 +63,10 @@ export default class Overworld extends Phaser.Scene {
     this.pendingTrainer = null;
 
     this.cameras.main.setBackgroundColor('#000000');
+    // luz do período do dia (MULTIPLY por cima do mundo, abaixo da interface)
+    this.tint = this.add.rectangle(0, 0, SCREEN_W, SCREEN_H, 0xffffff).setOrigin(0, 0).setScrollFactor(0).setDepth(8000)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.time.addEvent({ delay: 60000, loop: true, callback: () => this.applyDaylight() });
     const p = state.player || {};
     let map = resolveMap(p.map);
     let { x, y } = p;
@@ -119,7 +131,19 @@ export default class Overworld extends Phaser.Scene {
     };
     this.setPose(ch, facing, 0);
     ch.sprite.setDepth(ch.sprite.y);
+    // sombra oval semitransparente embaixo dos pés (no chão, abaixo de todos os objetos); segue o sprite
+    ch.shadow = this.add.ellipse(ch.sprite.x, ch.sprite.y + 6, 12, 4, SHADOW_COLOR, 0.32).setDepth(-50);
+    ch.sprite.once('destroy', () => ch.shadow?.destroy());
+    this.chars.add(ch);
     return ch;
+  }
+
+  /** depois de mover: sombras acompanham os pés (pixel inteiro) */
+  syncShadows() {
+    for (const ch of this.chars) {
+      if (!ch.sprite.active) { this.chars.delete(ch); continue; }
+      ch.shadow.setPosition(Math.round(ch.sprite.x), Math.round(ch.sprite.y) + 6).setVisible(ch.sprite.visible);
+    }
   }
 
   setPose(ch, dir, n = 0) {
@@ -187,14 +211,47 @@ export default class Overworld extends Phaser.Scene {
     return name;
   }
 
+  /** luz conforme a hora (?hora=manha|tarde|entardecer|noite|dia força; ?teste = sempre dia) */
+  applyDaylight() {
+    if (!this.map || !this.tint) return;
+    const q = new URLSearchParams(window.location?.search || '');
+    const force = q.has('teste') ? 'dia' : q.get('hora');
+    const l = daylight(this.map, { force });
+    this.daylight = l;
+    this.tint.setFillStyle(l.tint).setVisible(l.alpha > 0);
+  }
+
+  /** textura do CHÃO de um tile-objeto (árvore, casa, cerca...): "under" ou o chão do mapa com variação por posição */
+  groundTexture(def, x, y) {
+    if (def.under && this.textures.exists(def.under)) return def.under;
+    const g = def.ground || '.';
+    const tiles = { ...TILES, [this.grid[y][x]]: TILES[g] || TILES['.'] };
+    const t = textureFor(this.grid, x, y, tiles, (k) => this.textures.exists(k));
+    return t && this.textures.exists(t) ? t : this.tileTexture(g);
+  }
+
   clearMap() {
     this.rt?.destroy();
     this.rt = null;
+    this.objects?.forEach((o) => o.destroy());
+    this.objects = [];
     this.npcs.forEach((n) => { n.sprite.destroy(); });
     this.npcs = [];
     this.animTiles = [];
     this.bubble?.destroy();
     this.bubble = null;
+  }
+
+  /**
+   * Imagem apoiada na base do tile (origem embaixo/centro), profundidade = linha do tile.
+   * bias -0.5: atrás de quem está na mesma linha; +0.5: na frente (sobreposição do capim alto).
+   */
+  addObject(tex, tx, ty, bias) {
+    const A = this.artScale();
+    const img = this.add.image(tx * TILE + TILE / 2, (ty + 1) * TILE, tex).setOrigin(0.5, 1).setScale(1 / A);
+    img.setDepth(ty * TILE + TILE / 2 + bias);
+    this.objects.push(img);
+    return img;
   }
 
   loadMap(id, x, y, facing = 'down') {
@@ -216,12 +273,22 @@ export default class Overworld extends Phaser.Scene {
         // borda automática / variação por posição (autotile.js); sem a arte, cai na textura base ou placeholder
         const auto = TILES[c] ? textureFor(this.grid, tx, ty, TILES, (k) => this.textures.exists(k)) : null;
         const tex = auto && this.textures.exists(auto) ? auto : this.tileTexture(c);
+        const def = this.tileDef(c);
+        // objeto (árvore, casa, cerca, placa...): chão no RenderTexture + imagem ordenada por Y (Y-sorting)
+        if (def.layer === 'object') {
+          rt.batchDraw(this.groundTexture(def, tx, ty), tx * this.tileArt, ty * this.tileArt);
+          this.addObject(tex, tx, ty, -0.5);
+          continue;
+        }
         rt.batchDraw(tex, tx * this.tileArt, ty * this.tileArt);
         if (this.textures.exists(`${tex}_1`)) this.animTiles.push({ x: tx, y: ty, tex });
+        // "<textura>_over": parte que fica NA FRENTE de quem está no tile (ex.: capim alto cobrindo as pernas)
+        if (def.over && this.textures.exists(def.over)) this.addObject(def.over, tx, ty, 0.5);
       }
     }
     rt.endDraw();
     this.rt = rt;
+    this.objects.sort((a, b) => a.depth - b.depth);
 
     // NPCs (respeita hideIf/showIf opcionais)
     for (const n of map.npcs || []) {
@@ -249,9 +316,9 @@ export default class Overworld extends Phaser.Scene {
     const cam = this.cameras.main;
     const mwpx = this.mw * TILE;
     const mhpx = this.mh * TILE;
-    const bx = mwpx < GBA_W ? -(GBA_W - mwpx) / 2 : 0;
-    const by = mhpx < GBA_H ? -(GBA_H - mhpx) / 2 : 0;
-    cam.setBounds(bx, by, Math.max(mwpx, GBA_W), Math.max(mhpx, GBA_H));
+    const bx = mwpx < SCREEN_W ? -Math.floor((SCREEN_W - mwpx) / 2) : 0;
+    const by = mhpx < SCREEN_H ? -Math.floor((SCREEN_H - mhpx) / 2) : 0;
+    cam.setBounds(bx, by, Math.max(mwpx, SCREEN_W), Math.max(mhpx, SCREEN_H));
     cam.startFollow(pl.sprite, true, 1, 1);
     cam.centerOn(pl.sprite.x, pl.sprite.y);
 
@@ -261,6 +328,7 @@ export default class Overworld extends Phaser.Scene {
     state.player.facing = facing;
 
     audio.playMusic(map.music);
+    this.applyDaylight();
     this.showMapName(map.name);
   }
 
@@ -275,7 +343,7 @@ export default class Overworld extends Phaser.Scene {
     g.fillStyle(0x384868).fillRect(0, 0, w, 17);
     g.fillStyle(0xf8f8f8).fillRect(2, 2, w - 4, 13);
     txt.setPosition(7, 4);
-    const c = this.add.container(2, -20, [g, txt]).setScrollFactor(0).setDepth(900);
+    const c = this.add.container(2, -20, [g, txt]).setScrollFactor(0).setDepth(9000);
     this.banner = c;
     this.tweens.add({
       targets: c, y: 2, duration: 220, hold: 1400, yoyo: true, onComplete: () => c.destroy(),
@@ -410,8 +478,9 @@ export default class Overworld extends Phaser.Scene {
     const pl = this.player;
     s.el += delta;
     const t = Math.min(1, s.el / s.dur);
-    pl.sprite.x = s.fx + (s.tx - s.fx) * t;
-    pl.sprite.y = s.fy + (s.ty - s.fy) * t;
+    // pixel-perfect: a posição desenhada é sempre um pixel inteiro da arte
+    pl.sprite.x = Math.round(s.fx + (s.tx - s.fx) * t);
+    pl.sprite.y = Math.round(s.fy + (s.ty - s.fy) * t);
     pl.sprite.setDepth(pl.sprite.y);
     if (t < 1) return;
     const leftover = s.el - s.dur;
@@ -629,7 +698,7 @@ export default class Overworld extends Phaser.Scene {
       x: npc.gx * TILE + 8,
       y: npc.gy * TILE + 8,
       duration: NPC_WALK_MS,
-      onUpdate: () => npc.sprite.setDepth(npc.sprite.y),
+      onUpdate: () => { npc.sprite.setPosition(Math.round(npc.sprite.x), Math.round(npc.sprite.y)); npc.sprite.setDepth(npc.sprite.y); },
       onComplete: () => {
         if (steps - 1 <= 0) this.stopWalk(npc);
         this.approach(npc, steps - 1, done);

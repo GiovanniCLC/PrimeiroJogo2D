@@ -8,13 +8,15 @@
     "#": {
       "texture": "tile_tree",
       "solid": true,
-      "autotile": "tree"
+      "layer": "object",
+      "under": "tile_forest_floor"
     },
     "g": {
       "texture": "tile_tall",
       "solid": false,
       "encounter": true,
-      "autotile": "tall"
+      "autotile": "tall",
+      "over": "tile_tall_over"
     },
     "~": {
       "texture": "tile_water",
@@ -29,17 +31,20 @@
     "H": {
       "texture": "tile_house",
       "solid": true,
-      "autotile": "wall"
+      "autotile": "wall",
+      "layer": "object"
     },
     "D": {
       "texture": "tile_door",
       "solid": false,
-      "autotile": "wall"
+      "autotile": "wall",
+      "layer": "object"
     },
     "F": {
       "texture": "tile_fence",
       "solid": true,
-      "autotile": "fence"
+      "autotile": "fence",
+      "layer": "object"
     },
     "f": {
       "texture": "tile_flowers",
@@ -48,16 +53,19 @@
     "R": {
       "texture": "tile_roof",
       "solid": true,
-      "autotile": "roof"
+      "autotile": "roof",
+      "layer": "object"
     },
     "B": {
       "texture": "tile_wall",
       "solid": true,
-      "autotile": "wall"
+      "autotile": "wall",
+      "layer": "object"
     },
     "S": {
       "texture": "tile_sign",
-      "solid": true
+      "solid": true,
+      "layer": "object"
     },
     "C": {
       "texture": "tile_cliff",
@@ -66,7 +74,8 @@
     },
     "r": {
       "texture": "tile_rock",
-      "solid": true
+      "solid": true,
+      "layer": "object"
     },
     "i": {
       "texture": "tile_indoor",
@@ -95,15 +104,21 @@
     },
     "k": {
       "texture": "tile_bookshelf",
-      "solid": true
+      "solid": true,
+      "layer": "object",
+      "ground": "i"
     },
     "p": {
       "texture": "tile_plant",
-      "solid": true
+      "solid": true,
+      "layer": "object",
+      "ground": "i"
     },
     "h": {
       "texture": "tile_healer",
-      "solid": true
+      "solid": true,
+      "layer": "object",
+      "ground": "i"
     },
     "x": {
       "texture": "tile_cave",
@@ -125,11 +140,14 @@
     },
     "v": {
       "texture": "tile_crops",
-      "solid": true
+      "solid": true,
+      "layer": "object",
+      "ground": "u"
     },
     "Y": {
       "texture": "tile_bush",
-      "solid": true
+      "solid": true,
+      "layer": "object"
     },
     "P": {
       "texture": "tile_bridge",
@@ -139,7 +157,9 @@
     },
     "o": {
       "texture": "tile_cave_rock",
-      "solid": true
+      "solid": true,
+      "layer": "object",
+      "ground": "x"
     }
   }
 }

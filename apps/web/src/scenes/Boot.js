@@ -6,9 +6,12 @@ import { SPRITE_MANIFEST_KEY } from '@aventura/battle-3d/2d/sprites.js';
 import { MODEL_MANIFEST_KEY } from '@aventura/battle-3d/2d/BattleScene.js';
 import { isTestRoute, startTestRoute } from '../testroute/index.js';
 import { previewParams, startPreview } from '../editor/preview.js';
+import { parseCustomArt } from '@aventura/overworld-2d/custom-art.js';
 
-// Carrega a arte gerada por `python3 tools/art/generate.py` (public/assets/manifest.json),
-// registra texturas `tile_*` / `ui_*`, anims de personagens e texturas legadas player_*.
+// Carrega a arte (public/assets/manifest.json): a gerada por código (`npm run art`, placeholders) e, POR CIMA,
+// a arte externa de assets/custom/custom.json (PNG do Aseprite/itch.io em grade 16x16 / 16x32, ADR-0016).
+// Registra texturas `tile_*` / `ui_*`, anims de personagens e texturas legadas player_*.
+// O que faltar em tudo vira placeholder colorido em tempo de execução (fillMissingTiles / charFrame do Overworld).
 const DIRS = ['down', 'up', 'left', 'right'];
 
 export default class Boot extends Phaser.Scene {
@@ -24,6 +27,13 @@ export default class Boot extends Phaser.Scene {
       const m = this.cache.json.get('art_manifest');
       for (const a of m.atlases) this.load.atlas(a.key, a.png, a.json);
       for (const i of m.images) this.load.image(i.key, i.png);
+    });
+    this.load.json('custom_art', 'custom/custom.json');
+    this.load.once('filecomplete-json-custom_art', () => {
+      const { cuts, characters, warnings } = parseCustomArt(this.cache.json.get('custom_art'));
+      for (const w of warnings) console.warn('[arte externa]', w);
+      for (const png of new Set([...cuts, ...characters].map((c) => c.png))) this.load.image(`custom:${png}`, `custom/${png}`);
+      this.customArt = { cuts, characters };
     });
     this.load.on('loaderror', (f) => console.warn('[Boot] falha ao carregar', f.key, f.url));
   }
@@ -44,7 +54,9 @@ export default class Boot extends Phaser.Scene {
     const m = this.cache.json.get('art_manifest');
     if (m) {
       for (const a of m.atlases) if (a.explode) this.explodeAtlas(a.key);
+      this.applyCustomArt();
       for (const a of m.atlases) if (a.character) this.makeAnims(a.key);
+      for (const c of this.customArt?.characters || []) this.makeAnims(c.character);
       this.makeLegacyPlayer();
     }
     this.fillMissingTiles();
@@ -56,6 +68,30 @@ export default class Boot extends Phaser.Scene {
     if (isTestRoute()) startTestRoute(this);
     else if (previewParams()) startPreview(this);
     else this.scene.start('Title');
+  }
+
+  /** arte externa por cima da gerada: cada recorte vira a textura com aquele nome; personagem vira a folha inteira */
+  applyCustomArt() {
+    const art = this.customArt;
+    if (!art) return;
+    const src = (png) => (this.textures.exists(`custom:${png}`) ? this.textures.get(`custom:${png}`).getSourceImage() : null);
+    for (const c of art.cuts) {
+      const img = src(c.png);
+      if (!img || c.x + c.w > img.width || c.y + c.h > img.height) { console.warn('[arte externa] fora da imagem:', c.name, c.png); continue; }
+      const cv = document.createElement('canvas'); cv.width = c.w; cv.height = c.h;
+      cv.getContext('2d').drawImage(img, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+      if (this.textures.exists(c.name)) this.textures.remove(c.name);
+      this.textures.addCanvas(c.name, cv);
+    }
+    for (const ch of art.characters) {
+      const img = src(ch.png);
+      if (!img || img.width < ch.frames.down_2.x + ch.frames.down_2.w || img.height < ch.frames.right_0.y + ch.frames.right_0.h) { console.warn('[arte externa] folha pequena demais:', ch.png); continue; }
+      if (this.textures.exists(ch.character)) this.textures.remove(ch.character);
+      const t = this.textures.addImage(ch.character, img);
+      for (const [name, f] of Object.entries(ch.frames)) t.add(name, 0, f.x, f.y, f.w, f.h);
+      for (const d of DIRS) for (const k of ['walk', 'idle']) if (this.anims.exists(`${ch.character}-${k}-${d}`)) this.anims.remove(`${ch.character}-${k}-${d}`);
+    }
+    if (art.cuts.length || art.characters.length) console.info(`[arte externa] ${art.cuts.length} recorte(s), ${art.characters.length} personagem(ns)`);
   }
 
   // copia cada frame do atlas para uma textura própria (nome do frame = chave da textura)

@@ -3,18 +3,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveScale, setupCamera } from '@aventura/overworld-2d/logical-camera.js';
 
-test('TC-S01-001 TC-S04-077 AUTO = pixels físicos da tela / 240x160, de 1x a 8x', () => {
-  assert.equal(resolveScale('auto', { width: 960, height: 640, dpr: 1 }), 4);
-  assert.equal(resolveScale('auto', { width: 720, height: 480, dpr: 2 }), 6);
-  assert.equal(resolveScale('auto', { width: 390, height: 260, dpr: 3 }), 4);
+test('TC-S01-001 TC-S04-077 AUTO = pixels físicos da tela / 480x270 (escala inteira), de 1x a 4x', () => {
+  assert.equal(resolveScale('auto', { width: 1920, height: 1080, dpr: 1 }), 4);
+  assert.equal(resolveScale('auto', { width: 1440, height: 900, dpr: 1 }), 3, '1440/480 = 3; 900/270 = 3,3');
+  assert.equal(resolveScale('auto', { width: 720, height: 405, dpr: 2 }), 3);
   assert.equal(resolveScale('auto', { width: 100, height: 80, dpr: 1 }), 1, 'nunca abaixo de 1x');
-  assert.equal(resolveScale('auto', { width: 3840, height: 2160, dpr: 2 }), 8, 'nunca acima de 8x');
+  assert.equal(resolveScale('auto', { width: 3840, height: 2160, dpr: 2 }), 4, 'nunca acima de 4x (1920x1080)');
 });
 
-test('TC-S01-002 TC-S04-077 valores fixos 1..8 (240x160 a 1920x1280) são respeitados e saneados', () => {
-  for (let k = 1; k <= 8; k++) assert.equal(resolveScale(k), k);
+test('TC-S01-002 TC-S04-077 valores fixos 1..4 (480x270 a 1920x1080) são respeitados e saneados', () => {
+  for (let k = 1; k <= 4; k++) assert.equal(resolveScale(k), k);
   assert.equal(resolveScale('3'), 3);
-  assert.equal(resolveScale(9), 8);
+  assert.equal(resolveScale(8), 4);
   assert.equal(resolveScale(0), 1);
 });
 

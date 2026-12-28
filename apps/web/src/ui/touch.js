@@ -2,9 +2,9 @@
 import './touch.css';
 import { input } from '../input.js';
 import { audio } from '../audio.js';
-import { GBA_W, GBA_H } from '@aventura/core/constants.js';
+import { SCREEN_W as GBA_W, SCREEN_H as GBA_H } from '@aventura/core/constants.js'; // tela 16:9 (ADR-0016)
 
-const ASPECT = GBA_W / GBA_H; // 3:2
+const ASPECT = GBA_W / GBA_H; // 16:9
 // Celular/tablet: DESLIGADO por enquanto (decisão do PO, 2026-12-27; DEBT-013). O código fica pronto:
 // para ligar de novo, troque para true (ou abra com ?touch=1 para testar).
 export const MOBILE_ENABLED = false;

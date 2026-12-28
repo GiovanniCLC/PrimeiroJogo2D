@@ -9,6 +9,12 @@
    "explode": true
   },
   {
+   "key": "atlas_objects",
+   "png": "objects.png",
+   "json": "objects.json",
+   "explode": true
+  },
+  {
    "key": "atlas_ui",
    "png": "ui.png",
    "json": "ui.json",

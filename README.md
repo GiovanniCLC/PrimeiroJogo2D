@@ -1,6 +1,6 @@
 # GBA Base — jogo 2D estilo GBA com batalhas do Pokémon Showdown
 
-Jogo em **Phaser 3 + Vite** (JS ESM, 240x160, UI em PT-BR) cujas batalhas rodam no simulador do
+Jogo em **Phaser 3 + Vite** (JS ESM, tela 480x270 16:9, UI em PT-BR) cujas batalhas rodam no simulador do
 Pokémon Showdown. Joga-se no PC com **controle** (Xbox, PlayStation, Switch ou USB genérico) ou teclado.
 O celular (botões de toque) está **desligado por enquanto** (DEBT-013).
 
@@ -47,10 +47,15 @@ Aparece o aviso "🎮 Controle conectado".
 POKÉMON (resumo, trocar, AJUSTAR) · PC (guardar/sacar) · BOLSA · JOGADOR (A: últimas batalhas, rever turno a turno) · SALVAR · OPÇÕES.
 No título: CONTINUAR e NOVO JOGO escolhem um dos 3 saves.
 
-## Visual do mundo (v0.8.0, detalhe dobrado na v0.8.2)
-Mapas e personagens no estilo "vila aconchegante": cores quentes, contorno marrom, grama com tufos, casas de madeira.
-Desde a v0.8.2 a arte tem **o dobro de detalhe** (tiles 32x32, personagens 32x64), mostrada na mesma área de sempre:
-a jogabilidade continua a de GBA (ADR-0015). Para ver o detalhe, use RESOLUÇÃO 2x ou mais (o "auto" já faz isso).
+## Visual do mundo (direção de arte da v0.8.3, ADR-0016)
+Mapas e personagens no estilo "vila aconchegante": cores quentes, sombras puxadas para o roxo, contorno marrom (sem preto/branco puros).
+- **Tela 480x270 (16:9)** em escala inteira (2x = 960x540, 4x = 1920x1080), pixel-perfect, sem suavização.
+- **Tiles 16x16 e personagens 16x32** em visão 3/4. Árvores, casas, cercas e placas são **objetos ordenados por Y**:
+  quem passa atrás de uma árvore some atrás da copa. O capim alto cobre os pés e cada personagem tem sombra.
+- **Luz do dia** pelo relógio: manhã, tarde, entardecer e noite (interiores não mudam; `?hora=noite` força).
+- **Arte externa:** PNGs do Aseprite/LibreSprite/itch.io em `apps/web/public/assets/custom/` substituem a arte gerada sem mexer no código
+  (veja o LEIA-ME.md dessa pasta). A arte gerada por código é placeholder.
+- Título, batalha e menus ainda são 240x160, mostrados numa janela no centro com o mesmo pixel (a interface 16:9 vem depois, DEBT-015).
 Caminhos, água, grama alta, floresta, telhados e cercas ligam sozinhos com os vizinhos (bordas automáticas, ADR-0014).
 Toda a arte é original e gerada por código: `npm run art` (em `tools/art/generate.mjs`; com `--preview <pasta>` grava folhas ampliadas para conferir).
 
@@ -75,7 +80,7 @@ Depois de editar, rode `npm run check:data`. Guia: [docs/DIALOGOS.md](docs/DIALO
 `npm run test:rota` faz isso no Chrome headless e compara com o golden. Guia completo: [docs/testing/ROTA-TESTE.md](docs/testing/ROTA-TESTE.md).
 
 ## Opções novas (menu Start → OPÇÕES)
-- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou de **240x160** (GBA, 1x) até **1920x1280** (8x). Quanto mais alto, mais nítidos os Pokémon na batalha 3D. Fica salva no navegador (localStorage).
+- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio, escala inteira) ou de **480x270** (1x) até **1920x1080** (4x). Quanto mais alto, mais nítidos os Pokémon na batalha 3D. Fica salva no navegador (localStorage).
 - **POKÉMON**: visual dos Pokémon na batalha, como no Showdown: GEN 1 (GB), GEN 2 (GBC), GEN 3 (GBA), GEN 4 (DS), GEN 5 (DS animado) ou 3D (3DS, padrão). ◄► escolhe, **A** pergunta se quer aplicar e **reinicia o jogo**. Espécie que não existe naquela geração usa o sprite GEN 3. As animações precisam de BATALHA 3D ligada. Sprites copiados com `npm run assets:sprites` (só as espécies do jogo, exceto gen3).
 - **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
 - **BATALHA 3D**: palco 3D com câmera viva e Pokémon animados (GIFs locais do Showdown, `npm run assets:models`). Desligado — ou sem WebGL — volta à batalha 2D clássica.

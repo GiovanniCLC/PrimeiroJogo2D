@@ -37,4 +37,5 @@ A cada versão, estes registros precisam bater:
 | v0.7.3 | 3df95a6 | resoluções até 1920x1280; visual dos Pokémon (gen1..gen5, 3D) |
 | v0.8.0 | fa2bd7d | mapa e personagens no estilo "vila aconchegante" (ADR-0014) |
 | v0.8.1 | ba45d2a | velocidade 1x..16x pela barra do RetroHub |
-| v0.8.2 | (este commit) | gráficos com o dobro de detalhe: tiles 32x32, personagens 32x64 (ADR-0015) |
+| v0.8.2 | 71a94dc | gráficos com o dobro de detalhe: tiles 32x32, personagens 32x64 (ADR-0015) |
+| v0.8.3 | (este commit) | direção de arte: tela 480x270 pixel-perfect, 16x16/16x32, Y-sorting, sombras, luz do dia, arte externa (ADR-0016) |
