@@ -32,4 +32,6 @@ A cada versão, estes registros precisam bater:
 | v0.5.1 | 4216c1e | falas em dialogs.json |
 | v0.6.0 | cdc9b88 | editor visual |
 | v0.7.0 | 7be815d | admin de jogadores |
-| v0.7.1 | (este commit) | controle nativo; celular desligado |
+| v0.7.1 | debf0a4 | controle nativo; celular desligado |
+| v0.7.2 | 73c72fc | Pokémon nítidos na batalha 3D (palco na resolução real) |
+| v0.7.3 | (este commit) | resoluções até 1920x1280; visual dos Pokémon (gen1..gen5, 3D) |

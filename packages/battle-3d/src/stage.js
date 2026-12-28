@@ -7,6 +7,8 @@
 //   - dispose(): solta listeners/recursos (chamado no shutdown da cena)
 //   - perda de contexto WebGL: marca `contextLost`, impede o 3D até o 'webglcontextrestored'
 //     e avisa quem estiver ouvindo (a cena recarrega os sprites).
+//   - estilo visual (Opções > POKÉMON, core/sprite-styles.js): '3d' usa .glb/modelos do 3DS como acima;
+//     'gen5' usa o GIF animado de assets/sprites/gen5[-back]/; gen1..gen4 ficam no sprite parado.
 // Sprint 3: o renderer 3D é WebGL próprio (webgl/stage3d.js), ligado pela cena quando "BATALHA 3D" está ativa.
 // Headless o suficiente para testes Node: canvas/fetch são injetados.
 
@@ -19,6 +21,8 @@ export const FALLBACK_REASONS = Object.freeze({
   DISPOSED: 'disposed',
 });
 
+import { styleOf } from '@aventura/core/sprite-styles.js';
+
 const toId = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export class BattleStage {
@@ -29,8 +33,12 @@ export class BattleStage {
    * @param {boolean} [opts.webgl]                         há WebGL disponível?
    * @param {object|null} [opts.renderer3d]                renderer 3D (Sprint 2); null = só 2D
    * @param {string} [opts.basePath]                       prefixo dos arquivos (padrão 'assets/models/')
+   * @param {string} [opts.style]                          estilo visual (padrão '3d')
+   * @param {{sets: Record<string,string[]>}|null} [opts.spriteManifest] manifesto dos sprites 2D (estilo gen5 animado)
    */
-  constructor({ manifest = null, exists = defaultExists, webgl = false, renderer3d = null, basePath = 'assets/models/' } = {}) {
+  constructor({ manifest = null, exists = defaultExists, webgl = false, renderer3d = null, basePath = 'assets/models/', style = '3d', spriteManifest = null } = {}) {
+    this.style = styleOf(style);
+    this.spriteManifest = spriteManifest;
     this.manifest = manifest && typeof manifest === 'object' ? manifest : { models: {} };
     this.exists = exists;
     this.webgl = webgl;
@@ -71,6 +79,16 @@ export class BattleStage {
     const id = toId(species);
     const fallback = (reason) => { this.stats.sprite2d++; return { kind: 'sprite2d', species, side, reason }; };
     if (this.disposed) return fallback(FALLBACK_REASONS.DISPOSED);
+    if (!this.style.models) {
+      // estilos 2D: só o gen5 tem animação (GIF de assets/sprites/gen5[-back]/)
+      const set = side === 'p1' ? `${this.style.set}-back` : this.style.set;
+      if (!this.style.animated || !this.spriteManifest?.sets?.[set]?.includes(id)) return fallback(FALLBACK_REASONS.NOT_IN_MANIFEST);
+      if (!this.webgl) return fallback(FALLBACK_REASONS.NO_WEBGL);
+      if (this.contextLost) return fallback(FALLBACK_REASONS.CONTEXT_LOST);
+      if (!this.renderer3d) return fallback(FALLBACK_REASONS.NO_RENDERER);
+      this.stats.animated = (this.stats.animated || 0) + 1;
+      return { kind: 'animated', species, side, url: `assets/sprites/${set}/${id}.${this.style.ext}`, scale: this.style.animatedScale };
+    }
     const entry = this.manifest.models?.[id];
     if (!entry?.glb) {
       const dir = side === 'p1' ? 'back' : 'front';
@@ -123,10 +141,10 @@ export function detectWebGL(doc = globalThis.document) {
 }
 
 /**
- * Pixels físicos por pixel lógico do palco 3D = escala atual do canvas do jogo (240k x 160k), 1..6.
+ * Pixels físicos por pixel lógico do palco 3D = escala atual do canvas do jogo (240k x 160k), 1..8.
  * Lê o tamanho do canvas, não o zoom da câmera: no create() da cena a câmera ainda tem zoom 1
  * (vira lógica só no primeiro PRE_RENDER) e o palco nascia com 240x160 pixels.
  */
 export function render3DQuality(game, logicalWidth = 240) {
-  return Math.max(1, Math.min(6, Math.round((game?.scale?.width || logicalWidth) / logicalWidth) || 1));
+  return Math.max(1, Math.min(8, Math.round((game?.scale?.width || logicalWidth) / logicalWidth) || 1));
 }

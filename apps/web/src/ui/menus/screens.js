@@ -4,8 +4,9 @@ import { getPlayerId } from '../../profile.js';
 import { state, expForLevel, maxHpOf, curHpOf, RENDER_SCALES } from '@aventura/core/state/index.js';
 import { policy, ensurePolicyReady, FORMATS, getFormat } from '@aventura/core/format/index.js';
 import { formatSeed } from '@aventura/core/run/seed.js';
-import { getRenderScale as renderScaleNow } from '@aventura/overworld-2d/render-scale.js';
+import { getRenderScale as renderScaleNow, describeScale } from '@aventura/overworld-2d/render-scale.js';
 import { ITEMS } from '@aventura/core/data/items.js';
+import { SPRITE_STYLES, styleOf } from '@aventura/core/sprite-styles.js';
 import {
   W, H, COL, TYPE_COLOR, TYPE_PT, STATUS_PT, typesOf, txt, panel, drawHpBar, drawTriangle, fmtTime, sfx,
   ListMenu, MsgBox, Repeater, monSprite, yesNo, Screen, legalityTag,
@@ -255,14 +256,15 @@ export class PlayerScreen extends Screen {
 // ---------------- OPÇÕES ----------------
 // Configurações globais (JSON em localStorage 'gba-base-settings-v1') + FORMATO, que vale SÓ para o save atual.
 const SPEEDS = ['LENTA', 'MÉDIA', 'RÁPIDA'];
-const ROWS = ['VOLUME', 'MUDO', 'VELOC. TEXTO', 'RESOLUÇÃO', 'SPRITES ONLINE', 'BATALHA 3D', 'CONTROLE', 'FORMATO', 'VOLTAR'];
-const R = { VOL: 0, MUTE: 1, SPEED: 2, RES: 3, SPRITES: 4, B3D: 5, PAD: 6, FORMAT: 7, BACK: 8 };
-const ROW_H = 11;
+const ROWS = ['VOLUME', 'MUDO', 'VELOC. TEXTO', 'RESOLUÇÃO', 'POKÉMON', 'SPRITES ONLINE', 'BATALHA 3D', 'CONTROLE', 'FORMATO', 'VOLTAR'];
+const R = { VOL: 0, MUTE: 1, SPEED: 2, RES: 3, STYLE: 4, SPRITES: 5, B3D: 6, PAD: 7, FORMAT: 8, BACK: 9 };
+const ROW_H = 10;
 const HINTS = [
   'Volume da música e dos efeitos.',
   'Silencia todo o som.',
   'Velocidade em que o texto aparece.',
-  'Resolução de render. AUTO usa o tamanho da tela; 1x é o GBA original.',
+  'De 240x160 (GBA) até 1920x1280. Mais alto = Pokémon mais nítidos.',
+  'Visual dos Pokémon na batalha. ◄►: escolher. A: aplicar (reinicia o jogo).',
   'Baixa sprites do Showdown pela internet. Desligado: só sprites locais (offline).',
   'Palco 3D com Pokémon animados. Desligado (ou sem WebGL): batalha 2D clássica.',
   'Botões do controle. ◄►: XBOX (confirma embaixo) ou NINTENDO (confirma à direita). A: remapear.',
@@ -275,19 +277,20 @@ export class OptionsScreen extends Screen {
     this.ctx = ctx; this.cursor = 0; this.rep = new Repeater();
     this.inGame = state.party.length > 0; // no título não há save carregado: formato desabilitado
     this.pendingFormat = state.format;
+    this.pendingStyle = styleOf(state.settings.spriteStyle).id;
     this.add(panel(scene, 8, 17, 224, ROWS.length * ROW_H + 8));
     this.g = scene.add.graphics(); this.add(this.g);
     this.labels = ROWS.map((n, i) => this.add(txt(scene, 22, 22 + i * ROW_H, n)));
     this.vals = ROWS.map((_, i) => { const t = txt(scene, 226, 22 + i * ROW_H, '').setOrigin(1, 0); this.add(t); return t; });
-    this.add(panel(scene, 8, 124, 224, 32));
-    this.sample = txt(scene, 16, 129, '', { wordWrap: { width: 208 }, lineSpacing: 2 });
+    this.add(panel(scene, 8, 127, 224, 31));
+    this.sample = txt(scene, 16, 131, '', { wordWrap: { width: 208 }, lineSpacing: 2 });
     this.add(this.sample);
     this.redraw();
   }
   scaleLabel() {
     const v = state.settings.renderScale;
     const k = renderScaleNow();
-    return v === 'auto' ? `< AUTO (${k}x) >` : `< ${v}x >`;
+    return v === 'auto' ? `< AUTO ${describeScale(k)} >` : `< ${describeScale(v)} >`;
   }
   redraw() {
     const s = state.settings; const g = this.g; g.clear();
@@ -298,6 +301,7 @@ export class OptionsScreen extends Screen {
     this.vals[R.MUTE].setText(s.muted ? '< SIM >' : '< NÃO >');
     this.vals[R.SPEED].setText(`< ${SPEEDS[s.textSpeed]} >`);
     this.vals[R.RES].setText(this.scaleLabel());
+    this.vals[R.STYLE].setText(`< ${styleOf(this.pendingStyle).label} >${this.pendingStyle !== styleOf(s.spriteStyle).id ? '*' : ''}`);
     this.vals[R.SPRITES].setText(s.remoteSprites ? '< SIM >' : '< NÃO >');
     this.vals[R.B3D].setText(s.battle3d ? '< SIM >' : '< NÃO >');
     this.vals[R.PAD].setText(input.padCustom ? 'PERSONALIZADO' : `< ${input.padLayout.toUpperCase()} >`);
@@ -311,7 +315,33 @@ export class OptionsScreen extends Screen {
       const tail = this.pendingFormat !== state.format ? ' A: aplicar.' : undo ? ` A: desfazer a última troca (volta p/ ${getFormat(undo.from)?.short || undo.from}).` : '';
       hint = `${f?.desc || ''} Atual: ${getFormat(state.format)?.short || state.format}.${tail}`;
     }
+    if (this.cursor === R.STYLE) {
+      const st = styleOf(this.pendingStyle);
+      const now = styleOf(s.spriteStyle);
+      const anim = st.models ? ' Modelos 3D animados (precisa de BATALHA 3D).' : st.animated ? ' Animado com BATALHA 3D ligada.' : '';
+      hint = st.id !== now.id ? `${st.label}.${anim} A: aplicar (reinicia o jogo).` : `Atual: ${now.label}.${anim} ◄►: trocar.`;
+    }
     this.sample.setText(hint);
+  }
+  cycleStyle(d) {
+    const i = SPRITE_STYLES.findIndex((x) => x.id === this.pendingStyle);
+    this.pendingStyle = SPRITE_STYLES[(i + d + SPRITE_STYLES.length) % SPRITE_STYLES.length].id;
+  }
+  /** troca o visual dos Pokémon: pergunta e reinicia a página (texturas antigas ficam no cache do Phaser) */
+  applyStyle() {
+    const st = styleOf(this.pendingStyle);
+    const warn = this.inGame ? ' O que não foi salvo será perdido.' : '';
+    this.msg.say(`Usar o visual ${st.label}? O jogo vai reiniciar.${warn}`, () => {
+      this.modal = yesNo(this.scene, (yes) => {
+        this.closeModal();
+        if (!yes) { this.msg.hide(); return; }
+        state.setSetting('spriteStyle', st.id);
+        sfx('item');
+        this.busy = true;
+        this.msg.say('Reiniciando...', null, true);
+        setTimeout(() => window.location.reload(), 250);
+      }, { x: 180, y: 66, depth: 70 });
+    }, true);
   }
   onResume() { this.redraw(); }
   cycleFormat(d) {
@@ -374,7 +404,8 @@ export class OptionsScreen extends Screen {
       else if (this.cursor === R.RES) {
         const i = RENDER_SCALES.indexOf(s.renderScale);
         state.setSetting('renderScale', RENDER_SCALES[(i + d + RENDER_SCALES.length) % RENDER_SCALES.length]); sfx('select');
-      } else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); }
+      } else if (this.cursor === R.STYLE) { this.cycleStyle(d); sfx('select'); }
+      else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); }
       else if (this.cursor === R.B3D) { state.setSetting('battle3d', !s.battle3d); sfx('select'); }
       else if (this.cursor === R.PAD && !input.padCustom) { input.setPadLayout(input.padLayout === 'xbox' ? 'nintendo' : 'xbox'); sfx('select'); }
       else if (this.cursor === R.FORMAT && this.inGame) { this.cycleFormat(d); sfx('select'); }
@@ -382,7 +413,9 @@ export class OptionsScreen extends Screen {
     }
     if (input.justPressed('a')) {
       if (this.cursor === R.MUTE) { state.setSetting('muted', !s.muted); this.redraw(); }
-      else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); this.redraw(); }
+      else if (this.cursor === R.STYLE) {
+        if (this.pendingStyle !== styleOf(s.spriteStyle).id) this.applyStyle(); else sfx('bump');
+      } else if (this.cursor === R.SPRITES) { state.setSetting('remoteSprites', !s.remoteSprites); sfx('select'); this.redraw(); }
       else if (this.cursor === R.B3D) { state.setSetting('battle3d', !s.battle3d); sfx('select'); this.redraw(); }
       else if (this.cursor === R.PAD) { sfx('select'); this.ctx.stack.push(new ControllerScreen(this.scene, this.ctx)); }
       else if (this.cursor === R.FORMAT && this.inGame) {

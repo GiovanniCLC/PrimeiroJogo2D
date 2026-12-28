@@ -50,7 +50,7 @@ export class Battle3DView {
     try {
       if (visual?.kind === 'animated') {
         const gif = await load(gifCache, visual.url, (b) => decodeGif(b));
-        if (gif && tok === this.token[side] && !this.stage.disposed) this.stage.setAnimated(side, visual.url, gif);
+        if (gif && tok === this.token[side] && !this.stage.disposed) this.stage.setAnimated(side, visual.url, gif, visual.scale ? { scale: visual.scale } : undefined);
       } else if (visual?.kind === 'glb') {
         const model = await load(glbCache, visual.url, async (b) => withImages(parseGlb(b)));
         if (model && tok === this.token[side] && !this.stage.disposed) this.stage.setMesh(side, visual.url, model, { height: 56 * (visual.scale ?? 1) });

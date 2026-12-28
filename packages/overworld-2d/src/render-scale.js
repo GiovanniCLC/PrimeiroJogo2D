@@ -1,7 +1,7 @@
 // Resolução de RENDER independente da resolução LÓGICA (240x160). ADR-0002.
 //
 // Como funciona:
-//   - o canvas do Phaser passa a ter 240k x 160k pixels (k = 1..6, ou "auto");
+//   - o canvas do Phaser passa a ter 240k x 160k pixels (k = 1..8, ou "auto");
 //   - toda câmera recebe zoom k com ORIGEM (0,0). Com a origem no canto, a matriz da câmera vira
 //     uma escala pura S(k): um objeto em (x,y) lógico cai em (k*x, k*y) no canvas. Por isso objetos
 //     com setScrollFactor(0) (diálogo, banner de mapa, menus) e cenas sem follow continuam no lugar;

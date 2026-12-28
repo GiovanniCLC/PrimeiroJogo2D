@@ -3,12 +3,12 @@
 import { GBA_W, GBA_H } from '@aventura/core/constants.js';
 
 export const MIN_SCALE = 1;
-export const MAX_SCALE = 6;
+export const MAX_SCALE = 8; // 8x = 1920x1280 (1920 de largura)
 
 export const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 /**
- * Converte a configuração ('auto' | 1..6) no fator k.
+ * Converte a configuração ('auto' | 1..8) no fator k.
  * Auto = pixels físicos disponíveis para a tela do jogo (tamanho CSS x devicePixelRatio) / 240x160,
  * arredondado para baixo (o layout de desktop já usa escala inteira em pixels físicos => 1:1).
  */

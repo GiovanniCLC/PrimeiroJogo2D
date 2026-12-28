@@ -113,9 +113,9 @@ export class Stage3D {
 
   get active() { return !this.disposed && !this.lost && !this.gl.isContextLost(); }
 
-  /** troca os pixels físicos por pixel lógico (1..6) sem perder o que está em cena. Retorna true se mudou. */
+  /** troca os pixels físicos por pixel lógico (1..8) sem perder o que está em cena. Retorna true se mudou. */
   setQuality(quality) {
-    const q = Math.max(1, Math.min(6, Math.round(quality) || 1));
+    const q = Math.max(1, Math.min(8, Math.round(quality) || 1));
     if (q === this.quality) return false;
     this.quality = q;
     this.canvas.width = this.layout.width * q;

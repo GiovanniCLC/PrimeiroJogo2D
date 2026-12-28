@@ -39,11 +39,19 @@
       "note": "Extra opcional: só é usado para ids que não estão no manifest local. O CDN não tem versão por commit."
     },
     "local": {
-      "source": "cópia local do repositório smogon/sprites (src/sprites/gen3), arquivos não-shiny, preferência de jogo Ruby/Sapphire > Emerald > FireRed/LeafGreen",
+      "source": "cópia local do repositório smogon/sprites (src/sprites/gen1..gen5), não-shiny. gen3 completo (Ruby/Sapphire > Emerald > FR/LG); gen1 (Yellow), gen2 (Crystal), gen4 (Platinum/HGSS) e gen5 (GIF animado BW) só com as espécies do jogo",
       "importer": "tools/assets/import-local-sprites.mjs",
       "count": {
         "gen3": 419,
-        "gen3-back": 419
+        "gen3-back": 419,
+        "gen1": 4,
+        "gen1-back": 4,
+        "gen2": 5,
+        "gen2-back": 5,
+        "gen4": 33,
+        "gen4-back": 33,
+        "gen5": 33,
+        "gen5-back": 33
       }
     },
     "models": {
@@ -54,7 +62,8 @@
         "front": 33,
         "back": 33
       }
-    }
+    },
+    "styles": "Opções > POKÉMON: packages/core/src/sprite-styles.js"
   },
   "formats": {
     "default": "gen9anythinggoes",

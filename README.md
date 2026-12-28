@@ -68,7 +68,8 @@ Depois de editar, rode `npm run check:data`. Guia: [docs/DIALOGOS.md](docs/DIALO
 `npm run test:rota` faz isso no Chrome headless e compara com o golden. Guia completo: [docs/testing/ROTA-TESTE.md](docs/testing/ROTA-TESTE.md).
 
 ## Opções novas (menu Start → OPÇÕES)
-- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou 1x–6x. Fica salva no navegador (localStorage).
+- **RESOLUÇÃO**: AUTO (tamanho da tela × devicePixelRatio) ou de **240x160** (GBA, 1x) até **1920x1280** (8x). Quanto mais alto, mais nítidos os Pokémon na batalha 3D. Fica salva no navegador (localStorage).
+- **POKÉMON**: visual dos Pokémon na batalha, como no Showdown: GEN 1 (GB), GEN 2 (GBC), GEN 3 (GBA), GEN 4 (DS), GEN 5 (DS animado) ou 3D (3DS, padrão). ◄► escolhe, **A** pergunta se quer aplicar e **reinicia o jogo**. Espécie que não existe naquela geração usa o sprite GEN 3. As animações precisam de BATALHA 3D ligada. Sprites copiados com `npm run assets:sprites` (só as espécies do jogo, exceto gen3).
 - **SPRITES ONLINE**: liga/desliga a busca de sprites no play.pokemonshowdown.com (desligado = só locais/placeholder).
 - **BATALHA 3D**: palco 3D com câmera viva e Pokémon animados (GIFs locais do Showdown, `npm run assets:models`). Desligado — ou sem WebGL — volta à batalha 2D clássica.
 - **FORMATO** (só com jogo em andamento): formato de batalha **deste save**. Padrão: Anything Goes (tudo liberado,

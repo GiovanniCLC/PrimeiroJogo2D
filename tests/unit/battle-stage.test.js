@@ -58,6 +58,7 @@ test('TC-S04-076 palco 3D usa a resolução de render do canvas (não o zoom da 
   assert.equal(render3DQuality({ scale: { width: 240 } }), 1);
   assert.equal(render3DQuality({ scale: { width: 720 } }), 3);
   assert.equal(render3DQuality({ scale: { width: 1440 } }), 6);
-  assert.equal(render3DQuality({ scale: { width: 2400 } }), 6); // teto
+  assert.equal(render3DQuality({ scale: { width: 1920 } }), 8); // 1920x1280
+  assert.equal(render3DQuality({ scale: { width: 2400 } }), 8); // teto
   assert.equal(render3DQuality(null), 1);
 });

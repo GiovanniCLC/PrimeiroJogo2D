@@ -14,7 +14,7 @@ import { transitionLock } from '@aventura/core/battle/transition-lock.js';
 import { TextBox, Menu, MonBox, drawFrame, FONT } from './ui.js';
 import { PartyScreen } from './party.js';
 import { wipeIn, wipeOut } from './transition.js';
-import { ensureMonTexture, ensureBallTexture } from './sprites.js';
+import { ensureMonTexture, ensureBallTexture, SPRITE_MANIFEST_KEY } from './sprites.js';
 import { moveTypePt } from './moves.js';
 import { BattleStage, detectWebGL, render3DQuality } from '../stage.js';
 import { Battle3DView, can3D } from './view3d.js';
@@ -83,6 +83,8 @@ export default class Battle extends Phaser.Scene {
       manifest: this.cache.json.get(MODEL_MANIFEST_KEY) || null,
       webgl: this.game.renderer?.type === Phaser.WEBGL && detectWebGL(),
       renderer3d: this.view3d, // null => tudo 2D (BATALHA 3D desligada, sem WebGL ou erro)
+      style: state.settings.spriteStyle,
+      spriteManifest: this.cache.json.get(SPRITE_MANIFEST_KEY) || null,
     }).attachCanvas(this.game.canvas);
     this.offStage = this.stage.on((type) => { if (type === 'contextrestored') this.refreshSprites(); });
     this.visuals = { p1: null, p2: null };

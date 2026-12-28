@@ -11,6 +11,7 @@ import { DEFAULT_FORMAT, isKnownFormat } from '../format/formats.js';
 import { checkSave, clampHp } from '../battle/invariants.js';
 import { rawGet, rawSet, rawDel, rawKeys } from './storage.js';
 import { migrateSave, SAVE_VERSION } from './migrate.js';
+import { normSpriteStyle, DEFAULT_SPRITE_STYLE } from '../sprite-styles.js';
 
 export const LEGACY_SAVE_KEY = 'gba-base-save-v1';
 export const SAVE_PREFIX = 'aventura-save-';
@@ -102,9 +103,9 @@ function parseCondition(cond) {
 }
 
 // seedMode: 'random' | 'fixed' e seed (1..99999999): como o NOVO JOGO sorteia a run (ADR-0010)
-// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..6 (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009)
-export const RENDER_SCALES = ['auto', 1, 2, 3, 4, 5, 6];
-const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true, seedMode: 'random', seed: DEFAULT_TEST_SEED };
+// textSpeed: 0 lenta, 1 média, 2 rápida · renderScale: 'auto' | 1..8 (240x160 .. 1920x1280) (ADR-0002) · remoteSprites: busca sprites no CDN do Showdown (ADR-0003) · battle3d: palco WebGL na batalha (ADR-0009) · spriteStyle: visual dos Pokémon (sprite-styles.js)
+export const RENDER_SCALES = ['auto', 1, 2, 3, 4, 5, 6, 7, 8];
+const DEFAULT_SETTINGS = { volume: 0.7, muted: false, textSpeed: 1, renderScale: 'auto', remoteSprites: true, battle3d: true, spriteStyle: DEFAULT_SPRITE_STYLE, seedMode: 'random', seed: DEFAULT_TEST_SEED };
 const settingsListeners = new Set();
 const normScale = (v) => (RENDER_SCALES.includes(v) ? v : RENDER_SCALES.includes(Number(v)) ? Number(v) : 'auto');
 
@@ -356,6 +357,7 @@ export const state = {
           renderScale: normScale(s.renderScale ?? 'auto'),
           remoteSprites: s.remoteSprites !== false,
           battle3d: s.battle3d !== false,
+          spriteStyle: normSpriteStyle(s.spriteStyle),
           seedMode: s.seedMode === 'fixed' ? 'fixed' : 'random',
           seed: parseSeed(s.seed) ?? DEFAULT_TEST_SEED,
         };
@@ -373,6 +375,7 @@ export const state = {
     state.settings.renderScale = normScale(state.settings.renderScale);
     state.settings.remoteSprites = !!state.settings.remoteSprites;
     state.settings.battle3d = !!state.settings.battle3d;
+    state.settings.spriteStyle = normSpriteStyle(state.settings.spriteStyle);
     state.settings.seedMode = state.settings.seedMode === 'fixed' ? 'fixed' : 'random';
     state.settings.seed = parseSeed(state.settings.seed) ?? DEFAULT_TEST_SEED;
     state.applySettings();
